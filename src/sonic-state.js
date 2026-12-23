@@ -282,17 +282,17 @@ export class SonicState{
       const rush=clamp(hypot(vz-forward,vx-s.lat)/85,0,1.56)
       const pan=clamp(sideways/(hypot(sideways,ahead*.32)+.826),-.86,.86)
       const id=t.variant??t.id
-      const local=id>2
+      const local=id>=4
       const gas=clamp(t.driveLoad??t.throttle??.16,0,1)
       let rpm=t.rpm
       if(!rpm){
-        const cfg=local?commuter[id-3]:setup[id]
+        const cfg=local?commuter[id-4]:setup[id]
         const speed=abs(t.speed)*3.6
         let ratio=this.gears[i]
         while(ratio+1<cfg.gears.length&&speed>cfg.gears[ratio]*(.51+.35*gas))ratio++
         while(ratio>0&&speed<cfg.gears[ratio-1]*(.34+.281*gas))ratio--
         this.gears[i]=ratio
-        rpm=max((id===5?738:815)+gas*614,speed/cfg.gears[ratio]*cfg.redline)
+        rpm=max((id===6?738:815)+gas*614,speed/cfg.gears[ratio]*cfg.redline)
       }
       const fraction=t.shiftLength>0?t.shift/t.shiftLength:0
       const cut=smooth(1,.77,fraction)*smooth(.03,.59,fraction)

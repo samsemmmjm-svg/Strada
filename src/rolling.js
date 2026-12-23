@@ -2,9 +2,10 @@ import {Vector2,Vector4} from 'three'
 import {machining} from './machining.js'
 
 // Rim bead, casing half width and repeated spoke groups, measured on the
-// six Blender wheel masters. The three front tyres use a radial scale.
+// seven Blender wheel masters. Model files 0-3 are the player cars and
+// 4-6 the Viaggio road cars. The front tyres use a radial scale.
 const profile=[
-  [.262,.145,5],[.273,.147,7],[.221,.128,5],
+  [.262,.145,5],[.273,.147,7],[.221,.128,5],[.264,.148,5],
   [.235,.126,5],[.243,.139,6],[.188,.111,12],
 ]
 
@@ -23,7 +24,7 @@ function coverage(speed,radius,count,split){
 export function attachRolling(car){
   const {params,data}=car,id=data.variant??data.id
   const [lip,width,count]=profile[id]??profile[0]
-  const split=id===0||id===1||id===3
+  const split=id===0||id===1||id===4
   const alignment=new Vector4(0,0,0,-1),motion=new Vector2(),glow=new Vector4(0,0,0,0)
   params.wheelAlignment={value:alignment}
   params.wheelMotion={value:motion}

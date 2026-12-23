@@ -7,15 +7,22 @@ export const localVehicles=[
 const localPaint=[
   [0,4,0,5,6,7,3,5], [0,4,4,5,0,6,3,1], [4,4,2,6,1,3,4,4]
 ]
+// Player chassis keep model files 0-3. The Viaggio road cars are published
+// as model files 4-6, so a local vehicle is either its sports chassis (id)
+// or one of the three Viaggio bodies (id+4).
+export const trafficOffset=4
 export function variantAt(id,d,direction){
   let x=Math.imul(Math.round(d*8)^(direction>0?0x4ab08325:0x688fd9dd),0x6b43a9b5)
   x=Math.imul(x^x>>>16,0x21f0aaad)
-  return id+((x>>>0)<0xb3333333?3:0)
+  return id+((x>>>0)<0xb3333333?trafficOffset:0)
 }
 export function localTint(id,variant,base){
   return variant===id?base:localPaint[id][base]
 }
 export const fleetKey=t=>t.variant??t.id
 export function fetchFleet(load){
-  return Promise.all(Array.from({length:3+localVehicles.length},(_,i)=>load(i,true)))
+  // Every lite model the renderer can draw: the four player chassis and
+  // the three Viaggio bodies, keyed afterwards by their model file id.
+  const ids=[0,1,2,3,4,5,6]
+  return Promise.all(ids.map(i=>load(i,true)))
 }

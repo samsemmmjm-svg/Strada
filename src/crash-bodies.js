@@ -21,11 +21,13 @@ const cabins=[
   {roof:1.647,lip:.891,glass:-1.19,cowl:1.083,start:-.235,end:1.73,hatch:1.017,shoulder:3.52},
   {roof:1.742,lip:.873,glass:-1.69,cowl:1.066,start:-.51,end:2.035,hatch:.983,shoulder:4.87}
 ]
-const hulls=Array.from({length:6},(_,index)=>{
-  const id=index%3,{nose,tail}=setup[id]
-  const cabin=cabins[index-3]
-  const width=lineup[id].edge-.011,roof=cabin?.roof??[1.313,1.251,1.274][id]
-  const shoulder=[.178,.137,.091][id]
+const hulls=Array.from({length:7},(_,index)=>{
+  // Model files 0-3 are the player lineup, files 4-6 the Viaggio road cars.
+  const traffic=index>=4&&index<=6
+  const id=traffic?index-4:index,{nose,tail}=setup[id]
+  const cabin=traffic?cabins[index-4]:null
+  const width=lineup[id].edge-.011,roof=cabin?.roof??[1.313,1.251,1.274,1.344][id]
+  const shoulder=[.178,.137,.091,.163][id]
   const planes=[]
   function plane(x,y,z,d){
     const len=sqrt(x*x+y*y+z*z)
@@ -34,11 +36,11 @@ const hulls=Array.from({length:6},(_,index)=>{
   const clip=(x,y,z,d)=>planes.push(plane(x,y,z,d))
   clip(0,0,-1,nose-.027)
   clip(0,0,1,tail-.023)
-  clip(0,-1,0,-[.114,.097,.119][id])
+  clip(0,-1,0,-[.114,.097,.119,.112][id])
   clip(0,1,0,roof)
   // Two slopes meet at the base of the windscreen. A single convex cap
   // would turn the centre of the roof into a ramp.
-  const lip=cabin?.lip??[.55,.535,.548][id]
+  const lip=cabin?.lip??[.55,.535,.548,.572][id]
   const slope=cabin?(cabin.cowl-lip)/(nose+cabin.glass):.181
   const incline=cabin?(roof-cabin.cowl)/(cabin.start-cabin.glass):.575
   const glass=cabin?.glass??-1.13
@@ -48,7 +50,7 @@ const hulls=Array.from({length:6},(_,index)=>{
   screen.junction=glass
   planes.push(screen)
   const rear=cabin?(roof-cabin.hatch)/(tail-cabin.end):.295
-  clip(0,1,rear,(cabin?.hatch??[.867,.827,.808][id])+rear*tail)
+  clip(0,1,rear,(cabin?.hatch??[.867,.827,.808,.872][id])+rear*tail)
   const pillar=cabin?.shoulder??2.07
   for(const s of [-1,1]){
     clip(s,0,0,width)
@@ -178,7 +180,7 @@ class Sweep {
     const tracked=this.car===car&&this.state===state&&dt>0
     this.car=car
     this.state=state
-    const variant=car.data.variant>=3?car.data.variant:car.data.id
+    const variant=car.data.variant>=4?car.data.variant:car.data.id
     const hull=hulls[variant]??hulls[car.data.id]??hulls[0]
     this.planes=hull.planes
     this.roof=hull.roof

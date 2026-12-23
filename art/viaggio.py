@@ -4,8 +4,8 @@ From the project directory:
     blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/viaggio.py
 
 The default build creates Viaggio.blend with poseable linked wheels and
-the three game-ready STR1 packets. Add "-- dry" to verify topology, counts
-and packaging without writing any files. "-- 4 dry" isolates the crossover.
+the three game-ready STR1 packets (model files 4, 5 and 6). Add "-- dry" to verify topology, counts
+and packaging without writing any files. "-- 5 dry" isolates the crossover.
 "-- dry survey" checks trim seating and lamp exposure. "-- validate" reopens
 the finished source to verify the posed packets and steering clearances.
 Blender axes are X across, +Y forward and Z up. The exporter maps Y to -Z.
@@ -1464,13 +1464,13 @@ art/viaggio.py and run the Blender command given at the top of the script.
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'Viaggio.blend'),compress=True)
 
 def main():
-    variants=sorted({int(a)-3 for a in ARGS if a.isdigit()}) or [0,1,2]
-    if any(i not in range(3) for i in variants):raise ValueError('Valid variant IDs are 3, 4 and 5.')
+    variants=sorted({int(a)-4 for a in ARGS if a.isdigit()}) or [0,1,2]
+    if any(i not in range(3) for i in variants):raise ValueError('Valid variant IDs are 4, 5 and 6.')
     packets={i:build(i) for i in variants}
     if not DRY:
         if len(variants)==3:workshop()
         for i,data in packets.items():
-            (ROOT/'public'/'models'/f'{i+3}-lite.car').write_bytes(data)
+            (ROOT/'public'/'models'/f'{i+4}-lite.car').write_bytes(data)
 
 
 

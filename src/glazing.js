@@ -8,7 +8,11 @@ import {makeGrip} from './cockpit-hands.js'
 export const cabins=[
   {rail:[.785,.416,1.233,.876],rake:[.719,1.515,1.541,3.095],helm:[.813,-.306,.272,9.52],rest:.132},
   {rail:[.734,.487,1.159,.835],rake:[.754,1.198,1.931,3.126],helm:[.805,-.296,.233,7.37],rest:.112},
-  {rail:[.741,.345,1.199,.825],rake:[.667,1.057,1.826,2.046],helm:[.803,-.318,.321,10.8],rest:.093}
+  {rail:[.741,.345,1.199,.825],rake:[.667,1.057,1.826,2.046],helm:[.803,-.318,.321,10.8],rest:.093},
+  // The Veloce cabin is taller and set further back. The steering column,
+  // rim and gloved hands are shared with the Corsa until its own interior
+  // is modelled in art/cockpit.py.
+  {rail:[.809,.441,1.271,.897],rake:[.731,1.559,1.586,3.181],helm:[.813,-.306,.272,9.52],rest:.132}
 ]
 
 export function attachCabin(params,id){

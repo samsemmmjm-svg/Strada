@@ -1041,7 +1041,9 @@ export async function loadCockpit(u){
   const spin=new T.Quaternion(),m=new T.Matrix4(),eye=new T.Vector3(),backward=new T.Euler(-.066,Math.PI,0,'YXZ')
   let active=-1,rearAt=-Infinity,rearD=-Infinity
   function update(s,cam,car,photo=null,glance=0){
-    const index=car.data.id
+    // cockpit.bin holds the three modelled interiors. The Veloce 94 drives
+    // the Corsa compartment until its own cabin is authored in art/cockpit.py.
+    const index=car.data.id<models.length?car.data.id:0
     if(active!==index){
       const shape=models[index]
       body.geometry=shape.cabin

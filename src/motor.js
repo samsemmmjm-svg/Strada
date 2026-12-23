@@ -15,6 +15,7 @@ export const lineup = [
   {name:'Corsa 6S', year:'2025', type:'Twin-turbo flat six', power:518, weight:1510, speed:305, grip:1.08, edge:.994, tint:0},
   {name:'Falco R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
   {name:'Strale 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
+  {name:'Veloce 94', year:'1994', type:'Twin-turbo inline six', power:386, weight:1480, speed:292, grip:1.07, edge:1.014, tint:6},
 ]
 export const colours=[
   ['Titanium','#626a76'],['Vermilion','#ab1e0a'],['Giallo','#f2a218'],['Alpine','#0e5148'],
@@ -52,8 +53,12 @@ export async function vehicleData(id,lite=false){
     return g
   }
   const variant=id
-  const label=localVehicles[id-3]??lineup[id]?.name
-  return prepareCalipers({id:id%3,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
+  // Files 4-6 are the Viaggio road cars and share the collision footprint of
+  // the three sports chassis. Files 0-3 are the player lineup in order.
+  const traffic=id>=4&&id<=6
+  const chassis=traffic?id-4:id
+  const label=traffic?localVehicles[id-4]:lineup[id]?.name
+  return prepareCalipers({id:chassis,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
 }
 const vertexShader=/*glsl*/`
 varying vec3 vLocal,vWorld,vNormal,vFace;
