@@ -262,13 +262,21 @@ test('Trial hits, wreck recovery and voluntary repair charge the intended penalt
   s.recover()
   assert.equal(s.penalty,8)
   assert.equal(get('recover')[0].penalty,0)
+  // A repair the driver asks for is never free in a time trial, and it only
+  // restores the running gear: the clock keeps the charge and the bodywork
+  // keeps its damage.
+  const wear=s.bodyWear
+  s.impact(6,1)
+  assert.ok(s.bodyWear>wear)
   s.recover()
-  assert.equal(s.penalty,11)
-  assert.equal(get('recover')[1].penalty,3)
+  assert.equal(s.penalty,14)
+  assert.equal(get('recover')[1].penalty,5)
+  assert.equal(get('recover')[1].full,false)
+  assert.ok(s.bodyWear>0&&s.engineDamage===0&&s.wrecked===false)
   s.impact(.74,1)
-  assert.equal(s.penalty,11)
+  assert.equal(s.penalty,14)
   s.impact(2,-1)
-  assert.equal(s.penalty,12)
+  assert.equal(s.penalty,15)
   near(s.timing,s.penalty+s.runTime)
 })
 

@@ -154,7 +154,8 @@ export function resetChassis(s){
     ax:0,ay:0,normalG:1,abs:0,tcs:0,pitchRate:0,rollRate:0,heaveRate:0,
     scrape:0,grinding:0,damage:0,bodyWear:0,alignment:0,hitTimer:0,contact:null,wrecked:false,wreckTime:0,incident:null,
     curb:0,steerDemand:0,frontSlip:0,rearSlip:0,slipRatio:0,
-    engineDamage:0,tyreDamage:[0,0,0,0]
+    engineDamage:0,tyreDamage:[0,0,0,0],
+    railRelease:0,railSide:0,lastContact:-9,bodyHit:0
   })
   resetRide(s)
 }

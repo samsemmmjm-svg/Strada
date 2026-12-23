@@ -167,7 +167,13 @@ export function sampleRide(s,cfg,dt,speed,cy,sy,weightF,g){
       // progressively with time and rolling flex, whereas a ruptured
       // sidewall loses most of its pressure immediately.
       w.leak=smooth(.43,.934,damage)
-      w.pressure=min(w.pressure,1-smooth(.773,.975,damage))
+      const floor=1-smooth(.773,.975,damage)
+      const mending=damage<(w.seen??damage)-1e-6
+      w.seen=damage
+      // Pressure follows a casing that is healing again. A torn sidewall
+      // and a burst tyre keep the air they lost until they are replaced.
+      if(w.pressure>floor)w.pressure=floor
+      else if(mending&&!w.burst&&w.pressure<floor)w.pressure=min(floor,w.pressure+dt*.19)
       const target=1-w.leak
       w.pressure=mix(w.pressure,min(target,w.pressure),1-exp(-dt*(.29+speed*.039+2.7*w.leak**4)))
       const flat=1-w.pressure

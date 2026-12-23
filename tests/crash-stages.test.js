@@ -493,7 +493,7 @@ test('Pressure loss, persistent oil smoke and broken tread follow the damaged co
   end()
 })
 
-test('Race rivals keep damage through player repair and clear at their own mechanical repair, including while culled',()=>{
+test('A repair during a road race keeps the creased panels of both cars, and a restart restores the player',()=>{
   const {fx,s,player,tick,end}=run(models[1])
   const rival=vehicle(models[5])
   const t={d:s.d+4.3,l:0,active:true,repairs:0,speed:4,engineDamage:.769,tyreDamage:[0,0,0,0]}
@@ -502,11 +502,17 @@ test('Race rivals keep damage through player repair and clear at their own mecha
   pose(t,rival)
   const hit={...nose,other:t,otherPoint:rear.point,otherNormal:rear.normal,deltaV:12,otherDeltaV:14}
   fx.impact(hit);tick(.01,lookup)
+  fx.impact({...door,traffic:false});tick(.01,lookup)
   const geometry=rival.shell.geometry
+  const creased=[...player.shell.geometry.attributes.position.array]
   assert.notEqual(geometry,rival.data.body)
+  assert.ok(fx.player.damaged)
+  assert.notDeepEqual(creased,[...player.data.body.attributes.position.array])
+  // The player only repairs the running gear, so the crash stays visible on
+  // both bodies for the rest of the event.
   fx.reset(s)
-  assert.ok(!fx.player.damaged&&fx.traffic.get(t).panels.damaged)
-  assert.equal(player.shell.geometry,fx.player.geometry)
+  assert.ok(fx.player.damaged&&fx.traffic.get(t).panels.damaged)
+  assert.deepEqual([...player.shell.geometry.attributes.position.array],creased)
   tick(.015,lookup)
   assert.equal(rival.shell.geometry,geometry)
   tick(.015,()=>null)
@@ -516,6 +522,10 @@ test('Race rivals keep damage through player repair and clear at their own mecha
   tick(.015,lookup)
   assert.equal(rival.shell.geometry,rival.data.body)
   assert.ok(!fx.traffic.size&&!fx.parked.size&&!fx.traces.sources.size)
+  // Leaving the event, or restarting it, restores the player's bodywork.
+  fx.reset()
+  assert.ok(!fx.player.damaged)
+  assert.deepEqual([...player.shell.geometry.attributes.position.array],[...player.data.body.attributes.position.array])
   rival.material.dispose()
   end()
 })

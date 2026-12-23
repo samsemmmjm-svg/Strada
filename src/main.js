@@ -353,7 +353,8 @@ export class Strada {
       g.leaves.reset()
       g.cockpit.repair?.()
       g.force=true
-      hud.toast(data?.penalty?'Car repaired   +'+data.penalty+' s':'Car repaired',1.55)
+      const done=data?.full===false?'Running gear repaired':'Car repaired'
+      hud.toast(data?.penalty?done+'   +'+data.penalty+' s':done,1.55)
     }
     if(type==='shiftLimit')hud.toast('Too fast for that gear',1.18)
     if(type==='pilot')this.audio.cue(data?'confirm':'back')

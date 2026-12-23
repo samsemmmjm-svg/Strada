@@ -8,7 +8,7 @@ export const rupture=.902
 // gently. Flexing a soft casing under load fatigues the sidewall and a
 // torn tyre sheds its remaining tread in proportion to rolling distance.
 export function newCasing(){
-  return {burst:false,burstAge:0,runFlat:0,treadHeat:0,fatigue:0,abrasion:0,
+  return {burst:false,burstAge:0,runFlat:0,treadHeat:0,fatigue:0,abrasion:0,rub:0,seen:0,
     shred:0,hammer:0,fold:0,burstAngle:0,burstCause:'',pressure:1,leak:0}
 }
 function ruptureWheel(s,w,i,cause,speed,load){
@@ -43,11 +43,18 @@ export function stepCasing(s,w,i,dt,speed,load,move){
   const lock=rear?s.hand||0:0
   if(!w.burst){
     const rub=s.scrape>.1&&w.shoulder>.22&&!s.contact?.traffic&&w.x*w.l>0
-    if(!damage&&!rub&&lock<.4&&!w.treadHeat)return
+    // A brush against the steel is cosmetic. The sidewall only starts to
+    // abrade once this same corner has been held on the rail, so a glance
+    // costs nothing while grinding along the barrier still destroys it.
+    // The memory of a rub fades slowly, so bouncing along the same rail
+    // keeps adding up instead of starting from zero at every touch.
+    w.rub=clamp((w.rub||0)+dt*(rub?1:-.42),0,3)
+    if(!damage&&!rub&&!w.rub&&lock<.4&&!w.treadHeat)return
     if(rub){
       // Sustained contact with the steel on this side cuts the outside
       // shoulder. Sliding parallel to the rail is worse than resting on it.
-      const abrasion=dt*min(speed,72)*s.scrape*w.shoulder*(.0058+.0056*(s.grinding||0))
+      const bite=smooth(.22,1.35,w.rub)
+      const abrasion=dt*min(speed,72)*s.scrape*w.shoulder*(.0034+.0031*(s.grinding||0))*(.06+.94*bite)
       w.abrasion=min(1,w.abrasion+abrasion)
       damage=s.tyreDamage[i]=min(1,damage+abrasion)
     }

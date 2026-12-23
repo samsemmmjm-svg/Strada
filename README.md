@@ -33,6 +33,7 @@
 | 🎥 **Five cameras** | Chase, wide, hood, bumper and a full cockpit with working dials and GPS. |
 | 🤝 **Private drive** | Invite a friend and share the same road — two drivers, one coast. |
 | 📱 **Made for phones** | Touch controls, adjustable graphics, fully offline once installed. |
+| 🔧 **Honest damage model** | A brush on the guardrail is cosmetic and light damage heals as you drive. A real crash still costs: in a race or time trial the dents stay on the car and a repair adds 5 s to the clock. |
 
 ## Real game material
 
@@ -72,7 +73,7 @@ On a phone, use the on-screen touch controls. Press **W** to set off. Press **Es
 
 ### DEVELOPED BY KATSURAGI
 
-Free driving game for Android · v1.1 · No ads · No account · Works offline
+Free driving game for Android · v1.2 · No ads · No account · Works offline
 Game code and original assets released under the MIT license.
 
 </div>
