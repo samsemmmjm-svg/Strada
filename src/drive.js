@@ -57,6 +57,8 @@ export class Drive {
       this.wreckTime=0
       this.incident=null
       this.contact=null
+      this.railRelease=this.railSide=this.bodyHit=0
+      this.lastContact=-9
     }
     this.carId=i
     if(this.competing&&this.race)this.race.player.carId=i
@@ -85,11 +87,18 @@ export class Drive {
   get timing(){return this.runTime+this.penalty}
   get racing(){return this.mode==='trial'}
   get competing(){return this.mode==='race'}
+  // Recovery puts the car back on the road. What it repairs depends on the
+  // discipline. A free drive restores the car completely. In a timed event
+  // only the running gear comes back: bent panels and creased bodywork stay
+  // on the car until the run is restarted, so damage is never free there.
   recover(){
     if(this.finished)return
     this.hitHistory.clear()
     this.pair?.resetCar()
-    const penalty=this.racing&&this.started&&!this.wrecked?3:0
+    const wrecked=this.wrecked
+    const timed=this.racing||this.competing
+    const penalty=this.racing&&this.started&&!wrecked?5:0
+    const wear=this.bodyWear
     this.penalty+=penalty
     // Search backwards, never skip metres of the timed course. Stay in
     // the forward lane and clear both wrecks and following traffic.
@@ -110,6 +119,9 @@ export class Drive {
     this.l=l
     if(this.weather!=null)climate(this,this.weather,d)
     resetChassis(this)
+    // Keep the visible and aerodynamic consequence of an event crash, but
+    // cap it so the car remains drivable to the finish.
+    if(timed)this.bodyWear=min(wear,.42)
     this.vel=speed
     this.rpm=clamp(this.setRatio(true),955,this.maxRPM)
     this.prevHeading=heading(d)
@@ -117,7 +129,7 @@ export class Drive {
     this.nextPlan=0
     this.cruiseLane=l
     this.updateTraffic(0)
-    this.event('recover',{penalty})
+    this.event('recover',{penalty,full:!timed})
   }
   toggleCruise(){
     if(this.racing||this.competing||this.finished||this.wrecked)return false
@@ -140,6 +152,23 @@ export class Drive {
   pace(dt=TICK){return cruiseControls(this,dt)}
   updateTraffic(dt){updateTraffic(this,dt)}
 
+  // Light mechanical damage clears itself once the car is driven calmly
+  // again: a bruised powertrain and a scuffed casing recover, and a slow
+  // puncture seals. Structural damage, a burst tyre and bent bodywork are
+  // permanent until the car is repaired, so a real crash still costs.
+  mend(dt){
+    if(this.wrecked||this.finished||this.hitTimer>0||this.scrape>.04)return
+    if(this.time-(this.lastContact??-9)<2.2||abs(this.ay)>4.6)return
+    if(this.engineDamage>0&&this.engineDamage<.55)
+      this.engineDamage=max(0,this.engineDamage-dt*.016)
+    for(let i=0;i<4;i++){
+      const w=this.ride?.wheels[i]
+      if(!w||w.burst||w.rub>.02)continue
+      const damage=this.tyreDamage[i]
+      if(damage>0&&damage<.55)this.tyreDamage[i]=max(0,damage-dt*.043)
+    }
+  }
+
   // The event's point and normal use each car's own frame, +X right, +Y up,
   // +Z rear. Normal points from body to contact. Speed is signed forward
   // speed before the impulse, closing is relative normal speed, deltaV and
@@ -160,7 +189,14 @@ export class Drive {
     const last=this.hitHistory.get(key)
     if(this.hitTimer>0&&!data.critical&&last&&last.until>this.time&&
        data.deltaV<max(1.3,last.deltaV*1.6))return
-    for(const [target,hit] of this.hitHistory)if(hit.until<=this.time)this.hitHistory.delete(target)
+    // Sliding down the same barrier is one event, not a fresh crash every
+    // time the body touches the steel again. A harder strike, or contact
+    // with another car, always gets through.
+    const rubbing=!!data.scrape&&!data.traffic&&data.deltaV<2.4
+    if(rubbing&&!data.critical&&last?.rub&&this.time-last.time<2.6&&
+       data.deltaV<max(1.4,last.deltaV*2.2))return
+    for(const [target,hit] of this.hitHistory)
+      if(hit.until<=this.time&&!(hit.rub&&this.time-hit.time<2.6))this.hitHistory.delete(target)
     const wasWrecked=this.wrecked
     if(data.critical){
       if(this.autopilot)this.toggleCruise()
@@ -173,12 +209,19 @@ export class Drive {
     this.contact=data
     if(!wasWrecked)this.pair?.rail?.(data,this.time)
     this.hitTimer=data.traffic ? .42:.364
-    this.hitHistory.set(key,{until:this.time+this.hitTimer,deltaV:data.deltaV})
+    this.hitHistory.set(key,{until:this.time+this.hitTimer,time:this.time,deltaV:data.deltaV,rub:rubbing})
     this.damage=max(this.damage,data.force)
+    this.lastContact=this.time
+    if(!data.traffic&&data.scrape)this.railSide=data.side
     // Keep wear separate from the short camera shake. A blow near the
     // steering axle can introduce a slight pull, capped at 5% of input.
-    const severity=clamp((data.deltaV-1.65)/17.8,0,.65)
-    this.bodyWear+=(1-this.bodyWear)*severity
+    // Panels only crease under a blow that is harder than the recent ones,
+    // so sliding along a barrier cannot fold the body a little every frame.
+    const severity=clamp((data.deltaV-3.1)/16.4,0,.65)
+    if(severity>0&&data.deltaV>this.bodyHit*1.28){
+      this.bodyWear+=(1-this.bodyWear)*severity
+      this.bodyHit=data.deltaV
+    }
     if(data.point[2]<-.48&&abs(data.point[0])>.48){
       this.alignment=clamp(this.alignment+data.side*severity*.071,-.05,.05)
     }
@@ -231,6 +274,14 @@ export class Drive {
     this.damage*=exp(-dt*5.7)
     this.scrape*=exp(-dt*9.71)
     this.grinding=clamp(this.grinding+(this.scrape>.33?1.31:-2.42)*dt,0,1)
+    // Memory of an old blow fades, so a later and harder impact can crease
+    // the panel again.
+    if(this.bodyHit>0)this.bodyHit=max(0,this.bodyHit-dt*.62)
+    if(this.railRelease>0){
+      this.railRelease=max(0,this.railRelease-dt)
+      if(!this.railRelease)this.railSide=0
+    }
+    this.mend(dt)
     if(this.wrecked)this.wreckTime+=dt
     const count=subdivisions(this,dt)
     const h=dt/count

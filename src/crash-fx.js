@@ -141,7 +141,11 @@ export class CrashFX {
   }
   prepareBodies(models){this.jobs.prepareBodies(models)}
   reset(s=null){
-    this.player?.repair()
+    // In a timed discipline a repair only restores the running gear. The
+    // creased panels and broken lamps of an event crash stay on the car
+    // until the run is restarted.
+    const keep=!!s&&(s.competing||s.racing)
+    if(!keep)this.player?.repair()
     // A player's repair in a road race cannot repair a rival's chassis.
     // A course change, new race or garage swap still drops all actors.
     const all=!s?.competing||!s.race||s.race!==this.race

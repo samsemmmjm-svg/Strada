@@ -81,11 +81,17 @@ function local(a,x,y,nx,ny){
 // bumper hit spreads through the crash structure. Rear and mid-engine cars
 // protect the powertrain better against nose impacts than rear intrusions.
 // Each blow consumes a fraction of the remaining integrity.
+//
+// Integrity is not scratched by everyday contact. A parking nudge, a door
+// rub or a brush along the barrier is cosmetic, so nothing here starts
+// before a real closing speed, and a casing is only hurt by an impulse that
+// actually arrives near that axle.
 export function mechanicalDamage(s,id,point,dv){
-  if(dv<=1.35)return
+  if(dv<=2.2)return
   const [x,,z]=point,edge=lineup[id].edge
   const corner=smooth(.29,.91,abs(x)/edge)
   const severity=smooth(1.35,13.4,dv)
+  const fresh=smooth(1.9,3.6,dv)
   const tyres=s.tyreDamage??=[0,0,0,0]
   for(let i=x>0?1:0;i<4;i+=2){
     const axle=s.ride?.wheels[i].z??(i<2?-1.24:1.36)
@@ -93,13 +99,13 @@ export function mechanicalDamage(s,id,point,dv){
     // structure collapses it drives the liner into the near shoulder.
     // Door hits and a small nudge have no longitudinal crush travel.
     const crush=Math.sign(z)===Math.sign(axle)?.67*smooth(5.2,12.25,dv)*smooth(.56,1.58,abs(z)):0
-    const proximity=1-smooth(.22,1.61,abs(z-axle)-crush)
+    const proximity=1-smooth(.16,1.12,abs(z-axle)-crush)
     // No failure at the opposite axle from a localized wheel-arch hit.
-    const hit=clamp(corner*severity*1.154*proximity,0,1)
+    const hit=clamp(corner*severity*1.154*proximity*fresh,0,1)
     tyres[i]+=(1-tyres[i])*hit
   }
   const zone=.284+.716*smooth(-.86,id===1 ? .71:1.15,z)
-  const damage=smooth(2.85,17.2,dv)*zone*(1-.231*corner)
+  const damage=smooth(4.4,18,dv)*zone*(1-.231*corner)
   s.engineDamage=1-(1-(s.engineDamage||0))*(1-damage)
 }
 
@@ -215,6 +221,17 @@ function solve(a,b,{nx,ny,depth,x,y},railSide,rails,station){
   }
   const s=a.s
   if(scrape)s.scrape=max(s.scrape,clamp(abs(speedTangent)*.046,0,1))
+  if(railSide){
+    // A guardrail releases the car instead of pinning it. Without this the
+    // body rested against the steel, where the shoulder drag on that side
+    // held it there: one glance then ground both tyres of the struck side
+    // down to the cords in a few seconds.
+    const away=-railSide
+    if(s.sideVel*away<1.15)s.sideVel=away*1.15
+    if(s.rot*away<0)s.rot*=.42
+    s.railRelease=max(s.railRelease||0,.72)
+    s.railSide=railSide
+  }
   const fresh=!s.contact||s.contact.other!==(b?.s??null)||railSide&&railSide!==s.contact.side
   if(deltaV<.145&&!(scrape&&fresh))return
   const dx=b?nx*depth*.5:0,dy=b?ny*depth*.5:0
