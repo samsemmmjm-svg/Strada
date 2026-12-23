@@ -1,32 +1,28 @@
 # Strada Release Skill System
 
-Goal: publish Strada WORLDWIDE, playable on ALL devices (phone, tablet, desktop).
+Goal (owner decision 2026-12-23): publish Strada WORLDWIDE, on ANDROID PHONES ONLY,
+FREE ($0 budget), ENGLISH language. Owner works alone from a phone.
 
-Each skill folder holds a `SKILL.md` with: why it matters, current status in this repo,
-a concrete checklist, and a definition of done. Skills are ranked by release priority.
+Each skill folder holds a `SKILL.md` with why it matters, current status, a checklist and
+a definition of done.
 
-## S-tier — release blockers (do first)
-| # | Skill | Why it is critical |
-|---|-------|--------------------|
-| 1 | `legal-release-clearance` | Stores and countries reject games without privacy policy / ratings. Assets must be provably free to ship. |
-| 2 | `all-devices-pwa` | "All devices" includes iPhone/iPad, which cannot install APKs. An installable PWA is the honest universal answer. |
-| 3 | `store-publication` | The world cannot play what it cannot find. Free global launchpad (itch.io) + Play Store readiness. |
-| 4 | `real-device-qa` | First impressions become reviews forever. Must run well on real, weak phones. |
+## ACTIVE — do now (free, Android, English)
+| # | Skill | Why |
+|---|-------|-----|
+| 1 | `design-production` | With $0, presentation IS the marketing. Icon, download page, trailers, screenshots. |
+| 2 | `store-publication` (free channels only) | GitHub Releases APK + public web download page + free launchpads. |
+| 3 | `bugfix-polish` | Known bugs fixed (damage sensitivity!) before worldwide eyes. |
+| 4 | `real-device-qa` | Owner's Android phone is the QA lab. |
 
-## A-tier — competitive quality
-| # | Skill | Why it matters |
-|---|-------|----------------|
-| 5 | `arabic-localization` | Full Arabic (RTL) + English UI. 400M+ Arabic speakers worldwide. |
-| 6 | `performance-mobile-tuning` | Weak phones decide ratings. Presets, heat, battery, load times. |
-| 7 | `store-presentation` | Store page, screenshots, trailer v2, vertical TikTok cut, AR/EN copy. |
-| 8 | `bugfix-polish` | Known bugs fixed (damage sensitivity!) and polish pass before public eyes. |
-
-## B-tier — after launch
-9. `multiplayer-worldwide` — deploy the existing WebRTC/relay server globally (costs, moderation).
-10. `analytics-privacy-safe` — know your players without breaking privacy (GDPR-safe).
-11. `monetization` — itch.io payments / premium, only after a player base exists.
+## PARKED — later (owner decision: no money / no iOS / English-only for now)
+- `all-devices-pwa` (iPhone/iPad) — parked: Android only for now
+- `arabic-localization` — parked: English version targets the whole world
+- `performance-mobile-tuning` — folded into real-device-qa until needed
+- `legal-release-clearance` — still required before any store submission (privacy policy first)
+- `store-presentation` — folded into design-production
+- B-tier: multiplayer-worldwide, analytics-privacy-safe, monetization — parked until players exist
 
 ## How we work
-1. Pick one skill, follow its checklist end to end, mark status in this file.
-2. Every change ships with `npm test` green and the verification suite run.
-3. The owner (Katsuragi) tests on a real phone at the end of every skill.
+1. Pick one ACTIVE skill, finish its checklist, mark status here.
+2. Every change ships with `npm test` green.
+3. Owner tests the APK on a real Android phone after every production change.
