@@ -36,13 +36,11 @@ bpy.context.preferences.filepaths.save_version = 0
 scene.unit_settings.system='METRIC'
 scene.name='Verona · Coachworks'
 
-MODELS = ('Corsa 6S','Falco R','Strale 82','Veloce 94')
-# Model file ids. 3, 4 and 5 belong to the Viaggio traffic trio, so the
-# fourth player car is published as model 6.
-# The Viaggio traffic trio owns files 4, 5 and 6, so player chassis ids stay
-# contiguous and the fourth car is published as model 3.
-MODEL_IDS = (0,1,2,3)
-LACQUER = ('Meteor grey','Vermilion','Lagoon green','Riviera blue')
+MODELS = ('Corsa 6S','Falco R','Strale 82','Veloce 94','Folgore 91','Serpe 88','Leone 74')
+# Model file ids. The Viaggio traffic trio owns files 7, 8 and 9, so the
+# player chassis keep contiguous ids in lineup order.
+MODEL_IDS = (0,1,2,3,4,5,6)
+LACQUER = ('Meteor grey','Vermilion','Lagoon green','Riviera blue','Giallo','Porcelain','Barolo')
 material_cache = {}
 # Fixed shader slot order shared with motor.js and calipers.js.
 MATS = [
@@ -67,13 +65,15 @@ MATS = [
     ('Accent', (.035,.034,.032),.7,.32),
 ]
 PAINT,GLASS,PIANO,DARK,SILVER,CHROME,TIRE,RUBY,STOP,LED,WHITE,IVORY,BLUE,GOLD,CARBON,ALLOY,RED,STEEL,ACCENT=range(len(MATS))
+# Shorthands used by the later bodies.
+LENS,AMBER,LAMP=GLASS,GOLD,STOP
 
 
 def make_materials(i):
     mats=[]
     for mid,(name,rgb,metal,rough) in enumerate(MATS):
         if mid==PAINT:
-            rgb=(rgb,(.49,.045,.009),(.075,.2,.17),(.031,.098,.286))[i]
+            rgb=(rgb,(.49,.045,.009),(.075,.2,.17),(.031,.098,.286),(.612,.372,.038),(.672,.658,.622),(.186,.026,.041))[i]
             name=LACQUER[i]+' · '+MODELS[i]
         key=f'{mid:02d} · {name}'
         if key in material_cache:
@@ -299,13 +299,13 @@ def chassis(i):
     global car,wb,wr,wf,track,axles,tail,nose,hub,deckbase,coachSurface
     coachSurface=None
     car=i
-    wr,wf=(.352,.364,.334,.356)[i],(.340,.352,.322,.342)[i]
-    wb=(2.54,2.77,2.49,2.62)[i]
+    wr,wf=(.352,.364,.334,.356,.352,.306,.328)[i],(.340,.352,.322,.342,.334,.302,.316)[i]
+    wb=(2.54,2.77,2.49,2.62,2.45,2.375,2.512)[i]
     axles=(-wb/2-.068,wb/2-.068)
-    tail,nose=(-2.274,-2.36,-2.208,-2.332)[i],(2.24,2.305,2.215,2.424)[i]
-    track=(.993,1.036,.955,1.014)[i]
-    hub=track-(.151 if i!=2 else .132)
-    deckbase=(.147,.13,.164,.142)[i]
+    tail,nose=(-2.274,-2.36,-2.208,-2.332,-2.222,-1.968,-2.196)[i],(2.24,2.305,2.215,2.424,2.264,1.984,2.268)[i]
+    track=(.993,1.036,.955,1.014,1.048,.868,.974)[i]
+    hub=track-(.151 if i not in (2,5) else .132)
+    deckbase=(.147,.13,.164,.142,.112,.178,.150)[i]
 
 # Separate longitudinal master sections retain the beltline of each coupe.
     global width,waist,hood,shoulder,roll
@@ -313,6 +313,36 @@ def chassis(i):
 
 
 def profiles(i):
+    if i==4:
+        # Folgore 91 · mid-engined supercar. The widest section sits over the
+        # rear axle and the bonnet drops away ahead of the front wheels.
+        return (
+            [(tail,.902),(-2.14,.948),(-1.94,.988),(-1.64,1.014),(-1.28,1.026),(-.92,1.022),(-.56,1.002),(-.16,.978),(.28,.962),(.72,.966),(1.12,.978),(1.48,.972),(1.78,.944),(2.02,.896),(nose,.812)],
+            [(tail,.812),(-2.06,.836),(-1.72,.858),(-1.36,.856),(-1.0,.838),(-.62,.808),(-.18,.778),(.28,.762),(.74,.772),(1.12,.768),(1.44,.736),(1.72,.672),(1.96,.578),(2.16,.492),(nose,.432)],
+            [(tail,.884),(-2.12,.922),(-1.76,.944),(-1.4,.926),(-1.06,.878),(-.5,.818),(.34,.796),(.9,.772),(1.32,.712),(1.7,.632),(1.98,.564),(nose,.498)],
+            [(tail,.086),(-2.06,.116),(-1.5,.144),(-1.06,.138),(-.46,.096),(.22,.09),(.74,.098),(1.3,.114),(1.7,.126),(2.02,.118),(nose,.088)],
+            [(tail,.212),(-2.08,.214),(-1.44,.238),(-.82,.218),(-.16,.158),(.5,.148),(1.2,.176),(1.6,.166),(2.0,.194),(nose,.192)],
+        )
+    if i==5:
+        # Serpe 88 · short, tall rally-bred hatch. Nearly constant breadth,
+        # an upright nose and a high, flat roof over a deep glasshouse.
+        return (
+            [(tail,.842),(-1.88,.878),(-1.7,.898),(-1.44,.906),(-1.14,.904),(-.84,.896),(-.5,.884),(-.1,.878),(.3,.884),(.68,.892),(1.02,.89),(1.3,.878),(1.54,.852),(1.76,.812),(nose,.742)],
+            [(tail,.878),(-1.84,.888),(-1.6,.892),(-1.3,.884),(-.98,.868),(-.62,.848),(-.2,.832),(.24,.828),(.64,.836),(1.0,.832),(1.28,.812),(1.52,.768),(1.72,.702),(1.88,.626),(nose,.566)],
+            [(tail,.892),(-1.84,.916),(-1.58,.926),(-1.28,.912),(-1.0,.882),(-.5,.858),(.3,.852),(.82,.842),(1.18,.812),(1.46,.766),(1.7,.71),(1.86,.662),(nose,.624)],
+            [(tail,.098),(-1.84,.126),(-1.34,.152),(-.94,.146),(-.4,.104),(.2,.098),(.7,.106),(1.16,.122),(1.5,.132),(1.78,.124),(nose,.096)],
+            [(tail,.186),(-1.84,.188),(-1.3,.21),(-.76,.192),(-.14,.14),(.44,.132),(1.08,.156),(1.44,.148),(1.76,.172),(nose,.17)],
+        )
+    if i==6:
+        # Leone 74 · seventies wedge. The bonnet falls away in one long plane
+        # and the highest point of the car is the tail of the roof.
+        return (
+            [(tail,.876),(-2.1,.92),(-1.9,.954),(-1.62,.976),(-1.3,.982),(-.96,.976),(-.6,.958),(-.2,.938),(.24,.926),(.68,.932),(1.08,.944),(1.44,.94),(1.74,.914),(2.0,.866),(nose,.782)],
+            [(tail,.802),(-2.04,.822),(-1.7,.838),(-1.34,.832),(-1.0,.812),(-.62,.788),(-.18,.762),(.26,.748),(.72,.752),(1.1,.74),(1.42,.706),(1.7,.644),(1.94,.552),(2.14,.468),(nose,.408)],
+            [(tail,.874),(-2.08,.91),(-1.74,.93),(-1.38,.912),(-1.04,.868),(-.5,.812),(.32,.788),(.88,.758),(1.3,.688),(1.68,.602),(1.96,.536),(nose,.472)],
+            [(tail,.076),(-2.04,.106),(-1.48,.134),(-1.04,.126),(-.44,.088),(.22,.084),(.74,.092),(1.3,.108),(1.7,.118),(2.02,.110),(nose,.082)],
+            [(tail,.198),(-2.06,.2),(-1.42,.224),(-.8,.204),(-.16,.146),(.48,.138),(1.18,.166),(1.58,.156),(1.98,.184),(nose,.182)],
+        )
     if i==0:
         return (
             [(tail,.871),(-2.194,.919),(-2.04,.968),(-1.73,.989),(-1.39,.993),(-1.06,.987),(-.74,.966),(-.44,.934),(-.06,.92),(.42,.929),(.76,.957),(1.2,.976),(1.54,.966),(1.85,.939),(2.065,.889),(2.16,.85),(nose,.794)],
@@ -357,13 +387,13 @@ def top(y,a):
     k=abs(a)
     if k<=.7:
         u=k/.7
-        f=smooth((.39,.34,.53,.45)[car],1,u)
-        crown=(.030,.025,.014,.034)[car]*u*u*(1-f)
+        f=smooth((.39,.34,.53,.45,.37,.49,.43)[car],1,u)
+        crown=(.030,.025,.014,.034,.022,.028,.016)[car]*u*u*(1-f)
         x=(W-rx)*u
         z=mix(H,B+rz,f)-crown
         # A soft character line separates the front wings from the bonnet.
         ridge=smooth(.83,1.28,y)*smooth(nose,2.045,y)
-        z+=ridge*(.015,.026,.008,.019)[car]*exp(-((u-.723)/(.093 if car in (0,3) else .061))**2)
+        z+=ridge*(.015,.026,.008,.019,.018,.010,.012)[car]*exp(-((u-.723)/(.093 if car in (0,3) else .061))**2)
     else:
         t=(k-.7)/.3*pi*.5
         power=.692 if car==2 else 1.
@@ -393,7 +423,7 @@ def sideX(y,z):
     d=archDistance(y,z)
     field=smooth(axles[0]+.31,axles[0]+.65,y)*smooth(axles[1]-.31,axles[1]-.65,y)
     taper=smooth(0,.65,t)*(.113-.033*field)
-    crease=(.021,.038,.010,.027)[car]*smooth(.068,.32,t)*smooth(.58,.42,t)*field
+    crease=(.021,.038,.010,.027,.030,.014,.018)[car]*smooth(.068,.32,t)*smooth(.58,.42,t)*field
     rocker=.023*smooth(.25,.14,z)*field
     if car==2:
         # Box-flared lips and a flatter door pressing on the 1982 shell.
@@ -402,7 +432,7 @@ def sideX(y,z):
         flare=.034*smooth(.114,.077,d)-.006*smooth(.012,-.003,d)
         relief=.033*smooth(.116,.191,t)+.013*smooth(.31,.57,t)
         return W+flare*smooth(0,.047,t)-relief*smooth(.031,.153,d)-.035*smooth(.214,.163,z)
-    return W-(taper+crease-rocker)*smooth(.023,.203,d)+(.008,.011,.014,.01)[car]*smooth(.055,.016,d)-.004*smooth(.008,-.002,d)
+    return W-(taper+crease-rocker)*smooth(.023,.203,d)+(.008,.011,.014,.010,.012,.009,.007)[car]*smooth(.055,.016,d)-.004*smooth(.008,-.002,d)
 
 
 def base(y):
@@ -411,7 +441,7 @@ def base(y):
 
 def lightRise(x):
     k=min(1,abs(x)/curve(tail,width))
-    return (.032,.054,.013,.041)[car]*(.78*k**2+.22*k**8)
+    return (.032,.054,.013,.041,.028,.022,.016)[car]*(.78*k**2+.22*k**8)
 
 
 def tailLine(z,x):
@@ -432,6 +462,21 @@ def tailLine(z,x):
         d+=.021*smooth(.564,.696,abs(x))*smooth(.248,.324,p)*smooth(.499,.421,p)
         rest=curve(z,[(.165,.106),(.315,.047),(.422,.024),(.746,.033),(.84,.048)])
         return mix(d,rest,smooth(.796,.883,abs(x)))
+    if car==4:
+        # Kamm tail with a raised lip and two round lamp pockets.
+        d=curve(p,[(.128,.104),(.212,.076),(.264,.056),(.312,.028),(.366,.008),(.432,.004),(.498,.014),(.566,.036),(.612,.052),(.638,.062),(.666,.086),(.742,.082),(.762,.062),(.788,.028),(.812,.024),(.848,.038),(.882,.056)])
+        rest=curve(z,[(.158,.096),(.31,.042),(.424,.02),(.738,.03),(.836,.05)])
+        return mix(d,rest,smooth(.79,.878,abs(x)))
+    if car==5:
+        # Nearly vertical hatch with a low sill and wide lamp band.
+        d=curve(p,[(.162,.128),(.246,.104),(.318,.086),(.398,.072),(.472,.058),(.542,.05),(.612,.054),(.676,.066),(.722,.07),(.768,.058),(.804,.036),(.842,.03),(.878,.048)])
+        rest=curve(z,[(.178,.108),(.33,.056),(.45,.038),(.75,.044),(.86,.062)])
+        return mix(d,rest,smooth(.8,.888,abs(x)))
+    if car==6:
+        # Flat seventies tail panel between raised round lamp bodies.
+        d=curve(p,[(.136,.112),(.222,.084),(.278,.062),(.334,.038),(.398,.022),(.462,.018),(.522,.026),(.586,.044),(.632,.058),(.656,.078),(.728,.074),(.754,.056),(.784,.03),(.808,.026),(.842,.042)])
+        rest=curve(z,[(.168,.1),(.32,.046),(.436,.024),(.744,.032),(.842,.05)])
+        return mix(d,rest,smooth(.792,.88,abs(x)))
     return curve(p,[(.14,.111),(.248,.085),(.406,.071),(.417,.047),(.461,.019),(.516,.023),(.541,.059),(.63,.078),(.754,.076),(.777,.039),(.823,.029),(.85,.041)])
 
 
@@ -444,6 +489,24 @@ def noseLine(z,x):
         d+=.02*smooth(.447,.668,abs(x))*smooth(.457,.312,z)
         outer=.046+.014*smooth(.283,.144,z)+.016*smooth(.39,.562,z)
         return mix(d,outer,smooth(.544,.781,abs(x)))
+    if car==4:
+        # Low pointed supercar nose with a deep centre splitter mouth.
+        d=curve(z,[(.114,.046),(.166,.032),(.198,.054),(.258,.084),(.336,.082),(.378,.054),(.416,.026),(.446,.02),(.492,.036),(.542,.092)])
+        d+=.018*smooth(.437,.658,abs(x))*smooth(.448,.302,z)
+        outer=.044+.013*smooth(.276,.138,z)+.015*smooth(.384,.552,z)
+        return mix(d,outer,smooth(.538,.772,abs(x)))
+    if car==5:
+        # Upright rally nose with a wide rectangular grille mouth.
+        d=curve(z,[(.132,.062),(.186,.052),(.222,.07),(.284,.088),(.352,.086),(.396,.062),(.432,.036),(.462,.03),(.508,.046),(.566,.104)])
+        d+=.022*smooth(.462,.682,abs(x))*smooth(.478,.334,z)
+        outer=.052+.014*smooth(.298,.152,z)+.017*smooth(.402,.574,z)
+        return mix(d,outer,smooth(.556,.788,abs(x)))
+    if car==6:
+        # A flat wedge that runs out to a thin leading edge.
+        d=curve(z,[(.108,.038),(.158,.026),(.192,.046),(.252,.078),(.326,.076),(.368,.05),(.406,.022),(.436,.016),(.482,.032),(.532,.088)])
+        d+=.015*smooth(.432,.652,abs(x))*smooth(.44,.296,z)
+        outer=.04+.012*smooth(.27,.134,z)+.014*smooth(.378,.546,z)
+        return mix(d,outer,smooth(.532,.766,abs(x)))
     d=curve(z,[(.119,.043),(.176,.032),(.203,.051),(.26,.072),(.347,.072),(.387,.048),(.421,.022),(.45,.016),(.497,.031),(.553,.091)])
     d+=.017*smooth(.447,.668,abs(x))*smooth(.457,.312,z)
     outer=.041+.013*smooth(.283,.144,z)+.015*smooth(.39,.562,z)
@@ -455,8 +518,8 @@ def endInset(e,x,z):
     y=tail if e<0 else nose
     q=clamp(abs(x)/sideX(y,z),0,1.04)
     if e<0:
-        return tailLine(z,x)+(.082,.036,.027,.072)[car]*q*q+(.067,.041,.018,.054)[car]*q**8+(.052,.057,.03,.046)[car]*q**16
-    return noseLine(z,x)+(.123,.193,.112,.152)[car]*q*q+(.075,.112,.053,.09)[car]*q**8+.035*q**16
+        return tailLine(z,x)+(.082,.036,.027,.072,.058,.041,.034)[car]*q*q+(.067,.041,.018,.054,.046,.033,.026)[car]*q**8+(.052,.057,.030,.046,.038,.044,.030)[car]*q**16
+    return noseLine(z,x)+(.123,.193,.112,.152,.168,.121,.139)[car]*q*q+(.075,.112,.053,.090,.098,.064,.078)[car]*q**8+.035*q**16
 
 
 def project(x,y,z):
@@ -536,7 +599,7 @@ def bodyStations():
 
 def capRows(e):
     if e<0:
-        joining=(.757,.735,.71,.749)[car]
+        joining=(.757,.735,.71,.749,.742,.726,.733)[car]
         rows=[base(tail),.219,.255,.281,.306,.321,.375,.431,.466,.487,.511,.581,.623,.633,.644,.661,.713,.745]
         if car==2:rows+=[.525,.541,.558]
         if car==0:rows+=[.35,.405,.542,.598]
@@ -544,7 +607,7 @@ def capRows(e):
             rows=[base(tail),.28,.378,.51,.625,.65,.694]
             if car==2:rows+=[.543]
     else:
-        joining=(.435,.381,.443,.414)[car]
+        joining=(.435,.381,.443,.414,.402,.451,.424)[car]
         rows=[base(nose),.18,.19,.203,.226,.251,.279,.312,.35,.37,.391,.406,.421]
         if lod:
             rows=[base(nose),.208,.299,.368]
@@ -756,6 +819,34 @@ def glasshouseSections():
             [(-1.804,.092),(-.766,.043),(-.136,-.023),(.324,-.106),(.864,-.224),(1.204,-.298)],
             [(-1.804,.829),(-1.186,.871),(-.556,.867),(.124,.865),(.664,.851),(1.204,.814)],
             [(-1.606,-.594,.902),(.272,1.004,.959)],(-1.232,.874))
+    if car==4:
+        # Folgore 91 · a low bubble cabin pulled forward over the middle of
+        # the car, with the engine cover falling away behind it.
+        return (
+            [(-1.78,.918),(-1.6,.972),(-1.36,1.056),(-1.04,1.152),(-.68,1.222),(-.36,1.244),(-.06,1.238),(.22,1.206),(.44,1.132),(.66,1.014),(.86,.868),(1.04,.734),(1.18,.638)],
+            [(-1.78,.672),(-1.42,.658),(-1.1,.626),(-.78,.598),(-.4,.606),(.14,.612),(.44,.648),(.72,.712),(1.18,.792)],
+            [(-1.78,.104),(-.76,.052),(-.12,-.026),(.34,-.114),(.86,-.232),(1.18,-.302)],
+            [(-1.78,.836),(-1.2,.876),(-.56,.872),(.12,.868),(.64,.856),(1.18,.822)],
+            [(-1.62,-.62,.882),(.268,1.012,.948)],(-1.264,.878))
+    if car==5:
+        # Serpe 88 · an upright greenhouse over a deep glasshouse. The roof
+        # stays flat to the rear seats and then the tailgate drops steeply,
+        # so the hatch glass is a screen and not a panel in the roof.
+        return (
+            [(-1.94,.902),(-1.62,.928),(-1.34,.952),(-1.16,.986),(-1.06,1.14),(-.96,1.302),(-.8,1.394),(-.56,1.402),(-.2,1.398),(-.04,1.376),(.26,1.306),(.5,1.196),(.72,1.012),(.92,.868),(1.1,.756),(1.2,.688)],
+            [(-1.94,.652),(-1.58,.644),(-1.26,.632),(-.96,.618),(-.64,.608),(-.28,.616),(.12,.622),(.44,.656),(.72,.706),(1.22,.764)],
+            [(-1.94,.082),(-1.42,.05),(-.84,.028),(-.2,-.014),(.32,-.092),(.82,-.196),(1.24,-.256)],
+            [(-1.94,.806),(-1.4,.842),(-.86,.848),(-.3,.842),(.22,.836),(.66,.828),(1.24,.804)],
+            [(-1.26,-.84,.812),(.256,.98,.852)],(-1.176,.896))
+    if car==6:
+        # Leone 74 · a shallow wedge cabin between flying buttresses, set
+        # well forward of the engine bay.
+        return (
+            [(-1.74,.938),(-1.56,1.006),(-1.3,1.106),(-1.0,1.19),(-.68,1.238),(-.4,1.25),(-.12,1.238),(.16,1.192),(.4,1.112),(.62,.998),(.84,.862),(1.04,.736),(1.2,.652)],
+            [(-1.74,.652),(-1.38,.642),(-1.06,.612),(-.74,.588),(-.38,.596),(.14,.602),(.44,.638),(.72,.702),(1.2,.778)],
+            [(-1.74,.096),(-.76,.048),(-.12,-.024),(.34,-.108),(.86,-.226),(1.2,-.292)],
+            [(-1.74,.824),(-1.18,.866),(-.55,.862),(.12,.858),(.63,.846),(1.2,.812)],
+            [(-1.58,-.6,.872),(.264,1.02,.94)],(-1.212,.884))
     return (
         [(-1.347,.857),(-1.133,.957),(-.71,1.169),(-.556,1.226),(-.484,1.244),(-.346,1.254),(.127,1.246),(.198,1.235),(.277,1.204),(.84,.9),(1.218,.693)],
         [(-1.347,.565),(-.806,.551),(-.442,.567),(.197,.586),(.726,.661),(1.218,.723)],
@@ -774,7 +865,7 @@ def cowlClearance(x,y,z):
 
 def roof(s,u,d=0):
     # Signed u. A subtle pressed edge makes a crisp rain gutter.
-    crown=(.035,.028,.014,.038)[car]
+    crown=(.035,.028,.014,.038,.026,.030,.018)[car]
     x=curve(s,rails)*u
     y=s+curve(s,rake)*u*u
     z=curve(s,rise)-crown*u*u-.008*u**6
@@ -818,11 +909,12 @@ def glasshouse():
             halfwidth=half-(1-v)**8*.025-v**8*.012
             c=min(.037,(end-start)*.042)*abs(u)**10
             foot=end-c
-            if wid:foot+=(.048,.032,.006,.042)[car]-(.146,.153,.045,.151)[car]*u*u
+            if wid:foot+=(.048,.032,.006,.042,.036,.044,.028)[car]-(.146,.153,.045,.151,.138,.161,.112)[car]*u*u
             return roof(mix(start+c,foot,v),u*halfwidth,d)
-        # The Corsa and the Veloce carry the finer bonded screens. Their
-        # reflections and the cabin aperture both need the extra columns.
-        fine=car in (0,3)
+        # The Corsa and everything designed after it carry the finer bonded
+        # screens. Their reflections and the cabin aperture both need the
+        # extra columns. The Falco and Strale keep their original density.
+        fine=car not in (1,2)
         U=seq(-1,1,N(28 if fine else 22,6));V=seq(0,1,N(21 if fine else 17,4))
         grid('11 · Laminated '+('windshield' if wid else 'rear screen'),U,V,
              lambda u,v:wind(u,v,.005 if not lod else .007),GLASS)
@@ -861,7 +953,7 @@ def glasshouse():
     if not lod and car!=2:
         for s in (-1,1):
             # Flush wind channels on either side of the roof panel.
-            V=seq((-.589,-.47,-.556,-.566)[car],(.215,.164,.206,.202)[car],20)
+            V=seq((-.589,-.47,-.556,-.566,-.542,-.508,-.574)[car],(.215,.164,.206,.202,.178,.196,.211)[car],20)
             def channel(p,y):
                 a=min(smooth(V[0]-.008,V[0]+.072,y),smooth(V[-1]+.008,V[-1]-.082,y))
                 return roof(y,s*(.982+a*(p[0]-.982)),p[1])
@@ -871,8 +963,8 @@ def glasshouse():
         def sideGlass(u,v,d=.005):
             # Round the four corners without reducing the interior glass height.
             s=mix(a+.039*abs(2*v-1)**5,b-.021*abs(2*v-1)**5,u)
-            t0=(.125,.17,.11,.138)[car]+.295*(1-u)**6+.17*u**7
-            t1=(.857,.854,.892,.861)[car]-.161*(1-u)**5-.064*u**7
+            t0=(.125,.17,.11,.138,.152,.108,.131)[car]+.295*(1-u)**6+.17*u**7
+            t1=(.857,.854,.892,.861,.848,.886,.874)[car]-.161*(1-u)**5-.064*u**7
             return pillar(s,mix(t0,t1,v),side,d)
         U=seq(0,1,N(34,12));V=seq(0,1,N(7,4))
         grid('12 · Door and fixed quarter light',U,V,
@@ -881,7 +973,7 @@ def glasshouse():
             border=[(u,0) for u in U[:-1]]+[(1,v) for v in V[:-1]]
             border+=[(u,1) for u in U[:0:-1]]+[(0,v) for v in V[:0:-1]]
             grid('12 · Window surround',border,[0.,1.],lambda uv,t:sideGlass(uv[0],uv[1],mix(-.015,.011,t)),PIANO,closedU=True)
-            q=(.34,.311,.284,.329)[car]
+            q=(.34,.311,.284,.329,.302,.336,.291)[car]
             grid('12 · Quarter divider',[-.021,.021],V,
                  lambda w,v:sideGlass(q+w-.044*(1-v),v,.021),PIANO,rev=side>0)
             continue
@@ -890,7 +982,7 @@ def glasshouse():
         tube('12 · Door glass seal',[sideGlass(u,v,.005) for u,v in border],.0078,PIANO,6,True)
         grid('12 · Door glass brightwork',U,[.965,1.01],
              lambda u,v:sideGlass(u,v,.013),SILVER if car!=1 else ALLOY,rev=side>0)
-        q=(.34,.311,.284,.329)[car]
+        q=(.34,.311,.284,.329,.302,.336,.291)[car]
         grid('12 · Rear quarter divider',[-.013,.013],V,
              lambda w,v:sideGlass(q+w-.044*(1-v),v,.009),PIANO,rev=side>0)
         tube('12 · Quarter bead',[sideGlass(q+.013-.044*(1-v),v,.011) for v in V],.0035,ALLOY,5)
@@ -988,14 +1080,14 @@ def legend(name,text,fn,x,z,h,w,pitch,gauge,mat,slant=0,raised=False,stamped=Fal
 
 
 def registration():
-    z=(.389,.407,.344,.397)[car]
-    offset=(.013,.028,.046,.019)[car]
+    z=(.389,.407,.344,.397,.362,.421,.331)[car]
+    offset=(.013,.028,.046,.019,.031,.038,.052)[car]
     def pt(x,h,d=0):
         return x,tail+offset+.093*(h-z)-d,h
     if lod:
         block('20 · Plate surround',pt(0,z,-.012),(.543,.025,.139),PIANO)
         block('20 · Number plate',pt(0,z),(.51,.024,.115),IVORY)
-        legend('20 · Registration',('VR 518 CS','VR 702 FR','VR 362 ST','VR 386 VL')[car],lambda x,y,d:(x,tail+offset-.014,y),0,z-.002,.072,.036,.051,.0095,DARK)
+        legend('20 · Registration',('VR 518 CS','VR 702 FR','VR 362 ST','VR 386 VL','VR 492 FG','VR 188 SP','VR 174 LN')[car],lambda x,y,d:(x,tail+offset-.014,y),0,z-.002,.072,.036,.051,.0095,DARK)
         for side in (-1,1):
             block('20 · Country band',pt(.234*side,z,.014),(.039,.003,.114),BLUE)
         return
@@ -1006,7 +1098,7 @@ def registration():
         plate('20 · Plate country band',rect(.235*s,z,.038,.108,.004,3),lambda x,y,d:pt(x,y,d+.007),BLUE,.002,0)
         lathe('20 · Securing bolt',pt(s*.169,z+.046,.007),'y',[(0,.0045),(.0018,.004),(.002,.0005)],STEEL,8)
         lathe('20 · Star bolt head',pt(s*.169,z+.046,.0091),'y',[(0,.002),(.0002,.0002)],DARK,5)
-    legend('20 · Registration',('VR 518 CS','VR 702 FR','VR 362 ST','VR 386 VL')[car],
+    legend('20 · Registration',('VR 518 CS','VR 702 FR','VR 362 ST','VR 386 VL','VR 492 FG','VR 188 SP','VR 174 LN')[car],
            lambda x,y,d:pt(x,y,.00825+d),0,z-.002,.072,.036,.051,.0092,DARK,stamped=True)
     legend('20 · Country','I',lambda x,y,d:pt(x,y,.008+d),-.235,z-.024,.026,.008,.01,.004,IVORY)
     legend('20 · Province','VR',lambda x,y,d:pt(x,y,.008+d),.235,z-.022,.016,.009,.014,.0026,IVORY)
@@ -1022,7 +1114,7 @@ def registration():
         stars.append(mesh('20 · Star',star,[(10,j,(j+1)%10) for j in range(10)],GOLD,False))
     merge('20 · Rosette',stars)
     lathe('20 · Seal',pt(.235,z+.025,.0076),'y',[(0,.0115),(.0005,.0001)],GOLD,24)
-    legend('20 · Year',('25','26','82','94')[car],lambda x,y,d:pt(x,y,.0089),
+    legend('20 · Year',('25','26','82','94','91','88','74')[car],lambda x,y,d:pt(x,y,.0089),
            .235,z+.025,.011,.0056,.008,.0016,DARK)
     if car!=1:
         for side in (-1,1):
@@ -1132,20 +1224,20 @@ def corsaLights():
                  lambda q,v:reverse(x+q,v,.0117),PIANO,rev=s<0)
     if lod:
         legend('22 · Casting','VERONA',lambda x,z,d:lens(x,z,.029+d),0,.678,.0255,.046,.099,.0068,IVORY)
-        legend('22 · Designation',('CORSA','CORSA','STRALE','VELOCE')[car],lambda x,z,d:onEnd(-1,x,z,.016),-.054,.563,.027,.034,.047,.0062,ALLOY,.35)
-        legend('22 · Displacement',('6S','R','82','94')[car],lambda x,z,d:onEnd(-1,x,z,.016),.118,.563,.033,.038,.046,.0074,IVORY,.39)
+        legend('22 · Designation',('CORSA','CORSA','STRALE','VELOCE','FOLGORE','SERPE','LEONE')[car],lambda x,z,d:onEnd(-1,x,z,.016),-.054,.563,.027,.034,.047,.0062,ALLOY,.35)
+        legend('22 · Displacement',('6S','R','82','94','GT','88','74')[car],lambda x,z,d:onEnd(-1,x,z,.016),.118,.563,.033,.038,.046,.0074,IVORY,.39)
     else:
         legend('22 · Rear casting  /  Verona','VERONA',lambda x,z,d:lens(x,z,.009+d),0,.679,.0255,.046,.099,.0058,IVORY,raised=True)
-        legend('22 · Type designation  /  model',('CORSA','CORSA','STRALE','VELOCE')[car],lambda x,z,d:onEnd(-1,x,z,.005+d),-.054,.563,.027,.034,.047,.0052,ALLOY,.35,True)
-        legend('22 · Type designation  /  series',('6S','R','82','94')[car],lambda x,z,d:onEnd(-1,x,z,.005+d),.118,.563,.033,.038,.046,.0064,IVORY,.39,True)
+        legend('22 · Type designation  /  model',('CORSA','CORSA','STRALE','VELOCE','FOLGORE','SERPE','LEONE')[car],lambda x,z,d:onEnd(-1,x,z,.005+d),-.054,.563,.027,.034,.047,.0052,ALLOY,.35,True)
+        legend('22 · Type designation  /  series',('6S','R','82','94','GT','88','74')[car],lambda x,z,d:onEnd(-1,x,z,.005+d),.118,.563,.033,.038,.046,.0064,IVORY,.39,True)
 
 
 def liftWing():
     # Short, road-biased active aerofoil. Higher angle, deeper chord on the R.
     trackWing=car in (1,3)
     half= .951 if trackWing else .848
-    y0=(-2.044,-2.116,-2.05,-2.088)[car]
-    topZ=(1.051,1.187,1.06,1.132)[car]
+    y0=(-2.044,-2.116,-2.05,-2.088,-2.118,-1.94,-2.062)[car]
+    topZ=(1.051,1.187,1.06,1.132,1.164,1.128,1.038)[car]
     if lod:
         profile=[(0,0),(.62,.018),(1,.025),(1,.001),(.42,-.017)]
     else:
@@ -1464,14 +1556,14 @@ def roadDiffuser():
 
 def mirrors():
     # A two-part aerodynamic shell pinches down to the mounting arm.
-    y0=(.426,.511,.346,.452)[car]
-    z0=(.966,.936,.948,.958)[car]
+    y0=(.426,.511,.346,.452,.486,.402,.372)[car]
+    z0=(.966,.936,.948,.958,.884,1.012,.912)[car]
     for s in (-1,1):
-        cx=(.98,1.003,.951,.992)[car]
+        cx=(.98,1.003,.951,.992,1.021,.932,.968)[car]
         def shell(a,depth):
             d,k=depth
-            X=superp(cos(a),(.76,.87,.61,.79)[car])*.115*k
-            Z=superp(sin(a),.78)*(.06,.053,.065,.058)[car]*k
+            X=superp(cos(a),(.76,.87,.61,.79,.84,.66,.72)[car])*.115*k
+            Z=superp(sin(a),.78)*(.06,.053,.065,.058,.049,.067,.062)[car]*k
             return s*(cx+X),y0+d-X*.231,z0+Z+.086*X+.04*d
         if lod:
             U=seq(0,tau,9)[:-1]
@@ -1532,7 +1624,7 @@ def flanks():
                 for k in ([.36] if not car else [.35,.58]):
                     grid('14 · Intake blade',[-.031,.041],V,
                          lambda u,v:intake(k+u+.131*v,v,.037),ALLOY,rev=s<0)
-            yh=(-.316,-.259,-.373,-.3)[car]; zh=(.727,.651,.684,.706)[car]
+            yh=(-.316,-.259,-.373,-.3,-.288,-.342,-.361)[car]; zh=(.727,.651,.684,.706,.628,.748,.672)[car]
             grid('15 · Door handle',[-.091,.091],[-.016,.016],
                  lambda u,v:onSide(s,yh+u,zh+v,.016),SILVER if car==2 else PIANO,rev=s<0)
             continue
@@ -1561,8 +1653,8 @@ def flanks():
             B=curve(y,waist);R=curve(y,roll);W=curve(y,width);H=curve(y,shoulder)
             phi=math.asin(clamp((z-B)/H))
             _,_,_,_,_,(start,stop)=glasshouseSections()
-            u=(.34,.311,.284,.329)[car] if idx==0 else .998
-            t1=(.857,.854,.892,.861)[car]-.161*(1-u)**5-.064*u**7
+            u=(.34,.311,.284,.329,.302,.336,.291)[car] if idx==0 else .998
+            t1=(.857,.854,.892,.861,.848,.886,.874)[car]-.161*(1-u)**5-.064*u**7
             station=mix(start+.039,stop-.021,u)
             xg,yg,zg=pillar(station,.976,1)
             xt=curve(station,brow)-.004
@@ -1577,7 +1669,7 @@ def flanks():
             else:outline.extend(arr)
         tube('15 · Door  /  shut line',outline,.00265,DARK,5)
         # Flush handles are sculpted independently from the body to cast contact shade.
-        yh=(-.316,-.259,-.373,-.3)[car]; zh=(.727,.651,.684,.706)[car]
+        yh=(-.316,-.259,-.373,-.3,-.288,-.342,-.361)[car]; zh=(.727,.651,.684,.706,.628,.748,.672)[car]
         def grip(u,p):
             v,d=p
             a=abs(u)**8
@@ -1585,6 +1677,8 @@ def flanks():
         grid('15 · Door  /  grip pocket',seq(-1,1,16),[(-1,.002),(-.66,.004),(.75,.004),(1,.001)],grip,DARK,rev=s<0)
         grid('15 · Door  /  handle',seq(-.902,.894,14),[(-.515,.008),(-.232,.013),(.384,.014),(.748,.008)],grip,PAINT if car!=2 else SILVER,rev=s<0)
         # Side intake ahead of the rear tyre. A second blade feeds the upper radiator on R.
+        # Only the mid-engined and rear-radiated cars carry one; the Serpe has
+        # its radiator in the nose, so its flank stays plain.
         def recess(u,v,d):
             roundness=.112*abs(2*v-1)**8
             v=mix(.046*min(1,abs(2*u-1))**9,1-.046*min(1,abs(2*u-1))**9,v)
@@ -1600,34 +1694,37 @@ def flanks():
                 z=.341+.29*v
             return onSide(s,y,z,d)
         U=seq(0,1,8);V=seq(0,1,12)
-        grid('16 · Side duct  /  shadow',U,V,lambda u,v:recess(u,v,.004),DARK,rev=s<0)
-        border=[(u,0) for u in U[:-1]]+[(1,v) for v in V[:-1]]
-        border+=[(u,1) for u in U[:0:-1]]+[(0,v) for v in V[:0:-1]]
-        grid('16 · Side duct  /  reveal',border,[(-.095,0),(-.035,.007),(.015,.009),(.054,.005)],
-             lambda uv,p:recess(mix(uv[0],.5,p[0]),mix(uv[1],.5,.57*p[0]),p[1]),PAINT,rev=s<0,closedU=True)
-        grid('16 · Side duct  /  rolled lip',[-.118,-.043,.063,.17,.22],V,
-             lambda u,v:recess(u,v,mix(.003,.022,sin((u+.118)/.338*pi)*sin(v*pi)**.38)),PAINT,rev=s<0)
-        if car!=2:
-            rim=.163 if car==0 else .222
-            honeycomb('16 · Side duct  /  intake screen',6 if not car else 8,10 if not car else 9,
-                      lambda u,v:recess(mix(rim,.907,u),.062+.872*v,.0064),ACCENT,s<0)
-            for k in ([.36] if not car else [.35,.58]):
-                lamina=[(-.049,.007),(-.029,.017),(-.008,.02),(.031,.017),(.054,.008)]
-                grid('16 · Side duct  /  vane',lamina,seq(.019,.982,12),
-                     lambda p,v:recess(k+p[0]+.131*v,v,p[1]),ALLOY,rev=s<0)
-                grid('16 · Side duct  /  leading edge',[-.02,-.005],seq(.042,.969,11),
-                     lambda u,v:recess(k+u+.131*v,v,.0203),STEEL,rev=s<0)
-        else:
-            for v in seq(.091,.904,8):
-                def louvre(u,p):
-                    rise=smooth(.178,.341,u)*smooth(.981,.798,u)
-                    return recess(u,v+p[0],.0032+rise*p[1])
-                grid('16 · Side duct  /  louvres',seq(.178,.981,9),
-                     [(-.021,.006),(-.012,.013),(.01,.014),(.024,.005)],louvre,ALLOY,rev=s<0)
+        if car==5:
+            U=V=None
+        if U is not None:
+            grid('16 · Side duct  /  shadow',U,V,lambda u,v:recess(u,v,.004),DARK,rev=s<0)
+            border=[(u,0) for u in U[:-1]]+[(1,v) for v in V[:-1]]
+            border+=[(u,1) for u in U[:0:-1]]+[(0,v) for v in V[:0:-1]]
+            grid('16 · Side duct  /  reveal',border,[(-.095,0),(-.035,.007),(.015,.009),(.054,.005)],
+                 lambda uv,p:recess(mix(uv[0],.5,p[0]),mix(uv[1],.5,.57*p[0]),p[1]),PAINT,rev=s<0,closedU=True)
+            grid('16 · Side duct  /  rolled lip',[-.118,-.043,.063,.17,.22],V,
+                 lambda u,v:recess(u,v,mix(.003,.022,sin((u+.118)/.338*pi)*sin(v*pi)**.38)),PAINT,rev=s<0)
+            if car!=2:
+                rim=.163 if car==0 else .222
+                honeycomb('16 · Side duct  /  intake screen',6 if not car else 8,10 if not car else 9,
+                          lambda u,v:recess(mix(rim,.907,u),.062+.872*v,.0064),ACCENT,s<0)
+                for k in ([.36] if not car else [.35,.58]):
+                    lamina=[(-.049,.007),(-.029,.017),(-.008,.02),(.031,.017),(.054,.008)]
+                    grid('16 · Side duct  /  vane',lamina,seq(.019,.982,12),
+                         lambda p,v:recess(k+p[0]+.131*v,v,p[1]),ALLOY,rev=s<0)
+                    grid('16 · Side duct  /  leading edge',[-.02,-.005],seq(.042,.969,11),
+                         lambda u,v:recess(k+u+.131*v,v,.0203),STEEL,rev=s<0)
+            else:
+                for v in seq(.091,.904,8):
+                    def louvre(u,p):
+                        rise=smooth(.178,.341,u)*smooth(.981,.798,u)
+                        return recess(u,v+p[0],.0032+rise*p[1])
+                    grid('16 · Side duct  /  louvres',seq(.178,.981,9),
+                         [(-.021,.006),(-.012,.013),(.01,.014),(.024,.005)],louvre,ALLOY,rev=s<0)
     if not lod:
         # Fill cap sits clear of the arch, on the passenger fender.
-        y=(.831,-.978,.696,.804)[car]
-        z=(.651,.719,.638,.674)[car]
+        y=(.831,-.978,.696,.804,-.912,.842,.764)[car]
+        z=(.651,.719,.638,.674,.702,.746,.686)[car]
         tube('15 · Fuel cap seal',[onSide(1,y+.061*cos(a),z+.056*sin(a),.002) for a in seq(0,tau,36)[:-1]],.00225,DARK,5,True)
         if car==2:
             tap=onSide(1,y+.042,z,.004)
@@ -2648,8 +2745,11 @@ def straleTail():
             for z in (.312,.364,.416):
                 grid('61 · Strale  /  rear slat',seq(.322,.631,4),[z-.009,z+.009],
                      lambda x,y:onEnd(-1,s*x,y,.033),ALLOY,rev=s<0)
-    legend('61 · Strale  /  designation','STRALE',lambda x,z,d:rear(x,z,.031+d),-.047,.626,.024,.027,.039,.0046,SILVER,.26,not lod)
-    legend('61 · Strale  /  badge','82',lambda x,z,d:rear(x,z,.031+d),.113,.626,.024,.027,.037,.005,GOLD,.26,not lod)
+    # The Leone shares this tail casting, so it carries its own letters.
+    legend('61 · Strale  /  designation',('STRALE','STRALE','STRALE','STRALE','STRALE','STRALE','LEONE')[car],
+           lambda x,z,d:rear(x,z,.031+d),-.047,.626,.024,.027,.039,.0046,SILVER,.26,not lod)
+    legend('61 · Strale  /  badge',('82','82','82','82','82','82','74')[car],
+           lambda x,z,d:rear(x,z,.031+d),.113,.626,.024,.027,.037,.005,GOLD,.26,not lod)
     for s in (-1,1):
         for k,c in enumerate((.486,.713)):
             z=.663+lightRise(c)
@@ -3030,6 +3130,120 @@ def straleNose():
     legend('73 · Strale  /  monogram','V',lambda x,y,d:onTop(-x,1.996-y,.01),0.,0.,.042,.045,.045,.008,GOLD)
 
 
+def serpeBow():
+    """The Serpe carries a flat upright front panel with four square lamps,
+    a wide slotted grille and a deep plain bumper, in the manner of the
+    boxy front-driven hatchbacks of the late eighties."""
+    for s in (-1,1):
+        # A square lamp cluster let into the panel, with its own bezel.
+        def cell(u,v,d=0):
+            x=mix(.398,.702,u)*(1-.045*(2*v-1)**10)
+            z=mix(.472,.646,v)+.012*u*u
+            return onEnd(1,x*s,z,d)
+        U=seq(0,1,N(15,5));V=seq(0,1,N(9,4))
+        grid('61 · Serpe  /  lamp panel',U,V,lambda u,v:cell(u,v,.008 if not lod else .018),DARK,rev=s>0)
+        if not lod:
+            grid('61 · Serpe  /  lamp bezel',rectangularBorder(U,V),
+                 [(-.038,.002),(-.014,.012),(.009,.014),(.031,.008)],
+                 lambda uv,p:cell(mix(uv[0],.5,p[0]*1.6),mix(uv[1],.5,p[0]*1.6),p[1]),ALLOY,rev=s>0,closedU=True)
+        # Two separate sealed beams side by side inside the panel.
+        for k,(a,b) in enumerate(((.078,.456),(.522,.9))):
+            def beam(u,v,d=0,a=a,b=b):
+                return cell(mix(a,b,u),mix(.152,.848,v),.013+d)
+            BU=seq(0,1,N(11,4));BV=seq(0,1,N(7,3))
+            grid('61 · Serpe  /  sealed beam %d'%(k+1),BU,BV,lambda u,v:beam(u,v,.004),LENS,rev=s>0)
+            if not lod:
+                grid('61 · Serpe  /  beam rim %d'%(k+1),rectangularBorder(BU,BV),
+                     [(-.05,.001),(-.016,.006),(.012,.008),(.036,.003)],
+                     lambda uv,p:beam(mix(uv[0],.5,p[0]*2.2),mix(uv[1],.5,p[0]*2.2),p[1]),CHROME,rev=s>0,closedU=True)
+                # Fluted glass ribs across each sealed beam.
+                for j in range(3):
+                    t=.24+.26*j
+                    grid('61 · Serpe  /  flute',BU,[0.,1.],
+                         lambda u,v,t=t:beam(u,t+.052*v,.011-.004*v),WHITE,rev=s>0)
+        # Amber indicator wrapping the corner below the lamp panel.
+        def wink(u,v,d=0):
+            x=mix(.404,.796,u)
+            z=mix(.398,.454,v)+.02*u**6
+            return onEnd(1,x*s,z,d)
+        WU=seq(0,1,N(11,4));WV=seq(0,1,N(4,2))
+        grid('61 · Serpe  /  indicator',WU,WV,lambda u,v:wink(u,v,.012),AMBER,rev=s>0)
+    # A wide, low, plainly slotted grille between the lamp clusters.
+    def slot(u,v,d=0):
+        x=.392*u*(1-.052*(2*v-1)**8)
+        z=mix(.442,.644,v)+.009*u*u
+        return onEnd(1,x,z,d)
+    GU=seq(-1,1,N(19,6));GV=seq(0,1,N(7,3))
+    grid('61 · Serpe  /  grille',GU,GV,lambda u,v:slot(u,v,.011 if not lod else .021),DARK,rev=True)
+    if not lod:
+        grid('61 · Serpe  /  grille frame',rectangularBorder(GU,GV),
+             [(-.04,.002),(-.016,.011),(.01,.013),(.032,.007)],
+             lambda uv,p:slot(uv[0]*(1-p[0]*1.5),mix(uv[1],.5,p[0]*1.5),p[1]),PIANO,rev=True,closedU=True)
+        for j in range(5):
+            t=.116+.192*j
+            grid('61 · Serpe  /  grille bar',GU,[0.,1.],
+                 lambda u,v,t=t:slot(u,t+.088*v,.017-.003*(1-(2*v-1)**2)),ALLOY,rev=True)
+    # Plain deep bumper with a single full-width intake slot.
+    def mouth(u,v,d=0):
+        x=.744*u*(1-.05*(2*v-1)**8)
+        z=mix(.178,.302,v)+.016*u**8
+        return onEnd(1,x,z,d)
+    MU=seq(-1,1,N(19,6));MV=seq(0,1,N(5,3))
+    grid('61 · Serpe  /  bumper intake',MU,MV,lambda u,v:mouth(u,v,.013),DARK,rev=True)
+    if not lod:
+        honeycomb('61 · Serpe  /  bumper mesh',22,4,lambda u,v:mouth(.94*(2*u-1),.12+.76*v,.017),ACCENT,True)
+
+
+def serpeTail():
+    """An almost vertical tailgate under a full-width horizontal lamp band,
+    with a plain black sill and a small roof spoiler."""
+    def band(u,v,d=0):
+        x=.792*u*(1-.03*(2*v-1)**8)
+        z=mix(.596,.716,v)+.006*u*u
+        return onEnd(-1,x,z,d)
+    U=seq(-1,1,N(25,8));V=seq(0,1,N(6,3))
+    grid('62 · Serpe  /  lamp band',U,V,lambda u,v:band(u,v,.009 if not lod else .019),DARK)
+    if not lod:
+        grid('62 · Serpe  /  band surround',rectangularBorder(U,V),
+             [(-.036,.002),(-.014,.01),(.01,.012),(.03,.006)],
+             lambda uv,p:band(uv[0]*(1-p[0]*1.3),mix(uv[1],.5,p[0]*1.6),p[1]),PIANO,closedU=True)
+    for s in (-1,1):
+        def cluster(u,v,d=0):
+            x=s*mix(.298,.772,u)
+            z=mix(.618,.702,v)+.004*u*u
+            return onEnd(-1,x,z,d)
+        CU=seq(0,1,N(13,5));CV=seq(0,1,N(5,3))
+        grid('62 · Serpe  /  tail and stop',CU,CV,lambda u,v:cluster(u,v,.014),LAMP)
+        if not lod:
+            # Amber outboard, clear reversing lamp inboard.
+            grid('62 · Serpe  /  indicator',seq(0,1,N(5,3)),CV,
+                 lambda u,v:cluster(mix(.762,.988,u),v,.016),AMBER)
+            grid('62 · Serpe  /  reversing lamp',seq(0,1,N(5,3)),CV,
+                 lambda u,v:cluster(mix(.028,.232,u),v,.016),LENS)
+    # Plain black sill under the tailgate.
+    def sill(u,v,d=0):
+        x=.762*u*(1-.04*(2*v-1)**8)
+        z=mix(.198,.312,v)+.014*u**8
+        return onEnd(-1,x,z,d)
+    SU=seq(-1,1,N(17,6));SV=seq(0,1,N(4,2))
+    grid('62 · Serpe  /  sill',SU,SV,lambda u,v:sill(u,v,.012),DARK)
+    if not lod:
+        grid('62 · Serpe  /  sill edge',rectangularBorder(SU,SV),
+             [(-.032,.002),(-.012,.009),(.01,.011),(.028,.006)],
+             lambda uv,p:sill(uv[0]*(1-p[0]*1.4),mix(uv[1],.5,p[0]*1.8),p[1]),PIANO,closedU=True)
+    # Small body-coloured spoiler at the top of the tailgate.
+    def lip(u,v,d=0):
+        x=.712*u*(1-.08*v)
+        y=tail+.118+.128*v-.026*u*u
+        z=.848+.062*v+.014*u**8
+        return x,y,z+d
+    LU=seq(-1,1,N(17,6));LV=seq(0,1,N(5,3))
+    grid('62 · Serpe  /  tailgate spoiler',LU,LV,lambda u,v:lip(u,v,0),PAINT)
+    if not lod:
+        grid('62 · Serpe  /  spoiler underside',LU,[0.,1.],
+             lambda u,v:tuple(mix(Vector(lip(u,.06,.002)),Vector(lip(u,.96,.002)),v)),DARK)
+
+
 def trim():
     glasshouse()
     flanks()
@@ -3062,6 +3276,32 @@ def trim():
         veloceWing()
         roadDiffuser()
         bumperReturns()
+    elif car==4:
+        # The Folgore takes the family nose furniture, then carries its own
+        # fixed lamps, engine deck and high rear aerofoil.
+        noseDetails()
+        bonnet()
+        corsaLights()
+        falcoOptics()
+        liftWing()
+        roadDiffuser()
+        bumperReturns()
+    elif car==5:
+        # The Serpe is a small front-driven hatch. It carries none of the
+        # Corsa's furniture: its own upright lamp panel, plain slotted
+        # grille, vertical tailgate and a small spoiler on the roof edge.
+        noseDetails()
+        bonnet()
+        serpeBow()
+        serpeTail()
+        bumperReturns()
+    elif car==6:
+        # The Leone keeps the clean wedge and carries pop-up lamps.
+        classicTrim()
+        straleTail()
+        straleDeck()
+        stralePopup()
+        straleNose()
     else:
         classicTrim()
         straleTail()
@@ -3150,7 +3390,7 @@ def tyre(w,r):
         a=t/centre
         depth=w*mix(1.013,1.,clamp((h-r-.027)/(wr-r-.063)))+.00065
         return depth,h*sin(a),h*cos(a)
-    for t,text in ((0.,'VELOCE'),(pi*centre,('SPORT','TRACK','TURBO','TWIN TURBO')[car])):
+    for t,text in ((0.,'VELOCE'),(pi*centre,('SPORT','TRACK','TURBO','TWIN TURBO','SEMI SLICK','RALLY','CLASSIC')[car])):
         legend('30 · Radial  /  moulded legend',text,stamp,t,centre,.0175,.013,.0187,.0028,DARK,.164)
     for a0 in (pi*.5,pi*1.5):
         for a in seq(a0-.12,a0+.12,5):
@@ -3184,8 +3424,8 @@ def rotor(r):
 
 
 def wheel():
-    w=(.145,.147,.128,.148)[car]
-    r=(.262,.273,.221,.271)[car]
+    w=(.145,.147,.128,.148,.156,.134,.139)[car]
+    r=(.262,.273,.221,.271,.268,.218,.243)[car]
     o=(0,0,0)
     tyre(w,r)
     rotor(r)
@@ -3255,7 +3495,7 @@ def wheel():
                 opening=smooth(.0,.004,row[2])
                 return P(row,(mix(.224*opening,.776,t),d))
             groups[1].append(grid('Machine face',fork,[(0.,0.),(.419,.0006),(1.,0.)],finish,
-                                  (SILVER,STEEL,GOLD,CHROME)[car],rev=side<0))
+                                  (SILVER,STEEL,GOLD,CHROME,GOLD,IVORY,ALLOY)[car],rev=side<0))
     merge('33 · Forging  /  spoke shoulders',groups[0])
     merge('33 · Forging  /  machined face',groups[1])
     lathe('34 · Hub',o,'x',[(.041,.056),(.072,.062),(.119,.067),(.13,.058),(.132,.052),(.131,.024)],ALLOY,36)
@@ -3397,7 +3637,7 @@ def pivot(name,parent,group,position,size):
 def workshop(root,body,wheels):
     """Poseable local-space parts in the .blend, after writing the game packet."""
     prefix=MODELS[car]+'  /  '
-    root.color_tag=('COLOR_05','COLOR_01','COLOR_04','COLOR_03')[car]
+    root.color_tag=('COLOR_05','COLOR_01','COLOR_04','COLOR_03','COLOR_02','COLOR_06','COLOR_07')[car]
     base=pivot(root.name,None,root,(3.51*(car-1),0,0),.7)
     base['Wheelbase (m)']=wb
     base['Game model']=f'{MODEL_IDS[car]}.car'

@@ -554,7 +554,7 @@ export class PanelDamage {
     // Photo/paused updates and repair must never accumulate uniform drift.
     car.updateFlex(this.tyreRide)
     const {tyreGround,tyrePatch,tyreSpindle,tyreProfile,tyreFold,tyreSplit}=car.material.uniforms
-    const limit=[.018,.015,.022,.017][car.data.id]??.016
+    const limit=[.018,.015,.022,.017,.019,.014,.017][car.data.id]??.016
     this.deflated=false
     let moved=false
     for(let i=0;i<4;i++){

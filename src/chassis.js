@@ -24,7 +24,23 @@ export const setup=[
   // longest of the four and the cabin carries more static weight.
   {wb:2.62,radius:.356,front:.462,height:.479,inertia:1.58,drive:.22,
     nose:2.424,tail:2.332,redline:7620,gears:[78,124,172,219,262,298],
-    corner:11.6,aero:.000118,delivery:.128,spring:1.048,brakes:.628,lock:.462,boost:.978}
+    corner:11.6,aero:.000118,delivery:.128,spring:1.048,brakes:.628,lock:.462,boost:.978},
+  // Folgore 91 · a light mid-engined car on the shortest wheelbar of the
+  // three sports chassis. High downforce, quick delivery and the largest
+  // brakes of the lineup.
+  {wb:2.45,radius:.352,front:.414,height:.398,inertia:1.436,drive:0,
+    nose:2.264,tail:2.222,redline:8250,gears:[96,145,197,250,296,336],
+    corner:12.9,aero:.000226,delivery:.088,spring:1.182,brakes:.641,lock:.418,boost:1.012},
+  // Serpe 88 · a short, narrow, front-driven hatch. Most of its weight sits
+  // over the nose and it runs the softest springs in the game.
+  {wb:2.375,radius:.306,front:.612,height:.556,inertia:1.32,drive:1,
+    nose:1.984,tail:1.968,redline:7120,gears:[62,97,140,184,232],
+    corner:10.6,aero:.000071,delivery:.196,spring:812e-3,brakes:.672,lock:.551,boost:.932},
+  // Leone 74 · an older, heavier rear-driven coupé on narrow classic tyres,
+  // with a long-throttle carburetted engine and modest brakes.
+  {wb:2.512,radius:.328,front:.468,height:.512,inertia:1.56,drive:0,
+    nose:2.268,tail:2.196,redline:6980,gears:[74,118,166,214,268],
+    corner:9.4,aero:.000076,delivery:.268,spring:.934,brakes:.618,lock:.512,boost:.922}
 ]
 
 export function setRatio(s,snap){
@@ -54,7 +70,7 @@ export function setRatio(s,snap){
   }
   if(next!==s.gear&&(snap||next===-1||s.gear===-1||s.shift<=0)){
     if(!snap&&speed>12&&next>0){
-      const length=next>s.gear?[.151,.092,.243,.168][s.carId]:.126
+      const length=next>s.gear?[.151,.092,.243,.168,.104,.214,.262][s.carId]??.126:.126
       s.shiftFrom=s.gear
       s.shift=s.shiftLength=length
       s.downshift=next<s.gear

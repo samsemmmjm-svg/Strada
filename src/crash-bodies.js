@@ -30,8 +30,8 @@ const hulls=Array.from({length:10},(_,index)=>{
   if(!chassis)return null
   const {nose,tail}=chassis
   const cabin=traffic?cabins[index-trafficOffset]:null
-  const width=lineup[id].edge-.011,roof=cabin?.roof??[1.313,1.251,1.274,1.344][id]
-  const shoulder=[.178,.137,.091,.163][id]
+  const width=lineup[id].edge-.011,roof=cabin?.roof??[1.313,1.251,1.274,1.344,1.240,1.398,1.246][id]
+  const shoulder=[.178,.137,.091,.163,.112,.196,.148][id]
   const planes=[]
   function plane(x,y,z,d){
     const len=sqrt(x*x+y*y+z*z)
@@ -40,11 +40,11 @@ const hulls=Array.from({length:10},(_,index)=>{
   const clip=(x,y,z,d)=>planes.push(plane(x,y,z,d))
   clip(0,0,-1,nose-.027)
   clip(0,0,1,tail-.023)
-  clip(0,-1,0,-[.114,.097,.119,.112][id])
+  clip(0,-1,0,-[.114,.097,.119,.112,.104,.128,.108][id])
   clip(0,1,0,roof)
   // Two slopes meet at the base of the windscreen. A single convex cap
   // would turn the centre of the roof into a ramp.
-  const lip=cabin?.lip??[.55,.535,.548,.572][id]
+  const lip=cabin?.lip??[.55,.535,.548,.572,.512,.586,.524][id]
   const slope=cabin?(cabin.cowl-lip)/(nose+cabin.glass):.181
   const incline=cabin?(roof-cabin.cowl)/(cabin.start-cabin.glass):.575
   const glass=cabin?.glass??-1.13
@@ -54,7 +54,7 @@ const hulls=Array.from({length:10},(_,index)=>{
   screen.junction=glass
   planes.push(screen)
   const rear=cabin?(roof-cabin.hatch)/(tail-cabin.end):.295
-  clip(0,1,rear,(cabin?.hatch??[.867,.827,.808,.872][id])+rear*tail)
+  clip(0,1,rear,(cabin?.hatch??[.867,.827,.808,.872,.842,.786,.848][id])+rear*tail)
   const pillar=cabin?.shoulder??2.07
   for(const s of [-1,1]){
     clip(s,0,0,width)

@@ -111,10 +111,39 @@ for(const data of stock){
       span[k][0]=Math.min(span[k][0],y);span[k][1]=Math.max(span[k][1],y)
     }
     const band=span.map(([lo,hi])=>[lo+.09*(hi-lo),hi-.24*(hi-lo)])
+    // Find the bonded glass runs independently of the renderer, then check
+    // that the label marks every cabin pane and never a lamp lens.
+    const runs=[]
+    for(let i=0;i<p.count;){
+      if(f.getX(i)!==1){i++;continue}
+      const start=i
+      let lo=Infinity,hi=-Infinity,left=Infinity,right=-Infinity,zlo=Infinity,zhi=-Infinity
+      while(i<p.count&&f.getX(i)===1){
+        const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+        lo=Math.min(lo,y);hi=Math.max(hi,y)
+        left=Math.min(left,x);right=Math.max(right,x)
+        zlo=Math.min(zlo,z);zhi=Math.max(zhi,z)
+        i++
+      }
+      runs.push({start,end:i,lo,hi,left,right,zlo,zhi})
+    }
+    let noseZ=Infinity,tailZ=-Infinity
+    for(let i=0;i<p.count;i++){noseZ=Math.min(noseZ,p.getZ(i));tailZ=Math.max(tailZ,p.getZ(i))}
+    const middle=.5*(noseZ+tailZ),half=.5*(tailZ-noseZ)*.62
+    for(const run of runs){
+      if(run.end-run.start<24)continue
+      const tall=run.hi-run.lo>=.108
+      const crosses=run.left<0&&run.right>0
+      const zc=.5*(run.zlo+run.zhi)
+      const cabin=tall&&(crosses||Math.abs(zc-middle)<=half)
+      for(let i=run.start;i<run.end;i++){
+        const k=label[i]-1
+        if(cabin!==(k>=0))assert.fail('Incorrect projection mask at '+i)
+      }
+    }
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=label[i]-1
-      const active=f.getX(i)===1&&y>.73&&z> -1.32&&z<1.69
-      if(active!==(k>=0))assert.fail('Incorrect projection mask at '+i)
+      const active=k>=0
       if(!active)continue
       const gap=Math.abs(x)+rail[1]*(y-1)-(rail[0]-.102)
       assert.ok(Math.abs(gap)>.01)

@@ -12,8 +12,10 @@ const skimStart=[33,30.5,34,32.4]
 // Match the STR1 hub coordinates and the additional 34 mm wet tread offset
 // in contact-trails. These positions are relative to the body origin, which
 // is slightly different from the centre of mass used in the yaw equation.
+// Hub half-track and axle stations, measured on each Blender shell.
 const patches=[
-  [.842,-1.202,1.338], [.885,-1.317,1.453], [.823,-1.177,1.313], [.876,-1.242,1.376]
+  [.842,-1.202,1.338], [.885,-1.317,1.453], [.823,-1.177,1.313], [.876,-1.242,1.376],
+  [0.897,-1.157,1.293], [0.736,-1.119,1.256], [0.823,-1.188,1.324]
 ].map(([hub,f,r])=>({x:Math.fround(hub)+.034,f:Math.fround(f),r:Math.fround(r)}))
 
 function wheel(x,z){

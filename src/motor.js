@@ -16,6 +16,9 @@ export const lineup = [
   {name:'Falco R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
   {name:'Strale 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
   {name:'Veloce 94', year:'1994', type:'Twin-turbo inline six', power:386, weight:1480, speed:292, grip:1.07, edge:1.014, tint:6},
+  {name:'Folgore 91', year:'1991', type:'Twin-turbo V8', power:471, weight:1235, speed:324, grip:1.19, edge:1.037, tint:2},
+  {name:'Serpe 88', year:'1988', type:'Turbocharged inline four', power:212, weight:1180, speed:228, grip:1.04, edge:.896, tint:4},
+  {name:'Leone 74', year:'1974', type:'Naturally aspirated V8', power:298, weight:1420, speed:262, grip:.95, edge:.963, tint:7},
 ]
 export const colours=[
   ['Titanium','#626a76'],['Vermilion','#ab1e0a'],['Giallo','#f2a218'],['Alpine','#0e5148'],

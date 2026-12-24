@@ -22,7 +22,13 @@ export const cabins=[
   // numbers were measured on the exported shell with tools/measure-cabin.mjs.
   // The steering column, rim and gloved hands are shared with the Corsa
   // until its own interior is modelled in art/cockpit.py.
-  {rail:[.792,.390,1.266,.897],rake:[.755,1.544,1.318,2.497],helm:[.813,-.306,.272,9.52],rest:.132}
+  {rail:[.792,.390,1.266,.897],rake:[.755,1.544,1.318,2.497],helm:[.813,-.306,.272,9.52],rest:.132},
+  // Folgore 91 · a low bubble cabin over the middle of the car.
+  {rail:[.791,.500,1.175,.886],rake:[.679,1.537,1.397,3.135],helm:[.805,-.296,.233,7.37],rest:.112},
+  // Serpe 88 · an upright greenhouse with a deep, nearly square opening.
+  {rail:[.801,.341,1.331,.871],rake:[.750,1.149,1.256,.596],helm:[.803,-.318,.321,10.8],rest:.093},
+  // Leone 74 · a shallow wedge cabin set well forward.
+  {rail:[.769,.466,1.189,.868],rake:[.621,1.608,1.621,2.922],helm:[.803,-.318,.321,10.8],rest:.093}
 ]
 
 export function attachCabin(params,id){

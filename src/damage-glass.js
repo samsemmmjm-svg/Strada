@@ -32,18 +32,40 @@ export function prepareGlass({rest,normal,ids,scale,variant}){
       else if(rest[j+2]>rear)mark(i,1)
     }
   }else{
+    // Measure the car itself. Bonded cabin panes are tall runs that either
+    // cross the centreline, as both screens do, or sit outboard between the
+    // axles. Lamp lenses are short, outboard and close to one end of the car.
+    // Deriving all of that from the shell keeps a low supercar windscreen
+    // and a short hatchback tailgate working without absolute constants.
+    let noseZ=Infinity,tailZ=-Infinity
+    for(let j=0;j<rest.length;j+=3){
+      noseZ=min(noseZ,rest[j+2]);tailZ=max(tailZ,rest[j+2])
+    }
+    const middle=.5*(noseZ+tailZ),half=.5*(tailZ-noseZ)*.62
     for(let i=0;i<label.length;){
       if(ids[i*2]!==1){i++;continue}
       const start=i
-      let left=Infinity,right=-Infinity,bottom=Infinity
+      let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity
       while(i<label.length&&ids[i*2]===1){
-        const x=rest[i*3]
+        const x=rest[i*3],y=rest[i*3+1]
         left=min(left,x);right=max(right,x)
-        bottom=min(bottom,rest[i*3+1])
+        bottom=min(bottom,y);top=max(top,y)
         i++
       }
-      if(i-start<24||bottom<.751||abs(rest[start*3+2])>1.69)continue
-      const slot=left>0?3:right<0?2:rest[start*3+2]<0?0:1
+      if(i-start<24||top-bottom<.108)continue
+      const crosses=left<0&&right>0
+      if(crosses){
+        const zc=rest[start*3+2]
+        const slot=zc<middle?0:1
+        for(let j=start;j<i;j++)mark(j,slot)
+        continue
+      }
+      // Outboard runs only count as side glass between the axles.
+      let zlo=Infinity,zhi=-Infinity
+      for(let j=start;j<i;j++){zlo=min(zlo,rest[j*3+2]);zhi=max(zhi,rest[j*3+2])}
+      const zc=.5*(zlo+zhi)
+      if(abs(zc-middle)>half)continue
+      const slot=left>0?3:2
       for(let j=start;j<i;j++)mark(j,slot)
     }
   }
