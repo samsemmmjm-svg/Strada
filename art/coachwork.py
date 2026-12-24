@@ -547,6 +547,25 @@ def onEnd(e,x,z,d=0):
     return x,(tail if e<0 else nose)+e*(d-endInset(e,x,z)),z
 
 
+def skinHeight(base,d=0.,axis=None):
+    """The skin height under a designed plan position.
+
+    againstSkin moves a part onto the nearest point of the loft in all
+    three axes. Where a wing carries an inner return only a few millimetres
+    from its outer skin, that search flips between the two sheets for
+    points a few millimetres apart, and a lamp traced onto it is torn in
+    half: the Veloce's cover glass ended up two hundred and twenty
+    millimetres behind its own projector. Take the plan position from the
+    design, where it is already correct, and only the height from the skin.
+    """
+    if coachSurface is not None:
+        for reach in (.046,.14,.30,.60):
+            p,n,_,_=coachSurface.find_nearest(base,reach)
+            if p is not None:
+                return (base[0],base[1],p[2]+n[2]*d)
+    return tuple(Vector(base)+Vector(axis or (0,0,1))*d)
+
+
 def againstSkin(base,d=0,axis=None):
     """Fit trim to the actual loft instead of its pre-fairing design points.
 
@@ -1923,7 +1942,16 @@ def lampCartridge(label,s,centre,r,n,classic=False,emit=1.):
         ring('cup',[None,(1.,0.),(.826,.067)],PIANO)
         ring('polished surround',[(.826,.067),(.659,-.014)],SILVER)
         ring('lens',[(.659,-.014),(.521,.091),(.253,.19)],GLASS)
-        turned(label+'  /  bulb',A,[(.253,.19),(0.,.216)],turn,WHITE,rev=s>0)
+        # The traffic model has to carry the same emitter as the full
+        # one, or its lit area comes out two and a half times too large and
+        # the lamp reads as a glowing disc instead of a projector.
+        # The low-detail mesh resolves fewer facets, so the same profile
+        # throws away most of its projected area. Keep a floor on the source
+        # or the traffic model ends up with a lamp that barely lights.
+        k0=max(.151*emit,.255);k1=max(.111*emit,.191)
+        turned(label+'  /  bulb',A,
+               [(k0,.201+.049*(1-emit)),(k1,.209+.043*(1-emit)),(0.,.215+.037*(1-emit))],
+               turn,WHITE,rev=s>0)
         return
     ring('weather boot',[None,(1.,-.094),(.994,.008),(.942,.052),(.902,.05)],PIANO)
     ring('rolled bezel',[(.963,.034),(.93,.083),(.884,.091),(.846,.065),(.834,.014)],
@@ -2044,11 +2072,18 @@ def veloceOptics():
             t=clamp(u,0.,1.)
             half=.168-.081*t**1.55
             px=mix(.431,.868,u);py=mix(2.104,1.712,u)
-            X=px+across.x*v*half;Y=py+across.y*v*half
+            X=px+across.x*v*half;Y=py+across.y*v*half*.28
             tilt=(1.-t)**1.12
-            Z=topheight(py,px)-.611*v*half*tilt-.014*abs(2*v-1)**2
+            # The wing crown is not monotonic along the unit, so tracing the
+            # height straight off it folds the lamp's own footprint back over
+            # itself: two parts of the lamp end up at the same point in plan
+            # but two hundred millimetres apart in depth, and no single cover
+            # can sit within the clearance window of both. Run the height
+            # smoothly from one end of the unit to the other instead.
+            z0=topheight(2.104,.431);z1=topheight(1.712,.868)
+            Z=mix(z0,z1,t)-.611*v*half*tilt-.014*abs(2*v-1)**2
             Y-=.512*v*half*tilt
-            return againstSkin((s*X,Y,Z),d)
+            return skinHeight((s*X,Y,Z),d)
         U=seq(0,1,N(26,8));V=seq(-1,1,N(11,4))
         if lod:
             grid('44 · Headlamp  /  aperture',U,V,lambda u,v:lamp(u,v,.006),PIANO,rev=s>0)
@@ -3602,6 +3637,23 @@ def bake_shading(pos,norm,idx,material):
         values+=(neighbours-values)*strength
     return np.rint(values).astype(np.uint8)
 def packet(group):
+    import os
+    if os.environ.get('STRADA_LAMPDBG'):
+        for ob in group.objects:
+            if ob.type!='MESH' or not len(ob.data.vertices):continue
+            m=ob.data.materials[0] if ob.data.materials else None
+            if m is None:continue
+            mi=mats.index(m) if m in mats else -1
+            if mi not in (1,10):continue
+            best=None
+            for vv in ob.data.vertices:
+                co=vv.co
+                if co.y<1.6:continue
+                d=(abs(co.x)-.5425)**2+(co.z-.7332)**2
+                if best is None or d<best[0]:best=(d,co.x,co.z,co.y)
+            if best and best[0]<.03**2:
+                print('LAMPDBG %-40s mat %2d  at x %.3f up %.3f  fore %.4f'%(
+                    ob.name[:40],mi,abs(best[1]),best[2],best[3]))
     bpy.context.view_layer.update()
     deps=bpy.context.evaluated_depsgraph_get()
     av=[];ai=[];offset=0

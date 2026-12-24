@@ -249,7 +249,7 @@ class LampGrid:
     largest amount any real lamp point sits proud of the fit. The result is
     smooth everywhere and still clears every projector.
     """
-    def __init__(self,lamp,x0,x1,y0,y1,front,span=.07,n=34):
+    def __init__(self,lamp,x0,x1,y0,y1,front,span=.055,n=36):
         self.front=front
         self.x0=x0;self.y0=y0
         self.dx=(x1-x0)/(n-1);self.dy=(y1-y0)/(n-1)
@@ -297,7 +297,7 @@ class LampGrid:
             proud=max(proud,(lz-fit) if front else (fit-lz))
         self.proud=proud
 
-    def standoff(self,lamp,depth,box,lo=.024,hi=.150):
+    def standoff(self,lamp,depth,box,lo=.020,hi=.150):
         """The gap that keeps every lamp sample inside the clearance window.
 
         The cap sits at fit(x,y) + gap + dome(x,y) and each lamp point has
@@ -347,13 +347,41 @@ def envelope(label,kind,reverse,x0,x1,y0,y1,reach,depth,front=True,side=1,lamp=N
     itself at the four axes once it is mirrored to the nearside.
     """
     lens=Cover(label,kind,reverse)
+    # One stand-off direction for the whole cap, averaged over the opening.
+    # Letting the direction follow the lamp's own gradient at every sample
+    # folds the patch wherever the lamp is steeply raked.
+    nx=nf=nz=0.
+    if grid is not None:
+        e=.012;n=0
+        for i in range(9):
+            for j in range(9):
+                ax=midx(x0,x1)+(i/8.-.5)*(x1-x0)
+                az=midx(y0,y1)+(j/8.-.5)*(y1-y0)
+                ax=abs(ax)
+                nx+=-(grid.at(ax+e,az)-grid.at(ax-e,az))/(2*e)
+                nz+=-(grid.at(ax,az+e)-grid.at(ax,az-e))/(2*e)
+                nf+=1.;n+=1
+        nx/=n;nf/=n;nz/=n
+        ln=sqrt(nx*nx+nf*nf+nz*nz) or 1.
+        nx/=ln;nf/=ln;nz/=ln
     def cover(u,v,row):
         s=2*u-1;t=2*v-1
         # The rim rows step outwards past the bonded edge of the opening.
-        grow=[0.,.030,.062,.105,.150][min(row,4)]
+        # The bonded rim is a few millimetres wide, not centimetres. These
+        # are metres: an earlier set ran to a hundred and fifty millimetres
+        # and turned every cover into a black plate the size of a door.
+        grow=[0.,.005,.011,.019,.028][min(row,4)]
         x=side*(midx(x0,x1)+s*(half(x0,x1)+grow))
         z=midx(y0,y1)+t*(half(y0,y1)+grow)
         dome=depth*sqrt(max(0.,1-s*s))*sqrt(max(0.,1-t*t))
+        if grid is not None:
+            # Stand the cap off along the lamp's own normal, not straight
+            # forward. A lamp laid into a wing pressing faces somewhere
+            # between forward and upward, and a cap pushed out along the
+            # fore axis alone stands up off the wing like a glass fence.
+            fore=grid.at(abs(x),z)
+            off=(gap+dome)*(1. if front else -1.)
+            return (x+side*off*nx,fore+off*nf,z+off*nz),max(abs(s),abs(t))**6
         if grid is not None:
             fore=grid.at(abs(x),z)
             y=(fore+gap+dome) if front else (fore-gap-dome)
@@ -506,7 +534,7 @@ def generated(index):
     # Grow the opening so every emitter sits inside the clear dome rather
     # than under the bonded lip. A short lamp like the Serpe's needs the
     # margin in absolute terms, not in proportion to its own height.
-    mx=max(.14*(x1-x0),.028);my=max(.34*(y1-y0),.062)
+    mx=max(.10*(x1-x0),.016);my=max(.22*(y1-y0),.030)
     # Both front caps are wound the same way: they face forward, down +Y.
     # Mirroring x in the sweep turns the cap inside out, so the offside is
     # reversed and the nearside is not. The cap stands off the outermost
@@ -524,8 +552,6 @@ def generated(index):
     # really has: an outer cover and an inner lens.
     layers=[LAMPS[index]]
     grid=LampGrid(LAMPS[index],*box,True)
-    if solve(grid,LAMPS[index],box) is None:
-        layers=splitByDepth(LAMPS[index],grid)
     covers=[]
     for k,layer in enumerate(layers):
         g=grid if len(layers)==1 else LampGrid(layer,*box,True)

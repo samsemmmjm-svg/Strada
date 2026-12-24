@@ -6,6 +6,7 @@ import {common} from './light.js'
 // projectors stay visible through the hardcoat, including their parallax.
 const vertexShader=/*glsl*/`
 attribute vec4 lensFinish;
+attribute float lensLook;
 varying vec3 vSurface,vView,vLocal;
 varying vec4 vGlass;
 void main(){
@@ -14,6 +15,7 @@ void main(){
   vSurface=mat3(modelMatrix)*normal;
   vLocal=position;
   vGlass=lensFinish/vec4(255.,255.,1.,255.);
+  vGlass.z=lensLook;
   gl_Position=projectionMatrix*eye;
 }`
 
@@ -92,6 +94,12 @@ void main(){
   gl_FragColor=vec4(mix(color,bond,seal),mix(alpha,.977,seal));
 }`
 
+// Which of the two front cover looks each car built after the original
+// three should wear: a plain modern hardcoat, or the fluted classic one
+// that suits sealed beams and round tail lamps.
+function vintageFront(){return {3:1,4:1,5:2,6:2}}
+
+
 function covers(buffer){
   if(buffer.byteLength<4||new DataView(buffer).getUint32(0,true)!==0x31474c56)
     throw Error('Invalid lamp cover packet')
@@ -113,11 +121,31 @@ function covers(buffer){
       for(let j=0;j<4;j++)finish[i*4+j]=bytes[i*16+12+j]
     }
     at+=n*16
+    const index=new Uint16Array(buffer,at,count)
+    // The finish byte carries the car id on a front cover and three or
+    // four on a rear one. The shader reads the same byte to decide whether
+    // it is drawing a clear front cover or a smoked rear lens, and it calls
+    // anything from 2.5 up rear. That held while the fleet was three cars;
+    // once the lineup grew, the Veloce's front covers were read as smoked
+    // rear lenses and came out as black plates across the nose. Translate
+    // the stored id into the look the cover should have, and leave the
+    // three original cars untouched.
+    const front=vintageFront()
+    const look=new Float32Array(n)
+    const rearVertex=new Uint8Array(n)
+    for(let t=0;t<count;t+=3)if(t>=split){
+      rearVertex[index[t]]=1;rearVertex[index[t+1]]=1;rearVertex[index[t+2]]=1
+    }
+    for(let i=0;i<n;i++){
+      const stored=finish[i*4+2]
+      look[i]=(!rearVertex[i]&&stored>2)?(front[stored]??1):stored
+    }
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.BufferAttribute(position,3))
     geometry.setAttribute('normal',new T.BufferAttribute(normal,3,true))
     geometry.setAttribute('lensFinish',new T.BufferAttribute(finish,4))
-    geometry.setIndex(new T.BufferAttribute(new Uint16Array(buffer,at,count),1))
+    geometry.setAttribute('lensLook',new T.BufferAttribute(look,1))
+    geometry.setIndex(new T.BufferAttribute(index,1))
     geometry.computeBoundingSphere()
     geometry.userData.front=split
     out.push(geometry)
