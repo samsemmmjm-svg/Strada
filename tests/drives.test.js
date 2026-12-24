@@ -117,3 +117,14 @@ test('The brake discs of the whole lineup absorb and shed heat without failing',
     }
   }
 })
+
+test('No per-chassis table anywhere in src is short of the seven cars',async()=>{
+  // The audit walks every literal that is indexed by the car id and counts
+  // its rows. It is kept as a tool so it can be run on its own, and run
+  // here so a table that stops at three cars can never be committed again.
+  const {execFile}=await import('node:child_process')
+  const {promisify}=await import('node:util')
+  const run=promisify(execFile)
+  const {stdout}=await run('node',['tools/audit-lineup.mjs'],{cwd:new URL('..',import.meta.url).pathname})
+  assert.match(stdout,/every per-chassis table covers all seven/)
+})
