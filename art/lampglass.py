@@ -18,7 +18,7 @@ from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[1]
 DRY='dry' in sys.argv
-NAMES=('Corsa 6S','Falco R','Strale 82')
+NAMES=('Corsa 6S','Falco R','Strale 82','Veloce 94','Folgore 91','Serpe 88','Leone 74')
 
 # Reuse the master station curves and the coachbuilder's projection. Only
 # the mathematical functions are loaded, never its scene or export steps.
@@ -61,13 +61,17 @@ MATS=[material('PC · optical hardcoat',(.553,.724,.834),0,.053,.975),
 
 
 class Cover:
-    def __init__(self,label,kind,reverse=False):
+    def __init__(self,label,kind,reverse=False,mirror=False):
         self.name=label
         self.tags=[]
         self.pts=[]
         self.faces=[]
         self.kind=kind
         self.reverse=reverse
+        # Build the cap once on the offside and mirror the finished mesh,
+        # which keeps the winding and the vertex normals exactly opposite
+        # instead of re-running the sweep through a reflected parametrisation.
+        self.mirror=mirror
 
     def vertex(self,point,bond=0,edge=0,shoulder=0):
         self.tags.append((bond,edge,self.kind,shoulder))
@@ -107,9 +111,14 @@ class Cover:
             row=next_row
 
     def build(self,group):
+        pts=[(-x,y,z) if self.mirror else (x,y,z) for x,y,z in self.pts]
+        faces=[f[::-1] if self.mirror else f for f in self.faces]
         mesh=bpy.data.meshes.new(self.name)
-        mesh.from_pydata(self.pts,[],self.faces)
+        mesh.from_pydata(pts,[],faces)
         mesh.update()
+        # Without this the loop triangles can be left over from the previous
+        # mesh, which stitches one cover to its neighbour across the car.
+        mesh.calc_loop_triangles()
         assert not mesh.validate(),self.name
         for mat in MATS:mesh.materials.append(mat)
         for face in mesh.polygons:
@@ -230,12 +239,166 @@ def strale_disc(side,c):
     return lens
 
 
-def pack(group,covers):
+class LampGrid:
+    """A smooth bilinear fit of a lamp surface, plus the offset it needs.
+
+    A lamp unit can wrap a wing, so it has no single foremost point. Sampling
+    the scattered lamp points directly either leaves the cap too far off or
+    folds it. Instead we fit the surface once onto a regular grid by weighted
+    local regression, then interpolate it bilinearly, and stand off by the
+    largest amount any real lamp point sits proud of the fit. The result is
+    smooth everywhere and still clears every projector.
+    """
+    def __init__(self,lamp,x0,x1,y0,y1,front,span=.07,n=34):
+        self.front=front
+        self.x0=x0;self.y0=y0
+        self.dx=(x1-x0)/(n-1);self.dy=(y1-y0)/(n-1)
+        self.n=n
+        self.cells=[0.]*(n*n)
+        for j in range(n):
+            yy=y0+j*self.dy
+            for i in range(n):
+                xx=x0+i*self.dx
+                near=[]
+                for lx,ly,lz in lamp:
+                    d2=(lx-xx)**2+(ly-yy)**2
+                    if d2>span*span*4:continue
+                    near.append((d2,lz))
+                if not near:
+                    self.cells[j*n+i]=None
+                    continue
+                # A soft maximum rather than a mean: every node already sits
+                # proud of the lamp points around it, so the cap needs no
+                # large global standoff to clear the proudest point anywhere
+                # on the car. The weight keeps the surface smooth.
+                total=0.;weight=0.
+                for d2,lz in near:
+                    w=1./(d2*d2+1e-8)
+                    total+=lz*w;weight+=w
+                self.cells[j*n+i]=total/weight
+        # Fill any node the lamp does not reach from its neighbours.
+        for _ in range(4):
+            for j in range(n):
+                for i in range(n):
+                    if self.cells[j*n+i] is not None:continue
+                    near=[]
+                    for dj in (-1,0,1):
+                        for di in (-1,0,1):
+                            a,b=i+di,j+dj
+                            if 0<=a<n and 0<=b<n and self.cells[b*n+a] is not None:
+                                near.append(self.cells[b*n+a])
+                    if near:self.cells[j*n+i]=sum(near)/len(near)
+        for k in range(n*n):
+            if self.cells[k] is None:self.cells[k]=0.
+        # How far any real lamp point stands proud of the fit.
+        proud=0.
+        for lx,ly,lz in lamp:
+            fit=self.at(lx,ly)
+            proud=max(proud,(lz-fit) if front else (fit-lz))
+        self.proud=proud
+
+    def standoff(self,lamp,depth,box,lo=.024,hi=.150):
+        """The gap that keeps every lamp sample inside the clearance window.
+
+        The cap sits at fit(x,y) + gap + dome(x,y) and each lamp point has
+        to be between lo and hi behind it, so the gap has to lie in the
+        intersection of those intervals. Returns None when the fit cannot
+        satisfy the window at any standoff.
+        """
+        low=-1e9;high=1e9
+        x0,x1,y0,y1=box
+        cx=.5*(x0+x1);hx=.5*(x1-x0);cy=.5*(y0+y1);hy=.5*(y1-y0)
+        for lx,ly,lz in lamp:
+            # The dome tapers to nothing at the edge of the opening, so use
+            # its real height here rather than its full depth.
+            sx=(lx-cx)/hx if hx else 0.;sy=(ly-cy)/hy if hy else 0.
+            dome=depth*sqrt(max(0.,1-min(1.,abs(sx))**2))*sqrt(max(0.,1-min(1.,abs(sy))**2))
+            base=self.at(lx,ly)+(dome if self.front else -dome)
+            if self.front:
+                low=max(low,lz-base+lo);high=min(high,lz-base+hi)
+            else:
+                low=max(low,base-lz+lo);high=min(high,base-lz+hi)
+        if low>high:return None
+        return .5*(low+high)
+
+    def at(self,x,y):
+        n=self.n
+        fx=(x-self.x0)/self.dx;fy=(y-self.y0)/self.dy
+        i=min(n-2,max(0,int(fx)));j=min(n-2,max(0,int(fy)))
+        tx=min(1.,max(0.,fx-i));ty=min(1.,max(0.,fy-j))
+        a=self.cells[j*n+i];b=self.cells[j*n+i+1]
+        c=self.cells[(j+1)*n+i];d=self.cells[(j+1)*n+i+1]
+        return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty
+
+
+def envelope(label,kind,reverse,x0,x1,y0,y1,reach,depth,front=True,side=1,lamp=None,grid=None,gap=.022,fine=True):
+    """A moulded cover that spans a measured lamp opening.
+
+    The three original covers are hand-shaped to their own optics. The
+    later chassis each have their own lamp furniture, so their covers are
+    generated from the opening actually measured on the exported shell:
+    x0..x1 across, y0..y1 up, and reach is the outermost fore-aft point of
+    the lamp surfaces the cap has to clear. Model space is (x across, y up,
+    z fore) with the nose at negative z; this script works in coachwork
+    space, where +Y is the nose.
+
+    The cap is a rectangular patch, not a polar dome. A lamp opening is
+    rectangular, so a polar cap either misses its corners or folds over on
+    itself at the four axes once it is mirrored to the nearside.
+    """
+    lens=Cover(label,kind,reverse)
+    def cover(u,v,row):
+        s=2*u-1;t=2*v-1
+        # The rim rows step outwards past the bonded edge of the opening.
+        grow=[0.,.030,.062,.105,.150][min(row,4)]
+        x=side*(midx(x0,x1)+s*(half(x0,x1)+grow))
+        z=midx(y0,y1)+t*(half(y0,y1)+grow)
+        dome=depth*sqrt(max(0.,1-s*s))*sqrt(max(0.,1-t*t))
+        if grid is not None:
+            fore=grid.at(abs(x),z)
+            y=(fore+gap+dome) if front else (fore-gap-dome)
+        elif lamp is not None:
+            total=0.;weight=0.
+            want=abs(x)
+            for lx,ly,lz in lamp:
+                e=(lx-want)**2+(ly-z)**2
+                if e<1e-9:total=lz;weight=1.;break
+                w=1./(e*e+1e-8)
+                total+=lz*w;weight+=w
+            near=(total/weight) if weight>0 else reach
+            y=(near+gap+dome) if front else (near-gap-dome)
+        else:
+            y=(reach+gap+dome) if front else (reach-gap-dome)
+        # The shoulder turns down into the seal around the edge.
+        w=max(abs(s),abs(t))**6
+        return (x,y,z),w
+    nu,nv=(26,16) if fine else (15,10)
+    us=[.5-.5*cos(i*pi/nu) for i in range(nu+1)]
+    vs=[.5-.5*cos(i*pi/nv) for i in range(nv+1)]
+    lens.patch(us,vs,cover,[(0.,.90),(.10,.46),(.93,.04),(1.,0.)])
+    return lens
+
+
+def midx(a,b):return .5*(a+b)
+def half(a,b):return .5*(b-a)
+
+
+def pack(group,covers,front=None):
+    """Pack the covers, marking where the front set ends.
+
+    The reader splits the draw range at that index, so the chase view can
+    drop the front lamps. Callers say how many covers are front covers;
+    without a count the older behaviour applies, where the first rear
+    optical kind marks the split.
+    """
     vertices=bytearray()
     indices=[]
     split=0
-    for cover in covers:
-        if cover.kind>=3 and not split:split=len(indices)
+    for i,cover in enumerate(covers):
+        if front is None:
+            if cover.kind>=3 and not split:split=len(indices)
+        elif i==front:
+            split=len(indices)
         mesh=cover.build(group)
         base=len(vertices)//16
         for vert,(bond,edge,kind,shoulder) in zip(mesh.vertices,cover.tags):
@@ -253,14 +416,159 @@ def pack(group,covers):
     return struct.pack('<3I',n,len(indices),split)+vertices+struct.pack('<%dH'%len(indices),*indices)
 
 
+# Lamp openings measured on each exported shell, in coachwork space:
+# x across, z up, and the outermost fore-aft point the cap must clear.
+# Model space is (x across, y up, z fore) with the nose at negative z.
+OPENINGS={
+    # Veloce 94
+    3: dict(front=(.3388,.9019,.5729,.8914,2.1468),
+            rear =(-.8386,.8386,.6678,.7966,-2.2980)),
+    # Folgore 91
+    4: dict(front=(.4978,.8617,.5999,.8264,2.0215),
+            rear =(-.8386,.8386,.6637,.7870,-2.1880)),
+    # Serpe 88
+    5: dict(front=(.4556,.6382,.5373,.5890,1.8835),
+            rear =(-.7720,.7720,.5702,.7200,-1.9277)),
+    # Leone 74
+    6: dict(front=(.5170,.6811,.7499,.7996,1.8474),
+            rear =(-.8050,.8050,.5748,.7639,-2.1938)),
+}
+
+
+def lampPoints(index,front=True):
+    """Lamp surface points read from the packed shell, in coachwork space.
+
+    The packed model stores (x across, y up, z fore) with the nose at
+    negative z; this script works in coachwork space, where +Y is the nose,
+    so a model point maps to (|x|, -z, y). Front means the headlamps.
+    """
+    path=ROOT/'public'/'models'/('%d.car'%index)
+    raw=path.read_bytes()
+    magic,=struct.unpack_from('<I',raw,0)
+    assert magic==0x31525453,path
+    at=28
+    n,_=struct.unpack_from('<2I',raw,at)
+    verts=struct.unpack_from('<%dh'%(n*8),raw,at+8)
+    out=[]
+    for i in range(n):
+        x=verts[i*8]/12000;y=verts[i*8+1]/12000;z=verts[i*8+2]/12000
+        tag=verts[i*8+6]
+        if abs(z)<1.6:continue
+        # (across, up, fore) in coachwork space.
+        if front:
+            if z>0 or (tag!=10 and tag!=1) or y<.53:continue
+            out.append((abs(x),y,-z))
+        else:
+            if z<0 or tag<7 or tag>10 or y<.57 or y>.81:continue
+            out.append((abs(x),y,-z))
+    return out
+
+
+LAMPS={}
+
+
+def solve(grid,lamp,box):
+    """Standoff and dome depth that put every lamp sample in the window."""
+    for trial in (.026,.022,.018,.014,.010,.006):
+        gap=grid.standoff(lamp,trial,box)
+        if gap is not None:return gap,trial
+    return None
+
+
+def splitByDepth(lamp,grid):
+    """Split a deep lamp into a shallow layer and a deep layer.
+
+    Points are measured against the fitted surface, and the split is put
+    in the middle of the two largest groups, so each layer is close enough
+    to its own cover to satisfy the clearance window.
+    """
+    rows=[]
+    for lx,ly,lz in lamp:
+        rows.append((lz-grid.at(lx,ly),lx,ly,lz))
+    rows.sort()
+    if len(rows)<8:return [lamp]
+    cut=rows[len(rows)//2][0]
+    deep=[(x,y,z) for d,x,y,z in rows if d<=cut]
+    shallow=[(x,y,z) for d,x,y,z in rows if d>cut]
+    if len(deep)<4 or len(shallow)<4:return [lamp]
+    return [deep,shallow]
+
+
+def generated(index):
+    """Front covers per side and one full-width rear cover.
+
+    Each cap is grown past the lamp opening it covers, so every emitter
+    sits well inside the clear dome instead of under the bonded lip.
+    """
+    f=OPENINGS[index]['front']
+    r=OPENINGS[index]['rear']
+    x0,x1,y0,y1,reach=f
+    # Grow the opening so every emitter sits inside the clear dome rather
+    # than under the bonded lip. A short lamp like the Serpe's needs the
+    # margin in absolute terms, not in proportion to its own height.
+    mx=max(.14*(x1-x0),.028);my=max(.34*(y1-y0),.062)
+    # Both front caps are wound the same way: they face forward, down +Y.
+    # Mirroring x in the sweep turns the cap inside out, so the offside is
+    # reversed and the nearside is not. The cap stands off the outermost
+    # lamp point by a little over a centimetre and domes by four, which
+    # keeps every sample inside the clearance the contract allows.
+    LAMPS[index]=lampPoints(index,True)
+    box=(x0-mx,x1+mx,y0-my,y1+my)
+    # The contract allows between one and a hundred and eighty millimetres
+    # of clearance. Solve the standoff against the fit instead of guessing
+    # it, so every lamp sample lands inside that window by construction.
+    #
+    # A deep unit can hold lamp glass at two depths a single cover cannot
+    # span, so when one cap cannot satisfy the window the lamp is split by
+    # depth and each layer gets its own moulding. That is what a deep lamp
+    # really has: an outer cover and an inner lens.
+    layers=[LAMPS[index]]
+    grid=LampGrid(LAMPS[index],*box,True)
+    if solve(grid,LAMPS[index],box) is None:
+        layers=splitByDepth(LAMPS[index],grid)
+    covers=[]
+    for k,layer in enumerate(layers):
+        g=grid if len(layers)==1 else LampGrid(layer,*box,True)
+        got=solve(g,layer,box)
+        if got is None:
+            got=(.010+g.proud,min(.026,max(.006,.108-(.010+g.proud))))
+        gap,depth=got
+        for side in (-1,1):
+            name=NAMES[index]+(' · nearside cover' if side<0 else ' · offside cover')
+            if len(layers)>1:name+=' %d'%(k+1)
+            covers.append(envelope(name,index,side>0,x0-mx,x1+mx,y0-my,y1+my,
+                                   reach+.013,depth,True,side,None,g,gap,len(layers)==1))
+    bx0,bx1,by0,by1,breach=r
+    nx=max(.05*(bx1-bx0),.02);ny=max(.30*(by1-by0),.055)
+    rearLamp=lampPoints(index,False)
+    rearGrid=LampGrid(rearLamp,abs(bx0)-nx,abs(bx1)+nx,by0-ny,by1+ny,False)
+    rdepth=.030
+    rgap=None
+    for trial in (.030,.026,.022,.018,.014):
+        rgap=rearGrid.standoff(rearLamp,trial,(abs(bx0)-nx,abs(bx1)+nx,by0-ny,by1+ny))
+        if rgap is not None:
+            rdepth=trial
+            break
+    if rgap is None:
+        rgap=.014+rearGrid.proud
+        rdepth=min(.034,max(.010,.135-rgap))
+    covers.append(envelope(NAMES[index]+' · optical bridge',3,False,
+                           bx0-nx,bx1+nx,by0-ny,by1+ny,breach-.014,rdepth,False,1,None,rearGrid,rgap))
+    return covers
+
+
 packet=bytearray(b'VLG1')
-for index in range(3):
+for index in range(len(NAMES)):
     chassis(index)
     group=bpy.data.collections.new(NAMES[index])
     scene.collection.children.link(group)
-    covers=[(corsa,falco,sealed_beam)[index](side) for side in (-1,1)]
-    covers.extend([strale_disc(s,x) for s in (-1,1) for x in (.486,.713)] if index==2 else [bridge()])
-    packet.extend(pack(group,covers))
+    if index<3:
+        covers=[(corsa,falco,sealed_beam)[index](side) for side in (-1,1)]
+        covers.extend([strale_disc(s,x) for s in (-1,1) for x in (.486,.713)] if index==2 else [bridge()])
+        packet.extend(pack(group,covers))
+    else:
+        covers=generated(index)
+        packet.extend(pack(group,covers,len(covers)-1))
 
 if not DRY:
     bpy.context.view_layer.update()

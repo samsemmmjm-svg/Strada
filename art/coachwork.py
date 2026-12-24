@@ -548,10 +548,19 @@ def onEnd(e,x,z,d=0):
 
 
 def againstSkin(base,d=0,axis=None):
-    """Fit trim to the actual loft instead of its pre-fairing design points."""
+    """Fit trim to the actual loft instead of its pre-fairing design points.
+
+    The lamp outlines are written against the design sections, and the
+    finished loft can sit well away from those once a wing has been
+    re-faired. Searching only forty-six millimetres leaves the fit failing
+    and the part falling back to its design point, which is how the
+    Veloce's cover glass ended up two hundred and ninety millimetres in
+    front of its own projector. Widen the search until the skin is found.
+    """
     if coachSurface is not None:
-        p,n,_,_=coachSurface.find_nearest(base,.046)
-        if p is not None:return tuple(p+n*d)
+        for reach in (.046,.14,.30,.60):
+            p,n,_,_=coachSurface.find_nearest(base,reach)
+            if p is not None:return tuple(p+n*d)
     return tuple(Vector(base)+Vector(axis or (0,0,1))*d)
 
 
@@ -3230,16 +3239,24 @@ def serpeTail():
     for s in (-1,1):
         def cluster(u,v,d=0):
             x=s*mix(.298,.772,u)
-            z=mix(.618,.702,v)+.004*u*u
+            z=mix(.604,.716,v)+.004*u*u
             return onEnd(-1,x,z,d)
-        CU=seq(0,1,N(13,5));CV=seq(0,1,N(5,3))
-        grid('62 · Serpe  /  tail and stop',CU,CV,lambda u,v:cluster(u,v,.014),LAMP)
+        CU=seq(0,1,N(21,7));CV=seq(0,1,N(9,4))
+        # Ruby tail lens with a separate stop section above it.
+        grid('62 · Serpe  /  tail lens',CU,CV,lambda u,v:cluster(u,v,.012),RUBY)
+        grid('62 · Serpe  /  stop bar',CU,[(.62,.009),(.78,.014),(.94,.013)],
+             lambda u,q:cluster(u,q[0],q[1]),STOP)
+        grid('62 · Serpe  /  light guide',CU,[(-.32,.014),(-.14,.017),(.06,.017),(.22,.014)],
+             lambda u,q:cluster(u,q[0],q[1]),LED)
         if not lod:
-            # Amber outboard, clear reversing lamp inboard.
-            grid('62 · Serpe  /  indicator',seq(0,1,N(5,3)),CV,
-                 lambda u,v:cluster(mix(.762,.988,u),v,.016),AMBER)
-            grid('62 · Serpe  /  reversing lamp',seq(0,1,N(5,3)),CV,
-                 lambda u,v:cluster(mix(.028,.232,u),v,.016),LENS)
+            # Amber outboard and a clear reversing lamp inboard, both set
+            # into the same recess so the band reads as one moulding.
+            grid('62 · Serpe  /  indicator',seq(0,1,N(7,3)),seq(0,1,N(7,3)),
+                 lambda u,v:cluster(mix(.772,.988,u),v,.015),STOP)
+            grid('62 · Serpe  /  reversing lamp',seq(0,1,N(7,3)),seq(0,1,N(7,3)),
+                 lambda u,v:cluster(mix(.024,.238,u),v,.015),WHITE)
+            grid('62 · Serpe  /  lens flute',CU,[(.12,.016),(.2,.018),(.28,.016)],
+                 lambda u,q:cluster(u,q[0],q[1]),RUBY)
     # Plain black sill under the tailgate.
     def sill(u,v,d=0):
         x=.762*u*(1-.04*(2*v-1)**8)

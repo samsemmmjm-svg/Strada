@@ -95,9 +95,10 @@ void main(){
 function covers(buffer){
   if(buffer.byteLength<4||new DataView(buffer).getUint32(0,true)!==0x31474c56)
     throw Error('Invalid lamp cover packet')
+  // One block per model file, in the same order as the lineup.
   const out=[]
   let at=4
-  for(let id=0;id<3;id++){
+  while(at<buffer.byteLength){
     const [n,count,split]=new Uint32Array(buffer,at,3)
     at+=12
     if(n<3||!split||split>=count||count%3||split%3||at+n*16+count*2>buffer.byteLength)
@@ -121,8 +122,8 @@ function covers(buffer){
     geometry.userData.front=split
     out.push(geometry)
     at+=count*2
+    if(out.length>32)throw Error('Unexpected lamp cover data')
   }
-  if(at!==buffer.byteLength)throw Error('Unexpected lamp cover data')
   return out
 }
 
