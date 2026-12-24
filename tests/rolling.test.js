@@ -144,7 +144,10 @@ test('Close rim refinement halves the angular step while keeping the Blender nor
     const eye=new Vector3(3,1,4),car=create(data,eye),other=create(data,eye)
     car.poseTraffic(road,0,true)
     const g=car.rims[0].geometry,source=data.wheel
-    if(data.variant>=3){
+    // The refinement bisects the four shared lathes of a sports traffic
+    // wheel. Every player chassis is built that way now, so it applies to
+    // the whole lineup and only the Viaggio road cars are left alone.
+    if(data.variant>=7){
       assert.ok(g===source)
       car.material.dispose();other.material.dispose()
       continue

@@ -249,7 +249,7 @@ class LampGrid:
     largest amount any real lamp point sits proud of the fit. The result is
     smooth everywhere and still clears every projector.
     """
-    def __init__(self,lamp,x0,x1,y0,y1,front,span=.055,n=36):
+    def __init__(self,lamp,x0,x1,y0,y1,front,span=.070,n=40):
         self.front=front
         self.x0=x0;self.y0=y0
         self.dx=(x1-x0)/(n-1);self.dy=(y1-y0)/(n-1)

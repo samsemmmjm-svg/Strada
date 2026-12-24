@@ -1,14 +1,20 @@
 import {roadPoint} from './route.js'
 
-// The STR1 wheel radius is the loaded rolling radius. The two dimensions
-// below are the lip of the forging in coachwork.py and the free tread above
-// that rolling radius at one quarter weight. The taller Strale sidewall
-// yields more than the Falco's. Parked axle shares match chassis.setup.
+// The wheel radius is the loaded rolling radius. The two dimensions below
+// are the lip of the forging in coachwork.py, which sits six millimetres
+// outside the rim radius, and the free tread above that rolling radius at
+// one quarter weight. A taller sidewall yields more, which is why the
+// Strale gives more than the Falco. Parked axle shares match
+// chassis.setup. The Folgore runs the lowest profile of the three later
+// chassis, the Serpe the tallest and the narrowest.
 const casings=[
   {lip:.268,stroke:.0076,front:.421},
   {lip:.279,stroke:.0068,front:.438},
   {lip:.227,stroke:.0089,front:.484},
-  {lip:.274,stroke:.0074,front:.462}
+  {lip:.274,stroke:.0074,front:.462},
+  {lip:.274,stroke:.0069,front:.414},
+  {lip:.224,stroke:.0072,front:.612},
+  {lip:.249,stroke:.0069,front:.468}
 ]
 
 const casingShader=/*glsl*/`
