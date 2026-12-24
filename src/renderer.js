@@ -627,12 +627,16 @@ export class Renderer {
     const moving=this.adaptive&&skip&&this.scale<.842&&this.interleave!==false
     const schedule=reflectionSchedule(this.frame,skip,moving,!!request,
       Math.abs(this.mirrorMark-d),Math.abs(s.yaw-this.mirrorYaw),Math.abs(this.probeMark-d),
-      this.frame-this.roadFrame,this.frame-this.paintFrame)
-    if(this.force||schedule&2){
+      this.frame-this.roadFrame,this.frame-this.paintFrame,this.weak)
+    // A weak handset gives up both extra renders. mirrorScale is zero
+    // exactly when that has been decided, in pixelBudget, so the two
+    // cannot disagree about what is being drawn.
+    const extra=this.mirrorScale>0
+    if(extra&&(this.force||schedule&2)){
       this.reflections(d)
       this.paintFrame=this.frame
     }
-    if(reframe||(schedule&1)&&this.u.damp.value>.001){
+    if(extra&&(reframe||(schedule&1)&&this.u.damp.value>.001)){
       this.roadFrame=this.frame
       this.mirror(d)
       this.mirrorMark=d

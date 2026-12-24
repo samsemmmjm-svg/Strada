@@ -17,7 +17,7 @@ export const profiles=Object.freeze([
   preset('Ultra',  1.17, 6720000, .875,  512,1.28, 3840,  1.38,  1410,709,1235,126,37.5,336,  1.83)
 ])
 export const qualityNames=profiles.map(q=>q.label)
-export function pixelBudget(index,adaptive,parked,dynamic=index===0){
+export function pixelBudget(index,adaptive,parked,dynamic=index===0,weak=false){
   const view=profiles[index]||profiles[0]
   const ceiling=view.scale||1
   const driving=dynamic&&!parked
@@ -27,6 +27,13 @@ export function pixelBudget(index,adaptive,parked,dynamic=index===0){
   // A wet road only samples the low frequencies of the reflection.
   // Scale this pass separately while protecting the finest preset at rest.
   if(driving&&scale<1)mirrorScale=Math.min(mirrorScale,.219+scale*.363)
+  // A weak handset driving is asked for the road reflection at its own cost
+  // and it is a heavy one: measured on an emulated two-gigabyte handset,
+  // the mirror and the body probe together drew 249,494 of the 984,552
+  // triangles in a single frame, a quarter of the whole picture, and both
+  // are second and third renders of the same scene. Giving them up is the
+  // single largest saving available and it costs a sheen on wet tarmac.
+  if(weak&&driving)mirrorScale=0
   return {view,scale,mirrorScale,driving}
 }
 
@@ -63,7 +70,9 @@ export function effectPlan(view,scale,adaptive,exportPixels=0){
 // invalidate that projection ahead of the normal multi-frame cadence.
 // Refresh one face of the body probe on a different frame. A shadow
 // refresh can borrow the spare slot, unless motion forces a refresh.
-export function reflectionSchedule(frame,skip,moving,busy,roadTravel,headingChange,paintTravel,roadAge,paintAge){
+export function reflectionSchedule(frame,skip,moving,busy,roadTravel,headingChange,paintTravel,roadAge,paintAge,weak=false){
+  // Nothing is refreshed when the passes themselves have been given up.
+  if(weak)return 0
   if(!moving)return (Number(!skip||frame%2===0||roadTravel>1.636||headingChange>.072))|
     (Number(paintTravel>.38&&(!skip||frame%2===1||paintTravel>1.795))<<1)
   const road=roadTravel>3.1||headingChange>.052||roadAge>=4||roadAge>=3&&!busy

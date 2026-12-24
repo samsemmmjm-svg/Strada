@@ -238,7 +238,7 @@ export class Strada {
       this.autoScale=this.plan.initial
       this.cooldown=0
     }
-    const {view,scale,mirrorScale,driving}=pixelBudget(q,this.autoScale,this.still,this.prefs.dynamic)
+    const {view,scale,mirrorScale,driving}=pixelBudget(q,this.autoScale,this.still,this.prefs.dynamic,this.tier===WEAK)
     if(g.view!==view||g.scale!==scale||g.mirrorScale!==mirrorScale||g.adaptive!==driving){
       this.workTimer?.reset()
       g.setFidelity(view,scale,mirrorScale,driving)
