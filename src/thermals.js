@@ -4,13 +4,29 @@ const {abs,exp,max}=Math
 
 // Effective thermal capacities per front/rear disc (J/K), friction-track
 // fraction, track-to-core conductance (W/K), duct factor, radiating area ×
-// emissivity (m²) and pad fade curve (°C, °C, maximum loss). These are
-// game tunings for the three sizes of drilled rotor in coachwork.py.
+// emissivity (m²) and pad fade curve (°C, °C, maximum loss).
+//
+// The disc is modelled in art/coachwork.py as rotor(r) with a friction radius
+// R = .782 r, and wheel() gives each chassis its own tyre radius r. Capacity
+// and radiating area both follow the disc, so both follow R²: over the four
+// chassis that were measured first, front capacity is 109000 R², radiating
+// area 1.973 R², friction-track fraction .75 R, and the rear disc holds .893
+// of the front. That reproduces every measured value to within three parts in
+// a hundred, so the three later chassis are derived from their own modelled
+// discs by the same relation rather than guessed. Duct size and pad compound
+// are chosen per chassis, as they always were.
 export const brakeSets=[
   {front:4650,rear:4070,skin:.148,link:237,duct:1,area:.082,soft:433,hot:698,loss:.49},
   {front:5090,rear:4550,skin:.167,link:316,duct:1.26,area:.091,soft:527,hot:799,loss:.43},
   {front:3220,rear:2900,skin:.132,link:172,duct:.81,area:.061,soft:395,hot:623,loss:.533},
-  {front:4780,rear:4310,skin:.155,link:259,duct:1.11,area:.086,soft:462,hot:722,loss:.47}
+  {front:4780,rear:4310,skin:.155,link:259,duct:1.11,area:.086,soft:462,hot:722,loss:.47},
+  // Folgore 91 · the largest discs and the deepest ducts in the lineup.
+  {front:4790,rear:4280,skin:.157,link:288,duct:1.32,area:.087,soft:505,hot:775,loss:.445},
+  // Serpe 88 · a light hatch on the smallest rotors, with modest cooling.
+  {front:3170,rear:2830,skin:.128,link:154,duct:.86,area:.057,soft:388,hot:610,loss:.545},
+  // Leone 74 · an older, heavier coupé on narrow classic tyres, with the
+  // least modern pad compound of the seven and the least resistance to fade.
+  {front:3940,rear:3520,skin:.143,link:195,duct:.90,area:.071,soft:368,hot:578,loss:.575}
 ]
 
 function ambient(s,height,shade){

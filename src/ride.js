@@ -7,7 +7,14 @@ import {bridges,clamp,mix,noise,ranges,smooth} from './route.js'
 const {abs,exp,max,min}=Math
 // Nominal speed at which a *deep* film starts to lift an unloaded tread.
 // The wide track rubber clears water less readily than the narrower tyres.
-const skimStart=[33,30.5,34,32.4]
+// The road speed in metres a second at which a tyre starts skimming standing
+// water rather than clearing it. It rises as the tyre grows narrower, because
+// a narrow tread carries more pressure and cuts the film more readily, and it
+// falls away as the car grows faster. Both readings agree across the four
+// chassis this was first tuned on, and the three later chassis are placed by
+// the same reading rather than left out of the table, which gave them no grip
+// at all on a wet road.
+const skimStart=[33,30.5,34,32.4,31.2,34.6,33.2]
 
 // Match the STR1 hub coordinates and the additional 34 mm wet tread offset
 // in contact-trails. These positions are relative to the body origin, which
