@@ -31,9 +31,12 @@ export function pixelBudget(index,adaptive,parked,dynamic=index===0){
 }
 
 // Limit the offscreen buffers on high-DPI handsets, independently of photo export.
-export function renderPixelCap(view,handheld){
-  if(handheld&&view===profiles[0])return 1280000
-  if(handheld&&view===profiles[1])return 960000
+// A handset the device tier called weak gets a tighter ceiling again, so
+// its very first frame is one it can finish.
+export const WEAK_AUTO_PIXELS=760000,WEAK_LOW_PIXELS=620000
+export function renderPixelCap(view,handheld,weak=false){
+  if(handheld&&view===profiles[0])return weak?WEAK_AUTO_PIXELS:1280000
+  if(handheld&&view===profiles[1])return weak?WEAK_LOW_PIXELS:960000
   return view.pixels
 }
 
@@ -66,4 +69,57 @@ export function reflectionSchedule(frame,skip,moving,busy,roadTravel,headingChan
   const road=roadTravel>3.1||headingChange>.052||roadAge>=4||roadAge>=3&&!busy
   const paint=paintTravel>3.77||paintTravel>.62&&(paintAge>=4||paintAge>=2&&!road&&!busy)
   return Number(road)|(Number(paint)<<1)
+}
+
+// Resolution is only one of the levers. The rule above, that only pixel
+// density answers the frame time, keeps a hillside from changing shape
+// while the GPU is busy, and it is the right rule frame to frame. But it
+// leaves a weak handset with nothing to give: it keeps the full forest,
+// the full shadow atlas and the full reflection, and only grows blurrier.
+// The result is a blurry picture that still misses its frames, which is
+// worse than a sharp cheap one.
+//
+// So Auto alone is allowed to fall back to the next profile down. It only
+// does so once the adaptive scale has already reached its floor, so
+// resolution has genuinely run out, and only after the rate has been short
+// for several windows, so a single busy moment cannot trigger it. Coming
+// back up is deliberately much slower, because a picture that keeps
+// changing detail is more distracting than one that stays cheap.
+export const AUTO_PROFILE=0,LOW_PROFILE=1
+
+export class DetailFallback {
+  constructor(shortWindows=3,longWindows=20){
+    this.shortWindows=shortWindows
+    this.longWindows=longWindows
+    this.reset()
+  }
+  reset(){this.short=0;this.long=0;this.dropped=false}
+  // framesPerSecond is the measured rate of ordinary frame intervals;
+  // floor is the lowest scale the current plan allows.
+  consider({profile,scale,floor,framesPerSecond,target=60}){
+    if(profile!==AUTO_PROFILE){this.reset();return false}
+    const want=target||60
+    if(!(framesPerSecond>0)||!(floor>0))return false
+    // Only a plan that has spent its resolution may ask for less detail.
+    const spent=scale<=floor*1.06
+    if(spent&&framesPerSecond<want*.8){
+      this.short++;this.long=0
+      if(!this.dropped&&this.short>=this.shortWindows){
+        this.dropped=true
+        return true
+      }
+    }else if(this.dropped&&framesPerSecond>want*.94){
+      this.long++;this.short=0
+      if(this.long>=this.longWindows){
+        this.reset()
+        return true
+      }
+    }else{
+      this.short=0;this.long=0
+    }
+    return false
+  }
+  // The profile the game should actually draw with. The player's own
+  // setting is never rewritten, so Auto stays Auto in the menu.
+  resolve(profile){return profile===AUTO_PROFILE&&this.dropped?LOW_PROFILE:profile}
 }

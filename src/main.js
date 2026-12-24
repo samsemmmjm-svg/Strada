@@ -1,4 +1,5 @@
-import {profiles,pixelBudget} from './fidelity.js'
+import {profiles,pixelBudget,DetailFallback,renderPixelCap} from './fidelity.js'
+import {deviceTier,readDevice,gentleDefaults,WEAK} from './device.js'
 import {showPlates} from './plates.js'
 import {warmDevice,loaderProgress} from './warmup.js'
 import {Journey} from './journey.js'
@@ -25,6 +26,9 @@ const staging=params.get('test')==='1'
 const canvas=document.getElementById('world')
 const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
+// The longest frame interval still treated as the device's own pace
+// rather than a pause. See the note in measure().
+const STEADY_INTERVAL=.4
 function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -34,7 +38,13 @@ function settings(){
   if(staging)return p
   let data
   try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
-  if(!data)return p
+  // Nothing saved yet, so this is a first run. On a weak handset open with
+  // a cadence it can actually hold instead of discovering it on the road.
+  if(!data){
+    const gentle=gentleDefaults(deviceTier(readDevice()))
+    if(gentle)Object.assign(p,gentle)
+    return p
+  }
   const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
@@ -79,6 +89,11 @@ export class Strada {
     this.still=true;this.samples=0;this.saving=false
     this.step=0
     this.last=0;this.lastDraw=0;this.autoScale=.88;this.cooldown=0
+    // What the handset can manage, and whether Auto has had to give up
+    // detail as well as pixels. Neither is written into the saved prefs.
+    this.device=readDevice()
+    this.tier=deviceTier(this.device)
+    this.fallback=new DetailFallback()
     this.resetStats()
     this.frame=this.frame.bind(this)
     this.dirty=true
@@ -89,6 +104,7 @@ export class Strada {
     const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
     this.hud.chart.attach(game)
+    game.setDevice(this.tier===WEAK)
     this.workTimer=new WorkTimer(game.r.getContext())
     const sample=this.audio.surfaceMaps(game.rig.u,game.r,game.funivia?.run)
       .then(()=>{this.state.sampleWater=game.trails.sample=this.audio.sonic.water})
@@ -212,11 +228,12 @@ export class Strada {
     this.invalidate()
   }
   quality(){
-    const g=this.game,q=this.prefs.quality
+    const g=this.game,q=this.fallback.resolve(this.prefs.quality)
     const rate=frameRates[this.prefs.frameLimit]||60
     if(!this.plan||q!==this.plan.profile||rate!==this.plan.rate){
       g.images?.select(q)
-      this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate)
+      this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate,
+        renderPixelCap(profiles[q],g.handheld,this.tier===WEAK))
       Object.assign(this.plan,{profile:q,rate})
       this.autoScale=this.plan.initial
       this.cooldown=0
@@ -375,9 +392,17 @@ export class Strada {
     const target=frameRates[this.prefs.frameLimit]||60
     if(!f.start){f.start=now;return}
     f.count++
-    // Include every interval in displayed FPS. Use only normal frame
+    // Include every interval in displayed FPS. Use only ordinary frame
     // intervals to decide whether fewer shaded pixels would actually help.
-    if(dt>0&&dt<.157){
+    //
+    // A hundred and fifty-seven milliseconds was the old cut, and it meant
+    // that anything below about six and a half frames a second was thrown
+    // away as a browser pause. The slower the handset, the fewer intervals
+    // it was allowed to contribute, so the device that most needed a
+    // cheaper picture was the one the loop could not measure. Four hundred
+    // milliseconds still rejects a tab switch, a lost context or a long
+    // garbage collection, and now lets a struggling handset be counted.
+    if(dt>0&&dt<STEADY_INTERVAL){
       f.steady++;f.seconds+=dt
       if(dt*target>1.32)f.lag++
       if(dt*target<1.08)f.fast++
@@ -390,6 +415,13 @@ export class Strada {
       if(next!==this.autoScale){
         this.cooldown=now+(next>this.autoScale?3390:1060)
         this.autoScale=next
+        this.quality()
+      }
+      // Fewer pixels were not enough. Let Auto give up detail as well,
+      // which is the only thing that helps a handset this far behind.
+      if(this.fallback.consider({profile:this.prefs.quality,scale:this.autoScale,
+        floor:this.plan.floor,framesPerSecond:f.seconds>0?f.steady/f.seconds:0,target})){
+        this.cooldown=now+1600
         this.quality()
       }
     }

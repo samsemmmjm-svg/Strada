@@ -263,6 +263,11 @@ export class Renderer {
     this.trails.reset()
     this.force=true
   }
+  setDevice(weak){
+    if(this.weak===!!weak)return
+    this.weak=!!weak
+    this.resize()
+  }
   setFidelity(view,scale,mirrorScale,adaptive=false){
     if(view!==this.view){
       this.view=view
@@ -288,8 +293,9 @@ export class Renderer {
   resize(exportPixels=0){
     this.width=Math.max(2,this.canvas.clientWidth);this.height=Math.max(2,this.canvas.clientHeight)
     const ratio=this.width/this.height
+    this.pixelCap=renderPixelCap(this.view,this.handheld,this.weak)
     const factor=exportPixels?Math.min(4096/Math.max(this.width,this.height),Math.sqrt(exportPixels/(this.width*this.height))):
-      screenScale(this.width,this.height,devicePixelRatio,this.scale,renderPixelCap(this.view,this.handheld))
+      screenScale(this.width,this.height,devicePixelRatio,this.scale,this.pixelCap)
     const w=Math.max(2,Math.round(this.width*factor)),h=Math.max(2,Math.round(this.height*factor))
     this.camera.aspect=ratio
     this.camera.updateProjectionMatrix()

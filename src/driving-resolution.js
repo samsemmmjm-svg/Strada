@@ -5,8 +5,14 @@ import {resolutionDelta} from './pacing.js'
 
 const {min,max,sqrt,round}=Math
 const limit=(v,a,b)=>min(b,max(a,v))
-export function resolutionPlan(profile,width,height,dpr,rate=60){
-  const area=min(max(4,width*height*dpr*dpr),profile.pixels)
+export function resolutionPlan(profile,width,height,dpr,rate=60,capPixels=0){
+  // A handheld is already held to a tighter offscreen ceiling than the
+  // preset's own budget. Solving the plan against the uncapped budget told
+  // a weak phone it had two million pixels to spend, so it opened the
+  // drive at full scale and had to discover otherwise on the road. Plan
+  // against the ceiling the renderer will really apply.
+  const budget=capPixels>0?min(capPixels,profile.pixels):profile.pixels
+  const area=min(max(4,width*height*dpr*dpr),budget)
   const maxScale=profile.scale||1
   // Keep the dynamic range on small windows and 2x displays. A 4K monitor
   // need not start a drive by shading four times the pixels of a HD screen.
