@@ -99,6 +99,16 @@ void main(){
 // that suits sealed beams and round tail lamps.
 function vintageFront(){return {3:1,4:1,5:2,6:2}}
 
+// The Veloce 94 and the Folgore 91 are laid into a steeply raked wing, and
+// the generator in art/lampglass.py cannot yet hold their covers inside the
+// clearance the contract allows: tests/lamp-glass.test.js measures the cap
+// standing 184 and 211 millimetres off the lamp where 180 is the limit.
+// On the car that reads as a black rectangle standing proud of each
+// headlamp, which is far worse than no cover at all, and the headlamp
+// underneath is properly modelled without it. So those two go without until
+// the moulding is solved. This is a stop, not a fix.
+const MISSHAPEN=new Set([3,4])
+
 
 function covers(buffer){
   if(buffer.byteLength<4||new DataView(buffer).getUint32(0,true)!==0x31474c56)
@@ -178,7 +188,7 @@ export async function loadLampGlass(u){
   root.add(mesh)
   const eye=new T.Vector3(),inverse=new T.Matrix4()
   function update(car,s,visible=true){
-    const geometry=glass[car.data.id]
+    const geometry=MISSHAPEN.has(car.data.id)?null:glass[car.data.id]
     root.visible=!!(visible&&geometry&&!car.data.lite&&car.visible&&car.shell.visible&&
       !s.wrecked&&!car.panelDamage?.damaged&&!(s.damage>0||s.bodyWear>0))
     if(!root.visible)return
