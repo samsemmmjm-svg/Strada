@@ -751,7 +751,7 @@ def glasshouseSections():
     if car==3:
         # A taller 2+2 GT cabin set behind the axle centre, with a long fastback.
         return (
-            [(-1.804,.921),(-1.616,1.004),(-1.376,1.098),(-1.036,1.218),(-.696,1.308),(-.436,1.344),(-.106,1.353),(.164,1.341),(.344,1.296),(.584,1.178),(.824,1.001),(1.034,.861),(1.204,.754)],
+            [(-1.804,.892),(-1.616,.962),(-1.376,1.066),(-1.036,1.198),(-.696,1.302),(-.436,1.344),(-.106,1.353),(.164,1.332),(.344,1.273),(.584,1.126),(.824,.938),(1.034,.803),(1.204,.706)],
             [(-1.804,.656),(-1.476,.645),(-1.176,.612),(-.876,.586),(-.466,.598),(.164,.604),(.494,.641),(.794,.706),(1.204,.789)],
             [(-1.804,.092),(-.766,.043),(-.136,-.023),(.324,-.106),(.864,-.224),(1.204,-.298)],
             [(-1.804,.829),(-1.186,.871),(-.556,.867),(.124,.865),(.664,.851),(1.204,.814)],
@@ -820,7 +820,10 @@ def glasshouse():
             foot=end-c
             if wid:foot+=(.048,.032,.006,.042)[car]-(.146,.153,.045,.151)[car]*u*u
             return roof(mix(start+c,foot,v),u*halfwidth,d)
-        U=seq(-1,1,N(28 if car==0 else 22,6));V=seq(0,1,N(21 if car==0 else 17,4))
+        # The Corsa and the Veloce carry the finer bonded screens. Their
+        # reflections and the cabin aperture both need the extra columns.
+        fine=car in (0,3)
+        U=seq(-1,1,N(28 if fine else 22,6));V=seq(0,1,N(21 if fine else 17,4))
         grid('11 · Laminated '+('windshield' if wid else 'rear screen'),U,V,
              lambda u,v:wind(u,v,.005 if not lod else .007),GLASS)
         if lod:

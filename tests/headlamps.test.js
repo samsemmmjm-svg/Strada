@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {Ray,Vector3 as Point} from 'three'
-import {vehicleData} from '../src/motor.js'
+import {vehicleData,lineup} from '../src/motor.js'
 import {prepareGlass} from '../src/damage-glass.js'
 import {lampProbes} from '../src/dent-lamps.js'
 
@@ -17,7 +17,7 @@ const stock=[]
 const original=globalThis.fetch
 try{
   globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-  for(let id=0;id<3;id++)for(const lite of [false,true])stock.push(await vehicleData(id,lite))
+  for(let id=0;id<lineup.length;id++)for(const lite of [false,true])stock.push(await vehicleData(id,lite))
 }finally{globalThis.fetch=original}
 
 function lampParts(body){

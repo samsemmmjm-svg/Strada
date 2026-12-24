@@ -4,12 +4,12 @@ import {readFile} from 'node:fs/promises'
 import * as T from 'three'
 import {Drive} from '../src/drive.js'
 import {stepCoat,freshCoat,setCoat} from '../src/patina.js'
-import {Motor,vehicleData} from '../src/motor.js'
+import {Motor,vehicleData,lineup} from '../src/motor.js'
 import {PanelDamage} from '../src/damage.js'
 
 const saved=globalThis.fetch
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-const bodies=await Promise.all([0,1,2].map(n=>vehicleData(n)))
+const bodies=await Promise.all(lineup.map((_,n)=>vehicleData(n)))
 globalThis.fetch=saved
 const run=(s,t,h=.01)=>{for(let i=0;i<Math.round(t/h);i++)stepCoat(s,h)}
 function dirt(){

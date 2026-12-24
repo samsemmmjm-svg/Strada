@@ -18,10 +18,13 @@ export function prepareGlass({rest,normal,ids,scale,variant}){
     label[i]=slot+1
     vertices[slot].push(i*3)
   }
-  if(variant>=3){
-    const lower=[.945,1.036,.994][variant-3]??.945
-    const front=[-.115,-.175,-.44][variant-3]??-.115
-    const rear=[1.612,1.667,1.928][variant-3]??1.612
+  // Model files 7-9 are the Viaggio road cars. Everything below that is a
+  // player chassis with the distinct bonded panes of the sports cars.
+  const local=variant>=7&&variant<=9
+  if(local){
+    const lower=[.945,1.036,.994][variant-7]??.945
+    const front=[-.115,-.175,-.44][variant-7]??-.115
+    const rear=[1.612,1.667,1.928][variant-7]??1.612
     for(let i=0,j=0;i<label.length;i++,j+=3){
       if(ids[i*2]!==1||rest[j+1]<lower||abs(rest[j])>.915)continue
       if(abs(normal[j])>.535*scale&&abs(rest[j])>.511)mark(i,rest[j]<0?2:3)

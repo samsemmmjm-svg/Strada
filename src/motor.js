@@ -53,11 +53,11 @@ export async function vehicleData(id,lite=false){
     return g
   }
   const variant=id
-  // Files 4-6 are the Viaggio road cars and share the collision footprint of
-  // the three sports chassis. Files 0-3 are the player lineup in order.
-  const traffic=id>=4&&id<=6
-  const chassis=traffic?id-4:id
-  const label=traffic?localVehicles[id-4]:lineup[id]?.name
+  // Files 7-9 are the Viaggio road cars and share the collision footprint of
+  // the three sports chassis. Files 0-6 are the player lineup in order.
+  const traffic=id>=7&&id<=9
+  const chassis=traffic?id-7:id
+  const label=traffic?localVehicles[id-7]:lineup[id]?.name
   return prepareCalipers({id:chassis,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
 }
 const vertexShader=/*glsl*/`

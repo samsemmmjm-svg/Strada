@@ -4,6 +4,7 @@ import {CabinLight,cabinSun} from './cabin-light.js'
 import {seatCamera} from './photo-views.js'
 import {common} from './light.js'
 import {clamp,heading} from './route.js'
+import {interiorOf} from './glazing.js'
 import {makeInstruments,mechanicalReadings,paddleTravel,auxiliarySweep,consoleTravel,clutchTravel} from './cockpit-dials.js'
 import {makeGrip} from './cockpit-hands.js'
 import {makeHide} from './cockpit-grain.js'
@@ -1041,9 +1042,10 @@ export async function loadCockpit(u){
   const spin=new T.Quaternion(),m=new T.Matrix4(),eye=new T.Vector3(),backward=new T.Euler(-.066,Math.PI,0,'YXZ')
   let active=-1,rearAt=-Infinity,rearD=-Infinity
   function update(s,cam,car,photo=null,glance=0){
-    // cockpit.bin holds the three modelled interiors. The Veloce 94 drives
-    // the Corsa compartment until its own cabin is authored in art/cockpit.py.
-    const index=car.data.id<models.length?car.data.id:0
+    // cockpit.bin holds the three modelled interiors. The later chassis
+    // drive the closest existing compartment until their own cabins are
+    // authored in art/cockpit.py.
+    const index=interiorOf(car.data.id,models.length)
     if(active!==index){
       const shape=models[index]
       body.geometry=shape.cabin

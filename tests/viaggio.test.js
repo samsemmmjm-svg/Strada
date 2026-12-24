@@ -2,8 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {Vector3} from 'three'
-import {vehicleData} from '../src/motor.js'
-import {fetchFleet,localVehicles} from '../src/fleet.js'
+import {vehicleData,lineup} from '../src/motor.js'
+import {fetchFleet,localVehicles,trafficOffset} from '../src/fleet.js'
 import {contactFrame,DentSolver} from '../src/damage-core.js'
 
 // The decoder reads the real STR1 exports locally. No scene, graphics
@@ -11,18 +11,18 @@ import {contactFrame,DentSolver} from '../src/damage-core.js'
 async function workshop(){
   const original=globalThis.fetch
   globalThis.fetch=async path=>new Response(await readFile(new URL('../public/'+path,import.meta.url)))
-  try{return await fetchFleet(vehicleData)}
+  try{return await fetchFleet(vehicleData,lineup.length)}
   finally{globalThis.fetch=original}
 }
-const models=await workshop(),local=models.slice(3)
+const models=await workshop(),local=models.slice(trafficOffset,trafficOffset+3)
 const packet=i=>readFile(new URL('../public/models/'+i+'-lite.car',import.meta.url))
 const near=(x,y,tol)=>assert.ok(Math.abs(x-y)<tol,x+' differs from '+y)
 
 test('Each Viaggio pack keeps the matching chassis header, unique mesh, name and traffic budget',async()=>{
   assert.equal(local.length,3)
   for(const [id,m] of local.entries()){
-    const src=models[id],bytes=await packet(id+3),donor=await packet(id)
-    assert.equal(m.variant,id+3)
+    const src=models[id],bytes=await packet(id+trafficOffset),donor=await packet(id)
+    assert.equal(m.variant,id+trafficOffset)
     assert.equal(m.label,localVehicles[id])
     assert.equal(m.id,id)
     assert.ok(m.lite&&!m.calipers)

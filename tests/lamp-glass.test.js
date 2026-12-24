@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import * as T from 'three'
 import {loadLampGlass} from '../src/lamp-glass.js'
-import {Motor,vehicleData} from '../src/motor.js'
+import {Motor,vehicleData,lineup} from '../src/motor.js'
 import {PanelDamage} from '../src/damage.js'
 
 const original=globalThis.fetch,models=[]
@@ -12,7 +12,7 @@ let optics
 try{
   globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
   optics=await loadLampGlass(uniforms)
-  for(let i=0;i<3;i++)models.push(await vehicleData(i))
+  for(let i=0;i<lineup.length;i++)models.push(await vehicleData(i))
 }finally{globalThis.fetch=original}
 
 const {root}=optics,mesh=root.children[0]

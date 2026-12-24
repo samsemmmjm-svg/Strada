@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {Box3,Matrix4,Ray,Sphere,Vector3 as Point,Vector4} from 'three'
-import {cabins} from '../src/glazing.js'
-import {Motor,vehicleData} from '../src/motor.js'
+import {cabins,interiorOf} from '../src/glazing.js'
+import {Motor,vehicleData,lineup} from '../src/motor.js'
 import {prepareGlass} from '../src/damage-glass.js'
 import {PanelDamage} from '../src/damage.js'
 import {unpackCockpits} from '../src/cockpit.js'
 import {makeGrip} from '../src/cockpit-hands.js'
+import {trafficOffset} from '../src/fleet.js'
 import {common} from '../src/light.js'
 
 // Use the actual pane, column and seat dimensions. All the checks are
@@ -16,7 +17,7 @@ import {common} from '../src/light.js'
 const stock=[],prior=globalThis.fetch
 try{
   globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-  for(let id=0;id<3;id++)stock.push(await vehicleData(id))
+  for(let id=0;id<lineup.length;id++)stock.push(await vehicleData(id))
 }finally{globalThis.fetch=prior}
 const packed=await readFile(new URL('../public/models/cockpit.bin',import.meta.url))
 const unpacked=packed[0]===31?gunzipSync(packed):packed
@@ -99,6 +100,17 @@ for(const data of stock){
   test(name+' admits only bonded windows and follows the measured pane slopes',()=>{
     const {position:p,finish:f}=data.body.attributes
     const worst=[0,0,0,0],count=[0,0,0,0]
+    // Sample the middle of each pane's own height. A taller grand tourer
+    // cabin is then checked with exactly the same rigour instead of falling
+    // outside a band that was written around the first three shells.
+    const span=[[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity]]
+    for(let i=0;i<p.count;i++){
+      const k=label[i]-1
+      if(k<0)continue
+      const y=p.getY(i)
+      span[k][0]=Math.min(span[k][0],y);span[k][1]=Math.max(span[k][1],y)
+    }
+    const band=span.map(([lo,hi])=>[lo+.09*(hi-lo),hi-.24*(hi-lo)])
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=label[i]-1
       const active=f.getX(i)===1&&y>.73&&z> -1.32&&z<1.69
@@ -108,13 +120,13 @@ for(const data of stock){
       assert.ok(Math.abs(gap)>.01)
       assert.equal(gap>=0,k>=2)
       assert.equal(gap<0&&z>=.3,k===1)
-      if(k<2?(Math.abs(x)>.053||y<.81||y>1.17):Math.abs(z)>.415)continue
+      if(k<2?(Math.abs(x)>.053||y<band[k][0]||y>band[k][1]):Math.abs(z)>.415)continue
       const delta=k<2?Math.abs(z)-rake[k]+rake[k+2]*(y-1):Math.abs(x)-rail[0]+rail[1]*(y-1)
       worst[k]=Math.max(worst[k],Math.abs(delta))
       count[k]++
     }
-    assert.ok(count.every(n=>n>10))
-    assert.ok(worst.every((gap,k)=>gap<(k<2?.026:.041)))
+    assert.ok(count.every(n=>n>10),name+' sampled '+count.join('/')+' pane points')
+    assert.ok(worst.every((gap,k)=>gap<(k<2?.026:.041)),name+' pane gap '+worst.map(g=>g.toFixed(4)).join('/'))
   })
   test(name+' gives the visor and both sides of the headrest real parallax through four separate panes',()=>{
     const front=new Point(0,1.12,-4)
@@ -143,14 +155,17 @@ for(const data of stock){
   test(name+' keeps both gloved hands on the actual cockpit rim through full lock and the sliding transition',()=>{
     const car=new Motor(data,{},common,0),grip=makeGrip()
     const {cabinLeft,cabinRight,cabinReach,cabinMotion}=car.params
-    const rim=interiors[id].wheel.attributes.position
+    // A chassis that borrows another compartment is checked against the rim
+    // it actually drives, which is the one interiorOf hands to the renderer.
+    const interior=interiorOf(id,interiors.length)
+    const rim=interiors[interior].wheel.attributes.position
     const zAxis=new Point(0,0,1),point=new Point()
-    const angle=-interiors[id].phi,reach=cabinReach.value
+    const angle=-interiors[interior].phi,reach=cabinReach.value
     near(reach.x,Math.cos(angle));near(reach.y,Math.sin(angle))
     for(let i=-45;i<=45;i++){
       const a=Math.max(-4.43,Math.min(4.43,i*.1))
       car.pose(0,-i*.1/trim.helm[3],0,0,0,0,0)
-      grip.pose(id,a)
+      grip.pose(interior,a)
       near(cabinMotion.value.x,Math.cos(a));near(cabinMotion.value.y,Math.sin(a))
       const shade=grip.uniforms.gripShade.value
       for(let k=0;k<2;k++){
@@ -160,7 +175,7 @@ for(const data of stock){
         const local=new Point(arm.x,arm.y,reach.getComponent(k+2)).applyAxisAngle(zAxis,-a)
         near(local.x,shade.getComponent(k*2))
         near(local.y,shade.getComponent(k*2+1))
-        near(hoop(local.x,local.y,id),0,.0015)
+        near(hoop(local.x,local.y,interior),0,.0015)
         // Check the actual grip volume against the independent Blender
         // surface. A zero-depth or detached hand would miss the rim.
         let hits=0,nearest=Infinity
@@ -184,7 +199,8 @@ for(const data of stock){
     const car=new Motor(data,{},common,0)
     const panel=new PanelDamage(car,null,new Vector4())
     const {cabinMotion,cabinColumn}=car.material.uniforms
-    const model=interiors[id]
+    const interior=interiorOf(id,interiors.length)
+    const model=interiors[interior]
     near(model.x,-.345)
     near(cabinColumn.value.x,model.y)
     near(cabinColumn.value.y,model.z)
@@ -198,7 +214,7 @@ for(const data of stock){
     car.rotation.y=1.9
     car.pose(3.13,.124,.045,-.06,.036,.13,.8)
     car.updateMatrixWorld()
-    const {x,y,z,w}=cabinMotion.value,angle=-.124*[9.52,7.37,10.8][id]
+    const {x,y,z,w}=cabinMotion.value,angle=-.124*[9.52,7.37,10.8][interior]
     near(x,Math.cos(angle));near(y,Math.sin(angle))
     assert.ok(z<0&&z>=-.014&&w>0&&w<=.013)
     const transform=car.shell.matrixWorld
@@ -217,7 +233,10 @@ test('Traffic and mirror geometry keep their original inexpensive glazing path',
   const prior=globalThis.fetch
   globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
   try{
-    for(let id=0;id<6;id++){
+    const ids=[]
+    for(let i=0;i<lineup.length;i++)ids.push(i)
+    for(let i=trafficOffset;i<trafficOffset+3;i++)ids.push(i)
+    for(const id of ids){
       const car=new Motor(await vehicleData(id,true),{},common,0)
       assert.equal(car.params.cabinMotion,undefined)
       assert.equal(car.updateCabin,undefined)

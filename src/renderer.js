@@ -129,7 +129,7 @@ export class Renderer {
     const [maps,data,habitat,lite,loam,windTable]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
       vehicleData(0).then(v=>{notify();return v}),habitatData(),
-      fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
+      fetchFleet(vehicleData,lineup.length),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}

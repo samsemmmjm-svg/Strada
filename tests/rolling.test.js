@@ -2,7 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {Vector3,Vector4} from 'three'
-import {Motor,vehicleData} from '../src/motor.js'
+import {Motor,vehicleData,lineup} from '../src/motor.js'
+import {trafficOffset} from '../src/fleet.js'
 import {PanelDamage} from '../src/damage.js'
 import {Drive} from '../src/drive.js'
 import {LENGTH} from '../src/route.js'
@@ -11,8 +12,9 @@ const original=globalThis.fetch
 const fleet=[],full=[]
 try{
   globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-  for(let id=0;id<6;id++)fleet.push(await vehicleData(id,true))
-  for(let id=0;id<3;id++)full.push(await vehicleData(id))
+  for(let id=0;id<lineup.length;id++)fleet.push(await vehicleData(id,true))
+  for(let id=trafficOffset;id<trafficOffset+3;id++)fleet.push(await vehicleData(id,true))
+  for(let id=0;id<lineup.length;id++)full.push(await vehicleData(id))
 }finally{globalThis.fetch=original}
 
 const create=(data,eye=new Vector3())=>new Motor(data,{eyePos:{value:eye}},'',0)

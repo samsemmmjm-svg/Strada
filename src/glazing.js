@@ -5,18 +5,31 @@ import {makeGrip} from './cockpit-hands.js'
 // slopes were measured on the bonded panes of the full STR1 shells.
 // The steering wheel uses the same pivot, inclination and reduction as the
 // moving column in the first-person model.
+// cockpit.bin only carries three modelled interiors. Map every chassis in
+// the lineup onto the closest compartment: a modern GT borrows the Corsa,
+// a mid-engined car the Falco and an 1980s or 1970s car the Strale.
+const interiors=[0,1,2,0,1,2,2]
+export function interiorOf(id,count=3){
+  const pick=interiors[id]??0
+  return pick<count?pick:0
+}
+
 export const cabins=[
   {rail:[.785,.416,1.233,.876],rake:[.719,1.515,1.541,3.095],helm:[.813,-.306,.272,9.52],rest:.132},
   {rail:[.734,.487,1.159,.835],rake:[.754,1.198,1.931,3.126],helm:[.805,-.296,.233,7.37],rest:.112},
   {rail:[.741,.345,1.199,.825],rake:[.667,1.057,1.826,2.046],helm:[.803,-.318,.321,10.8],rest:.093},
-  // The Veloce cabin is taller and set further back. The steering column,
-  // rim and gloved hands are shared with the Corsa until its own interior
-  // is modelled in art/cockpit.py.
-  {rail:[.809,.441,1.271,.897],rake:[.731,1.559,1.586,3.181],helm:[.813,-.306,.272,9.52],rest:.132}
+  // The Veloce cabin is taller and set further back. Its four aperture
+  // numbers were measured on the exported shell with tools/measure-cabin.mjs.
+  // The steering column, rim and gloved hands are shared with the Corsa
+  // until its own interior is modelled in art/cockpit.py.
+  {rail:[.792,.390,1.266,.897],rake:[.755,1.544,1.318,2.497],helm:[.813,-.306,.272,9.52],rest:.132}
 ]
 
 export function attachCabin(params,id){
   const {rail,rake,helm,rest}=cabins[id]
+  // The rim and the gloved hands belong to the modelled interior, so a
+  // chassis that borrows another compartment also borrows its grip shape.
+  const interior=interiorOf(id)
   const [y,z,angle,ratio]=helm
   params.cabinRail={value:new Vector4(...rail)}
   params.cabinRake={value:new Vector4(...rake)}
@@ -41,7 +54,7 @@ export function attachCabin(params,id){
     previous=a
     motion.x=Math.cos(a)
     motion.y=Math.sin(a)
-    grip.pose(id,a)
+    grip.pose(interior,a)
     for(let i=0;i<2;i++){
       const q=grip.uniforms.palms.value[i]
       contact.set(i?-.043:.043,.054,-.074).applyQuaternion(q).add(grip.uniforms.wrists.value[i])

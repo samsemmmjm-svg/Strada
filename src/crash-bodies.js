@@ -4,6 +4,7 @@ import {lineup} from './motor.js'
 import {setup} from './chassis.js'
 import {skinFor,uncrumple} from './crash-skin.js'
 import {support,align} from './debris.js'
+import {trafficOffset} from './fleet.js'
 
 const {abs,min,max,sign,sqrt,atan2,exp}=Math
 const v=new Vector3(),relative=new Vector3(),surface=new Vector3(),n=new Vector3()
@@ -11,7 +12,7 @@ const a=new Vector3(),b=new Vector3(),origin=new Vector3()
 const restA=new Vector3(),restB=new Vector3()
 const q=new Quaternion(),delta=new Quaternion()
 
-// A rain of small chips does not need triangle queries on all six shells.
+// A rain of small chips does not need triangle queries on every shell.
 // Fit adjacent planes to each Blender bonnet, windscreen, tail and roof.
 // Use the same chamfer locations as the two-body solver at bumper height.
 // The three local traffic variants keep their donors' wheelbase and
@@ -21,11 +22,14 @@ const cabins=[
   {roof:1.647,lip:.891,glass:-1.19,cowl:1.083,start:-.235,end:1.73,hatch:1.017,shoulder:3.52},
   {roof:1.742,lip:.873,glass:-1.69,cowl:1.066,start:-.51,end:2.035,hatch:.983,shoulder:4.87}
 ]
-const hulls=Array.from({length:7},(_,index)=>{
-  // Model files 0-3 are the player lineup, files 4-6 the Viaggio road cars.
-  const traffic=index>=4&&index<=6
-  const id=traffic?index-4:index,{nose,tail}=setup[id]
-  const cabin=traffic?cabins[index-4]:null
+const hulls=Array.from({length:10},(_,index)=>{
+  // Model files 0-6 are the player lineup, files 7-9 the Viaggio road cars.
+  const traffic=index>=trafficOffset&&index<trafficOffset+3
+  const id=traffic?index-trafficOffset:index
+  const chassis=setup[id]
+  if(!chassis)return null
+  const {nose,tail}=chassis
+  const cabin=traffic?cabins[index-trafficOffset]:null
   const width=lineup[id].edge-.011,roof=cabin?.roof??[1.313,1.251,1.274,1.344][id]
   const shoulder=[.178,.137,.091,.163][id]
   const planes=[]
@@ -180,7 +184,7 @@ class Sweep {
     const tracked=this.car===car&&this.state===state&&dt>0
     this.car=car
     this.state=state
-    const variant=car.data.variant>=4?car.data.variant:car.data.id
+    const variant=car.data.variant>=trafficOffset?car.data.variant:car.data.id
     const hull=hulls[variant]??hulls[car.data.id]??hulls[0]
     this.planes=hull.planes
     this.roof=hull.roof

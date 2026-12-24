@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises'
 import {Vector4} from 'three'
 import {LampDamage,lightSlot} from '../src/dent-lamps.js'
 import {DamageJobs,PanelDamage,contactFrame} from '../src/damage.js'
-import {Motor,vehicleData} from '../src/motor.js'
+import {Motor,vehicleData,lineup} from '../src/motor.js'
+import {trafficOffset} from '../src/fleet.js'
 import {common,LightRig} from '../src/light.js'
 import {collectLamps,lampField} from '../src/lamp-field.js'
 
@@ -14,10 +15,11 @@ async function bodies(){
   const original=globalThis.fetch,models=[]
   globalThis.fetch=async file=>new Response(await readFile(new URL('../public/'+file,import.meta.url)))
   try{
-    for(let id=0;id<6;id++){
-      if(id<3)models.push(await vehicleData(id))
+    for(let id=0;id<lineup.length;id++){
+      models.push(await vehicleData(id))
       models.push(await vehicleData(id,true))
     }
+    for(let id=trafficOffset;id<trafficOffset+3;id++)models.push(await vehicleData(id,true))
     return models
   }finally{globalThis.fetch=original}
 }

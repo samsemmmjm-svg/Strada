@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Scene,Vector3,Vector4} from 'three'
 import {CrashFX} from '../src/crash-fx.js'
+import {lineup} from '../src/motor.js'
+import {trafficOffset} from '../src/fleet.js'
 import {Drive} from '../src/drive.js'
 import {barrierContact,vehicleContact} from '../src/contact.js'
 import {MAX_PARTS} from '../src/crash-trim.js'
@@ -25,10 +27,11 @@ async function bodies(){
   const fetch=globalThis.fetch,models=[]
   globalThis.fetch=async p=>new Response(readFileSync(new URL('../public/'+p,import.meta.url)))
   try{
-    for(let i=0;i<6;i++){
-      if(i<3)models.push(await vehicleData(i))
+    for(let i=0;i<lineup.length;i++){
+      models.push(await vehicleData(i))
       models.push(await vehicleData(i,true))
     }
+    for(let i=trafficOffset;i<trafficOffset+3;i++)models.push(await vehicleData(i,true))
     return models
   }finally{globalThis.fetch=fetch}
 }
