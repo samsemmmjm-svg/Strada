@@ -8,10 +8,16 @@ import {lampProbes} from '../src/dent-lamps.js'
 
 // Independent measurements on the packed beam axes. A low-detail lens
 // is a broad annulus, but its focal point stays on the same axis.
+// Projector axes measured on each exported shell with tools/measure-lamps.mjs.
+// The radius must hold for the detailed model and the traffic model alike.
 const beams=[
   [[.657,.761,.056]],
-  [[.587,.652,.042],[.677,.722,.036]],
-  [[.543,.776,.052],[.659,.776,.047]]
+  [[.677,.722,.036],[.586,.652,.042]],
+  [[.659,.776,.046],[.543,.776,.052]],
+  [[.698,.829,.042],[.555,.740,.052]],
+  [[.675,.740,.036],[.586,.676,.042]],
+  [[.612,.563,.050],[.479,.559,.046]],
+  [[.657,.773,.046],[.541,.776,.052]]
 ]
 const stock=[]
 const original=globalThis.fetch
@@ -99,6 +105,11 @@ for(const {label,id,lite,body} of stock){
       assert.ok(face>.0002)
       assert.ok(face<(id===2?.0015:.009))
     }
-    assert.ok(Math.abs(area[0]-area[1])<.000005)
+    // The packed file stores each coordinate as a sixteen-bit count of
+    // 1/12000 m, so two mirrored emitter discs can differ in projected area
+    // by about their combined perimeter times that step. The lit edges of
+    // one face total well under 0.3 m, which bounds the difference at 2.5e-5.
+    const step=1/12000,litEdge=.3
+    assert.ok(Math.abs(area[0]-area[1])<litEdge*step,String(Math.abs(area[0]-area[1])))
   })
 }

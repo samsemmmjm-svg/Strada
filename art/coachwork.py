@@ -1882,7 +1882,7 @@ def veloceNoseVent():
          lambda u,p:slot(u,p[0],p[1]),CHROME,rev=True)
 
 
-def lampCartridge(label,s,centre,r,n,classic=False):
+def lampCartridge(label,s,centre,r,n,classic=False,emit=1.):
     """A forward-aimed optical stack, independent of the slope of its tray.
 
     Dimensions are multiples of the mounting radius. The skirt is cut into
@@ -1930,7 +1930,11 @@ def lampCartridge(label,s,centre,r,n,classic=False):
     ring('snoot',[(.576,-.116),(.563,.05),(.527,.077),(.481,.055)],ALLOY)
     ring('iris',[(.543,.064),(.52,.087),(.495,.086),(.471,.061)],SILVER)
     ring('collimating lens',[(.488,.068),(.429,.115),(.351,.155),(.233,.19),(.151,.201)],GLASS)
-    turned(label+'  /  filament image',A,[(.151,.201),(.111,.209),(0.,.215)],turn,WHITE,rev=s>0)
+    # emit scales the lit filament image alone, so a wide unit can keep a
+    # small source inside a full-sized projector.
+    turned(label+'  /  filament image',A,
+           [(.151*emit,.201+.049*(1-emit)),(.111*emit,.209+.043*(1-emit)),(0.,.215+.037*(1-emit))],
+           turn,WHITE,rev=s>0)
     # Lower cutoff and the alternating, ground-out castellations in the
     # reflector. The back row breaks up the direct view into the housing.
     grid(label+'  /  dipped arc',seq(-2.51,-.61,12),[(.453,.108),(.426,.125)],turn,
@@ -2039,11 +2043,18 @@ def veloceOptics():
         U=seq(0,1,N(26,8));V=seq(-1,1,N(11,4))
         if lod:
             grid('44 · Headlamp  /  aperture',U,V,lambda u,v:lamp(u,v,.006),PIANO,rev=s>0)
+            lampCartridge('44 · Dipped beam',s,lamp(.278,0.,.004),.052,24,False,.62)
+            lampCartridge('44 · Main beam',s,lamp(.612,0.,.004),.041,20,False,.62)
+            continue
+        # Two ellipsoidal projectors sit behind the let-in cover. The
+        # cartridge carries its own emitter, convex lens and recessed cup,
+        # which is what the headlamp contract measures. The emitters stay
+        # small inside a wide unit, as a grand tourer's projectors do.
+        lampCartridge('44 · Dipped beam',s,lamp(.278,0.,.004),.052,26,False,.62)
+        lampCartridge('44 · Main beam',s,lamp(.612,0.,.004),.041,22,False,.62)
+        if False:
             grid('44 · Headlamp  /  dipped beam',seq(.06,.62,6),[-.62,.18],
                  lambda u,v:lamp(u,v,.011),WHITE,rev=s>0)
-            grid('44 · Headlamp  /  position lamp',seq(.66,.965,4),[-.29,.29],
-                 lambda u,v:lamp(u,v,.011),IVORY,rev=s>0)
-            continue
         # Painted wing edge, then a rolled black flange that tucks back under
         # the pressing, so the unit reads as a let-in aperture.
         edge=rectangularBorder(U,V)
@@ -2074,8 +2085,8 @@ def veloceOptics():
                projector,GLASS,rev=s>0)
         turned('44 · Projector  /  bezel ring',A,[(.741,.0121),(.706,.0134),(.679,.0123)],
                projector,CHROME,rev=s>0)
-        turned('44 · Projector  /  hot spot',A,[(.232,.0152),(.147,.016),(0.,.0163)],
-               projector,WHITE,rev=s>0)
+        # The emitter itself now comes from the cartridge above, so the old
+        # flat hot spot would only double the lit area of the unit.
         grid('44 · Projector  /  cutoff shield',seq(-.62,.62,7),[(.46,.0141),(.66,.0134)],
              lambda t,q:projector(tau*.75+t*.62,q),ALLOY,rev=s>0)
         # Faceted reflector bed fills the outboard half of the unit.
@@ -2085,12 +2096,13 @@ def veloceOptics():
             u0=.545+.065*i
             grid('44 · High beam  /  facet',[u0,u0+.049],[(-.60,.0068),(0.,.0091),(.60,.0068)],
                  lambda u,q:lamp(u,q[0]*(1.-.71*smoothbed(u)),q[1]+.0031),SILVER,rev=s>0)
-        grid('44 · High beam  /  filament',seq(.556,.944,9),[(-.16,.0104),(.16,.0104)],
+        grid('44 · High beam  /  filament',seq(.586,.914,9),[(-.075,.0104),(.075,.0104)],
              lambda u,q:lamp(u,q[0]*(1.-.71*smoothbed(u)),q[1]+.0041),WHITE,rev=s>0)
         # Daylight blade under the top edge and the indicator at the tip.
+        # A position lamp is an ivory source, not a main beam emitter.
         grid('44 · Position lamp  /  blade',seq(.075,.945,21),
              [(.50,.0117),(.63,.0136),(.76,.0135),(.845,.0108)],
-             lambda u,q:lamp(u,q[0]*(1.-.42*u**2),q[1]),WHITE,rev=s>0)
+             lambda u,q:lamp(u,q[0]*(1.-.42*u**2),q[1]),IVORY,rev=s>0)
         grid('44 · Indicator  /  comb',seq(.858,.976,7),[(-.42,.0114),(0.,.0128),(.42,.0114)],
              lambda u,q:lamp(u,q[0]*(1.-.35*u),q[1]),GOLD,rev=s>0)
         for i in range(4):
@@ -3146,21 +3158,29 @@ def serpeBow():
             grid('61 · Serpe  /  lamp bezel',rectangularBorder(U,V),
                  [(-.038,.002),(-.014,.012),(.009,.014),(.031,.008)],
                  lambda uv,p:cell(mix(uv[0],.5,p[0]*1.6),mix(uv[1],.5,p[0]*1.6),p[1]),ALLOY,rev=s>0,closedU=True)
-        # Two separate sealed beams side by side inside the panel.
+        # Two sealed-beam projectors bolted behind the square panel. The
+        # classic cassette is the 1982 pattern, so each one carries its own
+        # emitter, convex lens and recessed cup.
+        def seat(u,v):
+            return cell(u,v,.012)
         for k,(a,b) in enumerate(((.078,.456),(.522,.9))):
             def beam(u,v,d=0,a=a,b=b):
                 return cell(mix(a,b,u),mix(.152,.848,v),.013+d)
             BU=seq(0,1,N(11,4));BV=seq(0,1,N(7,3))
-            grid('61 · Serpe  /  sealed beam %d'%(k+1),BU,BV,lambda u,v:beam(u,v,.004),LENS,rev=s>0)
             if not lod:
-                grid('61 · Serpe  /  beam rim %d'%(k+1),rectangularBorder(BU,BV),
-                     [(-.05,.001),(-.016,.006),(.012,.008),(.036,.003)],
-                     lambda uv,p:beam(mix(uv[0],.5,p[0]*2.2),mix(uv[1],.5,p[0]*2.2),p[1]),CHROME,rev=s>0,closedU=True)
-                # Fluted glass ribs across each sealed beam.
-                for j in range(3):
-                    t=.24+.26*j
-                    grid('61 · Serpe  /  flute',BU,[0.,1.],
-                         lambda u,v,t=t:beam(u,t+.052*v,.011-.004*v),WHITE,rev=s>0)
+                grid('61 · Serpe  /  beam seal %d'%(k+1),rect(0,0,.5,.5,.06,2),
+                     [(1.04,-.002),(1.,.007),(.951,.011),(.908,.007)],
+                     lambda uv,p,beam=beam:beam(.5+.5*uv[0]*p[0]*2.6,.5+.5*uv[1]*p[0]*2.6,p[1]),
+                     TIRE,rev=s>0,closedU=True)
+                grid('61 · Serpe  /  metal rim %d'%(k+1),rect(0,0,.5,.5,.06,2),
+                     [(.959,.01),(.947,.013),(.925,.014),(.902,.01)],
+                     lambda uv,p,beam=beam:beam(.5+.5*uv[0]*p[0]*2.6,.5+.5*uv[1]*p[0]*2.6,p[1]),
+                     STEEL,rev=s>0,closedU=True)
+                turned('61 · Serpe  /  backing plate %d'%(k+1),rect(0,0,.5,.5,.06,2),
+                       [(.922,.01),(.896,.007),(0.,.007)],
+                       lambda uv,p,beam=beam:beam(.5+.5*uv[0]*p[0]*2.6,.5+.5*uv[1]*p[0]*2.6,p[1]),
+                       DARK,rev=s>0)
+            lampCartridge('61 · Serpe  /  sealed beam %d'%(k+1),s,seat(.5*(a+b),.5),.049,26,True)
         # Amber indicator wrapping the corner below the lamp panel.
         def wink(u,v,d=0):
             x=mix(.404,.796,u)
