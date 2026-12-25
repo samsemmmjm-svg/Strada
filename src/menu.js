@@ -157,7 +157,7 @@ export class Menu {
     if(page==='photo'){
       this.photoIndex=this.app.prefs.camera===4?interiorFirst:0
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
-    }else if(page==='home'||page==='garage'||page==='workshop'){
+    }else if(page==='garage'||page==='workshop'){
       if(!this.orbit?.garage)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true}
     }else if(page==='finish'){
       this.orbit={azimuth:-.412,pitch:.176,radius:5.72,height:1.04,fov:46,shift:.186,finish:true}
@@ -192,7 +192,7 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={home:'Strada',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -227,17 +227,6 @@ export class Menu {
         body=body.replace('</nav>',row('repairDrive',cost,'restart')+'</nav>')
         footer=hints(['resume','Resume','Esc'])
       }
-    }
-    if(this.page==='home'){
-      body='<div class="stack"><div class="kicker">Passo Sera</div><div class="subhead">'+car.name+' · '+km(Math.max(0,LENGTH-s.d)/1000)+' to the lighthouse</div>'+
-        row('resume',mark?'Continue drive':'Play','resume')+
-        row('garage','Garage','car',car.name)+
-        (!event&&this.app.duo.online?row('lobby','Invite a friend','duo'):'')+
-        (!event?row('trial','Time trial','timer')+row('race','Road race','chequers'):'')+
-        row('route','Routes & scenic starts','pin')+
-        row('photo','Photo mode','photo')+
-        row('settings','Settings','tune')+'<div class="listFoot"></div></div>'
-      footer=coarse?'':hints(['select','Select','Enter'],['resume','Drive','Esc'])
     }
     if(this.page==='lobby'){
       body=this.app.duo.markup(adjust)

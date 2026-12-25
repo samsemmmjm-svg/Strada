@@ -132,7 +132,6 @@ export class Strada {
     this.washAt=0
     this.layout()
     this.duo.ready()
-    if(!staging&&!params.has('diagnostics')&&!params.has('nohome')&&!this.menu.page)this.menu.show('home')
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true})
       if(staging)this.installStudio()
