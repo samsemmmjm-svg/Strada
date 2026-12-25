@@ -38,7 +38,7 @@ export class HUD{
     const hud=this.root=$('hud')
     hud.innerHTML=`
       <div class="objective">
-        <aside id="standing" hidden><span>Position</span><div><strong id="rank">6</strong><small id="field">/ 6</small></div></aside>
+        <aside id="standing" hidden><span>Position</span><div><strong id="rank"></strong><small id="field"></small></div></aside>
         <div class="routeUnit">
           <div class="objectiveTitle"><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
@@ -185,9 +185,11 @@ export class HUD{
     const tyre=tyreMessage(s)
     const mechanical=!!(tyre||s.engineDamage>.27||s.tyreDamage?.some(w=>w>.38))
     const touch=this.isTouch.matches
+    // The wreck always offers the repair. Brake heat is a warning only:
+    // it used to show the same box as a repair that could not be tapped.
     const repair=!!(s.wrecked||tyre||mechanical&&!this.hot)
-    const note=s.wrecked?'Recovering in '+Math.max(1,Math.ceil(timeToRepair(s)))+' s':
-      tyre||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
+    const wreck=s.wrecked?'Recovering in '+Math.max(1,Math.ceil(timeToRepair(s)))+' s':''
+    const note=wreck||tyre||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
     let mask=s.ride?.burstMask||0
     if(note)for(let i=0;i<4;i++)if(s.tyreDamage?.[i]>.38||s.ride?.wheels[i]?.pressure<.81)mask|=1<<i
     const burst=s.ride?.burstMask||0
@@ -203,9 +205,15 @@ export class HUD{
       // A repair during a time trial is never free, so the cost is stated.
       const cost=s.racing&&s.started&&!s.wrecked?' · +5 s':''
       const hint=(touch?'Tap to repair':'Press R to repair')+cost
-      el.setAttribute('aria-label',note+(repair?'. '+hint:''))
+      // A wreck in a time trial repairs itself for nothing. Say so, because
+      // the same tap one moment later costs five seconds.
+      const free=s.wrecked&&s.racing
+      const label=wreck&&repair&&!free?wreck+' · '+hint:wreck||note
+      el.setAttribute('aria-label',label+(repair&&!free&&!wreck?'. '+hint:free?'. Repairs by itself in a moment':''))
       el.classList.toggle('severe',!!burst||s.wrecked)
-      el.innerHTML=mark+'<span><b>'+note+'</b>'+(repair?'<small>'+hint+'</small>':'')+'</span>'
+      el.classList.toggle('noteOnly',!repair)
+      const sub=free?'Repairs by itself in a moment':repair&&!wreck?hint:''
+      el.innerHTML=mark+'<span><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
     }
   }
 }

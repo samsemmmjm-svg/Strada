@@ -7,6 +7,13 @@ export const touchLabels={
   controlSize:['Small','Medium','Large'],
   contrast:['Subtle','Standard','Strong']
 }
+// One row with a value between two chevrons. A tap on the row, or on the
+// right chevron, steps to the next value; the left chevron steps back. The
+// touch hint is what a phone shows in place of the keyboard help.
+export function adjust(id,label,value,hint=''){
+  return '<button class="row adjust" data-action="'+id+'">'+icon('left',14)+'<span>'+label+'</span>'+
+    '<span class="end"><small>'+hint+'</small><b>'+value+'</b>'+icon('arrow',14)+'</span></button>'
+}
 export const groups=[
   ['Video',[
     ['quality','Graphics','Higher detail draws more distant trees, rocks and road furniture.'],
@@ -22,6 +29,7 @@ export const groups=[
     ['traffic','Road traffic','Add passing cars and oncoming traffic in free drive.'],
     ['rival','Time trial rival','Follow your best run or the reference car.'],
     ['cinematic','Crash camera','Briefly slow down the view after a major collision.'],
+    ['wash','Automatic repairs','Clean the car and mend small scuffs by itself when you drive on without hitting anything.'],
     ['vibration','Controller vibration','Feel steering load and impacts on supported controllers.']
   ]],
   ['View',[
@@ -70,7 +78,7 @@ export function preferenceRows(app,labels,group){
       return '<label class="row soundLevel" data-action="'+action+'"><span>'+title+'</span><input aria-label="'+title+'" type="range" min="0" max="100" step="1" value="'+percent+'" style="--volume:'+percent+'%"><output>'+percent+'%</output></label>'
     }else if(key in labels||key==='imperial'||key==='leftPedals'){
       const value=key==='imperial'?p.imperial?'mph':'km/h':key==='leftPedals'?p.leftPedals?'Left':'Right':labels[key][p[key]]
-      control='<span class="end options">'+icon('minus',18)+'<b>'+value+'</b>'+icon('plus',18)+'</span>'
+      control='<span class="end options" aria-label="'+value+'. Change with the left or right half of this button.">'+icon('minus',18)+'<b>'+value+'</b>'+icon('plus',18)+'</span>'
     }else{
       const on=key==='muted'?!p.muted:key==='fullscreen'?!!document.fullscreenElement:!!p[key]
       control='<span class="switch" aria-hidden="true"></span>'
@@ -78,7 +86,8 @@ export function preferenceRows(app,labels,group){
     }
     return '<button class="row" data-action="'+action+'"'+extra+(blocked?' aria-disabled="true"':'')+'><span>'+title+'</span>'+control+'</button>'
   })
-  return tabs+'<nav class="setList" aria-label="'+groups[group][0]+'">'+items.join('')+'</nav><p class="optionHelp"></p>'
+  const touch=matchMedia('(pointer:coarse)').matches&&items.some(v=>v.includes('class="end options"'))
+  return tabs+'<nav class="setList" aria-label="'+groups[group][0]+'">'+items.join('')+'</nav><p class="optionHelp">'+(touch?'Tap the left half of a setting for the previous value and the right half for the next one.':'')+'</p>'
 }
 export function adjustVolume(menu,target,commit){
   const row=target.closest('.soundLevel')

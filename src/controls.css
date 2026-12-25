@@ -155,3 +155,7 @@
 @media(max-height:360px) and (max-width:670px){
   #hud #signal:not([hidden]){padding:.32em .52em .32em .69em;gap:.48em;max-width:30vw}
 }
+
+@media(pointer:coarse){
+ #hud .quick button{width:44px;height:44px}
+}

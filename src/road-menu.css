@@ -230,3 +230,12 @@
  #overlay:is(.pause,.settings,.controls,.lobby) .panel h1{font-size:25px}
  #overlay.settings .optionHelp{display:none}
 }
+
+/* The finish page scrolls too: keep its last rows clear of the hints. */
+#overlay.finish .panel{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+@media(pointer:coarse) and (min-height:336px){
+ #overlay.settings .settingTabs button{min-height:44px}
+}
+@media(pointer:coarse){
+ :is(.garage,.workshop) .swatch{min-width:32px;min-height:32px}
+}

@@ -9,10 +9,11 @@ export function raceTable(s,p){
   const grid=!s.competing
   const rows=grid?[...raceGrid,{name:'You',player:true,carId:s.carId}]:s.race.order
   const first=rows[0]
+  if(!Array.isArray(rows)||!rows.length)return ''
   const gap=r=>{
     if(grid)return ''
     if(r===first)return r.finishTime==null?'Leader':timeStr(r.finishTime)
-    if(r.finishTime!=null)return '+'+(r.finishTime-first.finishTime).toFixed(3)+' s'
+    if(r.finishTime!=null&&first.finishTime!=null)return '+'+(r.finishTime-first.finishTime).toFixed(3)+' s'
     const d=first.d-r.d
     if(d<.05)return 'Level'
     return lengthLabel(d,p.imperial)+(first.finishTime==null?'':' left')
@@ -20,14 +21,15 @@ export function raceTable(s,p){
   return '<table class="lapChart places"><thead><tr><th>Pos</th><th>Driver</th><th>Car</th>'+
     (grid?'':'<th>'+(first.finishTime==null?'Gap':'Result')+'</th>')+'</tr></thead><tbody>'+
     rows.map((r,i)=>{
-      const tint=r.player?p.paints[s.carId]:r.tint
+      const tint=colours[r.player?p.paints[s.carId]:r.tint]?colours[r.player?p.paints[s.carId]:r.tint][1]:'#888888'
       return '<tr'+(r.player?' class="playerRow"':'')+'><td>'+(i+1)+'</td><th scope="row">'+r.name+'</th>'+
-        '<td><i style="--paint:'+colours[tint][1]+'"></i>'+lineup[r.carId].name+'</td>'+
+        '<td><i style="--paint:'+tint+'"></i>'+(lineup[r.carId]?.name||'')+'</td>'+
         (grid?'':'<td>'+gap(r)+'</td>')+'</tr>'
     }).join('')+'</tbody></table>'
 }
 export function raceResult(s){
-  const r=s.race
-  const pos=['Victory','2nd place','3rd place','4th place','5th place','6th place'][r.place-1]
-  return '<span class="raceResult">'+pos+'</span> &nbsp; '+timeStr(s.timing)
+  const r=s.race||{}
+  const place=Number.isInteger(r.place)&&r.place>0?r.place:0
+  const pos=place?['Victory','2nd place','3rd place','4th place','5th place','6th place'][place-1]||place+'th place':'Race complete'
+  return '<span class="raceResult">'+pos+'</span> &nbsp; '+timeStr(Number.isFinite(s.timing)?s.timing:0)
 }

@@ -2,6 +2,7 @@ import {climate} from './climate.js'
 import {stepCoat} from './patina.js'
 import {RailHistory} from './rails.js'
 import {resetRide} from './ride.js'
+import {resetRotors} from './thermals.js'
 import {lineup} from './motor.js'
 import {clamp,heading,stageAt,STAGE,LENGTH} from './route.js'
 import {setup,resetChassis,setRatio,stepChassis,suspension} from './chassis.js'
@@ -99,6 +100,7 @@ export class Drive {
     const timed=this.racing||this.competing
     const penalty=this.racing&&this.started&&!wrecked?5:0
     const wear=this.bodyWear
+    const wheels=this.ride?.wheels
     this.penalty+=penalty
     // Search backwards, never skip metres of the timed course. Stay in
     // the forward lane and clear both wrecks and following traffic.
@@ -122,6 +124,9 @@ export class Drive {
     // Keep the visible and aerodynamic consequence of an event crash, but
     // cap it so the car remains drivable to the finish.
     if(timed)this.bodyWear=min(wear,.42)
+    // The running gear is new again, so the brakes are too. A heat warning
+    // for the car that was just repaired used to stay on the screen.
+    else if(wheels&&this.ride?.wheels!==wheels)resetRotors(this)
     this.vel=speed
     this.rpm=clamp(this.setRatio(true),955,this.maxRPM)
     this.prevHeading=heading(d)

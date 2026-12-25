@@ -25,7 +25,7 @@ export const colours=[
   ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Riviera','#184e8a'],['Barolo','#6f1223'],
 ]
 export function paint(p){
-  const rgb=typeof p==='string'?p:colours[p][1]
+  const rgb=typeof p==='string'?p:(colours[p]||colours[0])[1]
   return new T.Color(rgb).convertLinearToSRGB()
 }
 export async function vehicleData(id,lite=false){
@@ -437,20 +437,32 @@ export class Motor extends T.Group{
   // times it must get the full body, never the compact one.
   ownsShell(owner,paint){
     if(this.data.lite)return false
+    // The undented body and its finish. Read before anything is changed,
+    // because the panel may already be wearing a creased copy of them.
+    const body=this.data.body
+    const was=this.shell.geometry,finish=this.shell.material
     // The first time a damage panel claims the shell, remember the body
     // and the finish it is taking over. Until then the compact body has
     // never been asked for, and this is where it first appears.
-    if(!this.shells)this.shells={full:this.shell.geometry,low:null,bound:false,paint:null,pristine:null}
+    if(!this.shells){
+      const undented=!this.panelDamage&&was!==this.panelDamage?.geometry&&!this.compact
+      this.shells={full:undented?was:body,low:null,bound:false,paint:null,
+        pristine:undented?was:body}
+    }
     // Letting go of the shell gives back the body and the finish it was
     // carrying before the panel took them, which is not always the ones
     // the model was built with.
     if(!owner){
-      this.shells.full=this.shells.pristine??this.data.body
+      this.shells.full=this.shells.pristine??body
       this.shells.paint=null
+      // The repaired panel keeps wearing its own geometry: repair()
+      // restores its vertices from the pristine body, and the compact
+      // chase view is keyed to that geometry. Putting the pristine body
+      // itself on the shell here would orphan the damage attributes.
       return true
     }
-    if(!this.shells.pristine)this.shells.pristine=this.data.body
-    this.shells.full=owner??this.data.body
+    if(!this.shells.pristine)this.shells.pristine=body
+    this.shells.full=owner??body
     this.shells.paint=paint??null
     if(!this.compact)return false
     this.compact=false

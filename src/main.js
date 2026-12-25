@@ -14,6 +14,7 @@ import {climate} from './climate.js'
 import {Renderer} from './renderer.js'
 import {Drive,TICK} from './drive.js'
 import {lineup,colours,paint} from './motor.js'
+const {abs}=Math
 import {clamp,tunnelShade,sections} from './route.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
@@ -33,7 +34,7 @@ function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
-    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
+    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,wash:true,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
   if(staging)return p
   let data
@@ -128,6 +129,8 @@ export class Strada {
       setTimeout(()=>loader.hidden=true,470)
     }
     this.ready=true
+    this.washAt=0
+    this.layout()
     this.duo.ready()
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true})
@@ -137,6 +140,7 @@ export class Strada {
     const checkpoint=()=>this.state.pair?this.duo.checkpoint():this.journey.checkpoint(this.state,true)
     addEventListener('pagehide',checkpoint)
     addEventListener('resize',()=>{this.plan=null;this.quality();game.resize();this.invalidate()})
+    addEventListener('orientationchange',()=>setTimeout(()=>this.layout(),260))
     document.addEventListener('fullscreenchange',()=>{
       if(this.menu.page==='settings')this.menu.build()
     })
@@ -183,6 +187,42 @@ export class Strada {
     }
     window.show()
   }
+  // Keep the browser chrome and the notch in view. Chrome on Android does
+  // not report the safe areas of the display cut-out to the page, so read
+  // them from the screen, which does report them.
+  layout(){
+    const s=screen,style=document.documentElement.style
+    const turn=(Number(s.orientation?.angle??window.orientation)||0)%360
+    let top=0,left=0,right=0
+    try{top=s.availTop||0;left=s.availLeft||0;right=Math.max(0,s.width-s.availLeft-s.availWidth)}catch{}
+    const a=turn===90?right:turn===270?left:0,b=turn===90?left:turn===270?right:0
+    style.setProperty('--inset-top',clamp(top,0,64)+'px')
+    style.setProperty('--inset-left',clamp(a,0,64)+'px')
+    style.setProperty('--inset-right',clamp(b,0,64)+'px')
+  }
+  // Automatic repairs: a few seconds of clean driving after a light knock
+  // cleans the car and mends the paint. Heavy damage, wrecks and anything in
+  // a timed event or a private drive are left alone.
+  wash(now){
+    const s=this.state
+    if(!this.prefs.wash||staging||this.menu.page||s.finished||s.racing||s.competing||s.pair||s.wrecked||
+      s.hitTimer>0||abs(s.vel)<6||s.engineDamage>0||s.ride?.burstMask){
+      this.washAt=0
+      return
+    }
+    if(!s.damage&&!s.bodyWear){this.washAt=0;return}
+    if(!this.washAt){this.washAt=now+4500;return}
+    if(now<this.washAt)return
+    this.washAt=0
+    if(s.damage>.3||s.bodyWear>.32)return
+    s.damage=0
+    s.bodyWear=0
+    if(s.tyreDamage)s.tyreDamage.fill(0)
+    this.game.crashes.reset(s)
+    this.game.cockpit.repair?.()
+    this.game.force=true
+    this.hud.toast('Car repaired',1.6)
+  }
   save(){
     if(!staging)try{localStorage.setItem(saveKey,JSON.stringify(this.prefs))}catch{}
   }
@@ -219,9 +259,14 @@ export class Strada {
   }
   applyDesign(){
     const id=this.state.carId
-    this.game.car.setPaint(this.prefs.paints[id])
+    const g=this.game,order=this.prefs.designs[id]
+    g.car.setPaint(this.prefs.paints[id])
     this.state.railPaint=paint(this.prefs.paints[id]).toArray()
-    this.game.car.setDesign(this.prefs.designs[id])
+    g.car.setDesign(order)
+    // The car's reflection in the puddles is a second, plain body. It kept
+    // the colour it was built in whatever was chosen in the garage.
+    g.reflector?.setPaint(this.prefs.paints[id])
+    g.reflector?.setDesign(order)
   }
   setPaint(){
     this.applyDesign()
@@ -328,16 +373,26 @@ export class Strada {
     }
     if(name==='hud'){
       this.hideHud=!this.hideHud
-      this.hud.root.hidden=this.hideHud
+      // With the instruments hidden the game must still be stoppable, so a
+      // small pause button stays in the corner. The warnings stay too: a
+      // wreck on a hidden HUD could not be seen or repaired.
+      this.hud.root.hidden=this.hideHud&&!this.hud.isTouch.matches
+      this.hud.root.classList.toggle('bare',this.hideHud)
       this.hud.nextMap=0
     }
-    if(name==='recover')s.recover()
+    if(name==='recover'){
+      s.recover()
+      // The repaired body goes back to the resolution this device drives at.
+      this.game.force=true
+      this.washAt=0
+    }
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
       if(s.competing)this.hud.toast('Cruise is off during races')
       else if(s.racing)this.hud.toast('Cruise is off during time trials')
       else s.toggleCruise()
     }
+    if(name==='fullscreen'){void this.fullscreen();return}
     if(name==='camera'){
       if(s.wrecked&&s.incident){s.incident=null;this.invalidate();return}
       p.camera=(p.camera+1)%5
@@ -463,6 +518,7 @@ export class Strada {
         if(s.wrecked&&s.wreckTime>wreckDuration)s.recover()
       }
       this.journey.checkpoint(s)
+      this.wash(now)
       this.input.feedback.flush(now)
       if(s.racing&&!s.finished)this.trial.show(s,this.prefs.rival)
       const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing)&&s.started

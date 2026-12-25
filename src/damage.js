@@ -373,7 +373,9 @@ function markUpload(attr,ranges){
 export class PanelDamage {
   constructor(car,map,heat,jobs=null){
     this.car=car
-    this.pristine=car.shell.geometry
+    // Never take the compact body as the undented reference: a panel
+    // cloned from it has no vertices where the dents land.
+    this.pristine=car.compact?car.data.body:car.shell.geometry
     this.original=car.shell.material
     this.geometry=this.pristine.clone()
     this.lamps=new LampDamage()

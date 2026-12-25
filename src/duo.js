@@ -11,7 +11,7 @@ const errors={
   request:'Check the invitation code and try again.',
   network:'Could not reach the lobby. Check your connection and try again.',
   offline:'The private server is unavailable on this version.',
-  busy:'A drive is already open. Replacing it disconnects both drivers.',
+  busy:'A drive is already open. Replace it to start a new one. Both drivers in the open drive will be disconnected.',
   away:'The second driver went offline. Wait for them or make a new invite.',
   closed:'This invitation is closed, full or expired. Ask the host for a new one.'
 }
@@ -117,7 +117,10 @@ export class Duo{
       if(this.link!==l)return
       l.stop()
       this.link=null
-      this.replace=e.message==='busy'
+      // The page is drawn from this flag, so the Replace row must still be there
+      // when the notice that talks about it is shown.
+      this.replace=op==='create'&&e.message==='busy'
+      if(this.replace&&!this.host)this.joinForm=true
       if(op==='resume'&&e.message==='closed')this.forgetDrive()
       this.notice=op==='create'&&e.message==='closed'?'This device needs a valid host pass.':errors[e.message]||errors.network
     }finally{
@@ -217,23 +220,33 @@ export class Duo{
   }
   closeWaiting(){
     this.confirmForget=false
-    if(this.waiting)this.disconnect()
-    this.notice=''
     this.replace=false
+    this.notice=''
     this.joinForm=!this.host
+    // Waiting for a partner is not a drive yet, so leaving cancels it. A drive
+    // that is running stays open when the menu is closed. Leaving the page
+    // used to cancel a running drive and then land in "a drive is already
+    // open" the next time the lobby was opened.
+    if(this.waiting)this.disconnect()
   }
   regroup(){
     const a=this.app,s=a.state,t=s.pair?.peer
     if(!t?.active)return
     const l=this.link,station=clamp(t.d-11,0,LENGTH-5)
     const peer=s.pair,life=peer.life
+    // restart() forgets the partner car for any mode that is not a drive, so
+    // put it back before anything reads it, then park this car beside the
+    // other one, running the same way, ready to go again.
     a.restart(station,'pair')
     s.pair=peer
-    s.l=t.l>=0?-1.73:1.73
+    const side=clamp(t.l>=0?-1.73:1.73,-3.1,3.1)
+    s.l=side
+    s.prevHeading=heading(s.d)
     if(peer.life===life)peer.resetCar()
     this.locked=false
     a.hud.toast('Back together',1.8)
-    l.wake()
+    a.invalidate()
+    l?.wake()
   }
   async act(name,step){
     const a=this.app,l=this.link
@@ -271,7 +284,16 @@ export class Duo{
       this.busy=true
       if($('driveCode'))this.code=normalizeCode($('driveCode').value)
       this.refresh(true)
-      try{await a.select((a.state.carId+step+3)%3)}catch{this.notice='Car unavailable. Try again.'}
+      const n=lineup.length,from=a.state.carId,dir=step<0?-1:1
+      try{
+        // Step to the next car, and keep stepping if one cannot be loaded.
+        for(let i=1;i<=n;i++){
+          const id=(from+dir*i+n*2)%n
+          if(id===from)return
+          try{await a.select(id);return}catch{}
+        }
+        this.notice='Car unavailable. Try again.'
+      }catch{this.notice='Car unavailable. Try again.'}
       finally{this.busy=false}
     }
     if(name==='remember'){
@@ -320,11 +342,11 @@ export class Duo{
         (this.host?row('switch','Host instead','duoKey'):'')+
         '<p class="driveNote">Enter a code or open an invite link. You’ll see four matching digits before either car joins the road.</p>'
     }else{
-      body=(this.replace?row('replace','Replace open drive','restart',true):row('create','Create invitation','duo',true))+
+      body=(this.replace?row('replace','Replace open drive','restart',true)+row('create','Create invitation','duo'):row('create','Create invitation','duo',true))+
         adjust('duo-sector','Start',sections[this.sector].name,'pin')+car+
         row('remember',this.saved?'Saved on this device':'Remember this device',this.saved?'check':'duoKey')+
         '<div class="extraDuo">'+row('switch','Join with code','duoCopy')+row('forget',this.confirmForget?'Forget now':'Forget host pass','close')+'</div>'+
-        '<p class="driveNote">Two cars on a private road. Both see your weather and lighting.</p>'
+        '<p class="driveNote">'+(this.replace?'':'Two cars on a private road. Both see your weather and lighting.')+'</p>'
     }
     if(this.notice)body='<p class="driveMessage" role="status">'+this.notice+'</p>'+body
     return '<div class="stack lobbyBody">'+body+'</div>'
