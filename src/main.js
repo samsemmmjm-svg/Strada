@@ -387,11 +387,6 @@ export class Strada {
       this.washAt=0
     }
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
-    if(name==='pilot'){
-      if(s.competing)this.hud.toast('Cruise is off during races')
-      else if(s.racing)this.hud.toast('Cruise is off during time trials')
-      else s.toggleCruise()
-    }
     if(name==='fullscreen'){void this.fullscreen();return}
     if(name==='camera'){
       if(s.wrecked&&s.incident){s.incident=null;this.invalidate();return}

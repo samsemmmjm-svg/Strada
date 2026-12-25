@@ -224,7 +224,7 @@ export class Menu {
         // On a phone these are the last two rows of the list. As floating
         // buttons in the corner they used to sit on top of the list.
         const cost=s.racing&&s.started&&!s.wrecked?'Repair (+5 s)':'Repair'
-        body=body.replace('</nav>',(!event?row('pilotDrive',s.autopilot?'Stop cruise':'Cruise','gauge'):'')+row('repairDrive',cost,'restart')+'</nav>')
+        body=body.replace('</nav>',row('repairDrive',cost,'restart')+'</nav>')
         footer=hints(['resume','Resume','Esc'])
       }
     }
@@ -239,7 +239,7 @@ export class Menu {
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
+      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
       body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
@@ -443,9 +443,9 @@ export class Menu {
       else if(this.page==='race')this.act('set-difficulty',right?1:-1)
       return
     }
-    if((name==='repairDrive'||name==='pilotDrive')&&this.page==='pause'){
+    if(name==='repairDrive'&&this.page==='pause'){
       this.close()
-      app.action(name==='repairDrive'?'recover':'pilot')
+      app.action('recover')
       return
     }
     if(name==='back'||name==='resume'){
