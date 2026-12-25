@@ -34,7 +34,7 @@ function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
-    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,wash:true,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
+    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,wash:true,coins:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
   if(staging)return p
   let data
@@ -46,7 +46,7 @@ function settings(){
     if(gentle)Object.assign(p,gentle)
     return p
   }
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1,coins:999999}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -84,6 +84,7 @@ export class Strada {
     this.menu=new Menu(this)
     this.duo=new Duo(this,staging)
     this.hideHud=false
+    this.coinBase=0;this.coinFinished=false
     this.record=false
     this.fps=0
     this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -132,6 +133,7 @@ export class Strada {
     this.washAt=0
     this.layout()
     this.duo.ready()
+    if(!staging&&!params.has('diagnostics')&&!params.has('nohome')&&!this.menu.page)this.menu.show('home')
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true})
       if(staging)this.installStudio()
@@ -199,6 +201,24 @@ export class Strada {
     style.setProperty('--inset-top',clamp(top,0,64)+'px')
     style.setProperty('--inset-left',clamp(a,0,64)+'px')
     style.setProperty('--inset-right',clamp(b,0,64)+'px')
+  }
+  // Coins are the game's competitive score: one for every kilometre
+  // driven, and a bonus for reaching the lighthouse. They persist with
+  // the other preferences and are shown on the home screen.
+  coinsTick(s){
+    if(s.d<this.coinBase-100)this.coinBase=s.d
+    const gained=Math.floor((s.d-this.coinBase)/1000)
+    if(gained>0){
+      this.coinBase+=gained*1000
+      this.prefs.coins+=gained
+      this.save()
+    }
+    if(s.finished&&!this.coinFinished){
+      this.prefs.coins+=25
+      this.hud.toast('+25 coins',1.8)
+      this.save()
+    }
+    this.coinFinished=!!s.finished
   }
   // Automatic repairs: a few seconds of clean driving after a light knock
   // cleans the car and mends the paint. Heavy damage, wrecks and anything in
@@ -514,6 +534,7 @@ export class Strada {
       }
       this.journey.checkpoint(s)
       this.wash(now)
+      this.coinsTick(s)
       this.input.feedback.flush(now)
       if(s.racing&&!s.finished)this.trial.show(s,this.prefs.rival)
       const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing)&&s.started

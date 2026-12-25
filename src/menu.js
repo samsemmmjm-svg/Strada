@@ -157,7 +157,7 @@ export class Menu {
     if(page==='photo'){
       this.photoIndex=this.app.prefs.camera===4?interiorFirst:0
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
-    }else if(page==='garage'||page==='workshop'){
+    }else if(page==='home'||page==='garage'||page==='workshop'){
       if(!this.orbit?.garage)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true}
     }else if(page==='finish'){
       this.orbit={azimuth:-.412,pitch:.176,radius:5.72,height:1.04,fov:46,shift:.186,finish:true}
@@ -192,7 +192,7 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={home:'Strada',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -349,6 +349,28 @@ export class Menu {
         '<div class="focusRing"><button data-action="aperture" aria-label="Aperture" title="Aperture (F)">'+icon('iris',18)+apertures[this.orbit.aperture]+'</button>'+
         (this.orbit.aperture?'<button data-action="focus" aria-label="Focus distance" title="Focus distance (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
         ['front','set-sky','download','back'].map((a,i)=>'<button data-action="'+a+'">'+icon(['view','sun','save','close'][i])+' '+['Camera','Light','Save photo','Exit'][i]+'</button>').join('')+'</div>'
+}else if(this.page==='home'){
+      const pct=Math.max(0,Math.min(100,s.d/LENGTH*100)),online=this.app.duo.online
+      this.root.innerHTML='<div class="homeTop"><div class="homeLogo"><b>S.</b> STRADA<span>GAME</span></div>'+
+        '<nav class="homeNav"><button data-action="garage">'+icon('car',20)+' Garage</button>'+
+        '<span class="homeCoins"><i>◉</i> '+(p.coins|0)+'</span>'+
+        '<button data-action="route">'+icon('pin',20)+' Routes</button>'+
+        '<button data-action="settings">'+icon('tune',20)+' Settings</button>'+
+        (online?'<button class="homeInvite" data-action="lobby" aria-label="Invite a friend">'+icon('duo',20)+'</button>':'')+
+        '</nav></div>'+
+        '<div class="homeMain"><h1>STRADA</h1><div class="homeSub">PASSO SERA</div>'+
+        '<div class="homeMeta">'+car.name+' · '+km(Math.max(0,LENGTH-s.d)/1000)+' to the lighthouse</div>'+
+        '<div class="homePlayRow"><button class="row homePlay" data-action="resume">'+icon('resume',22)+' '+(mark?'Continue drive':'Play Strada')+'</button>'+
+        '<button class="row homeRoutes" data-action="route">'+lookouts.length+' routes '+icon('arrow',18)+'</button></div>'+
+        '<button class="row homeResume" data-action="resume"><span class="homeThumb">'+icon('car',30)+'</span><span class="homeRC"><small>Resume · today</small><b>Passo Sera</b><span>'+km(s.d/1000)+' / '+km(24)+'</span><span class="homeProg"><i style="width:'+pct+'%"></i></span></span><span class="homeArr">›</span></button>'+
+        '<div class="homeDuo">'+
+        '<button class="row homeCard" data-action="trial">'+icon('timer',24)+'<span><b>Time trial</b><small>Beat your best</small></span></button>'+
+        (online?'<button class="row homeCard" data-action="lobby">'+icon('duo',24)+'<span><b>Invite a friend</b><small>Private drive · 1v1</small></span></button>'
+               :'<button class="row homeCard" data-action="photo">'+icon('photo',24)+'<span><b>Photo mode</b><small>Capture the road</small></span></button>')+
+        '</div>'+
+        '<button class="row homeTour" data-action="route"><span class="homeChip">'+lookouts.length+'</span><b>Scenic tour</b><small>All scenic starts · '+km(s.d/1000)+'</small></button>'+
+        '</div><div class="homeCredit">DEVELOPED BY KATSURAGI</div>'+
+        (coarse?'':'<div class="hints"><button data-action="select"><kbd>Enter</kbd>Select</button><button data-action="resume"><kbd>Esc</kbd>Drive</button></div>')
     }else{
       const meta=car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'<div class="developerCredit">Developed by <strong>Katsuragi</strong></div></div><div class="breadcrumb">'+meta+'</div>'+footer
