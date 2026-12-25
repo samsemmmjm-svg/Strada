@@ -2,6 +2,7 @@ import * as T from 'three'
 import {boscoData} from './bosco.js'
 import {handheld,SurfaceImages} from './surface-images.js'
 import {prepareCoachView,beginCoachView} from './coach-lod.js'
+import {carDetail} from './car-detail.js'
 import {collectLamps} from './lamp-field.js'
 import {PhotoLens} from './lens.js'
 import {orbitCamera} from './orbit.js'
@@ -113,6 +114,8 @@ export class Renderer {
     this.look=new Glance()
     this.view=profiles[0]
     this.data={}
+    this.low=false
+    this.still=true
     this.garage=new Map()
     this.partners=new Map()
     this.models=new Map()
@@ -216,6 +219,13 @@ export class Renderer {
       .finally(()=>this.models.delete(id)))
     return this.models.get(id)
   }
+  // The compact body of a player chassis is already in the archive and is
+  // already fetched for the traffic, so there is nothing to download. It
+  // is kept here by chassis number. See car-detail.js for when it is used.
+  // The compact body of a player chassis is fetched for the traffic
+  // before the first frame, so it is already here. See car-detail.js.
+  compactBody(id){return this.trafficData?.[id]?.body??null}
+  wantsLow(){return carDetail(this.weak,this.still)}
   async changeCar(id,tint=lineup[id].tint){
     if(!this.data[id])await this.model(id)
     prepareCoachView(this.data[id])
@@ -262,11 +272,34 @@ export class Renderer {
     this.scene.add(this.car,this.reflector)
     this.trails.reset()
     this.force=true
+    this.low=!this.wantsLow()||this.car.compactBody(this.compactBody(id))
   }
+  // A weak handset draws its own car with the compact body while it is
+  // moving and with the full body the moment it stops. The car itself is
+  // never replaced, so the paint, the damage, the wheels and everything
+  // the rest of the game holds keep working. Answering true means the
+  // picture has changed and the caller must draw again.
   setDevice(weak){
-    if(this.weak===!!weak)return
+    if(this.weak===!!weak)return false
     this.weak=!!weak
     this.resize()
+    return this.applyDetail()
+  }
+  setRest(still){
+    this.still=!!still
+    return this.applyDetail()
+  }
+  applyDetail(){
+    const car=this.car
+    if(!car)return false
+    const body=this.compactBody(car.data.id)
+    // The car itself decides. A dented car stays on the full body and
+    // says so, and then there is nothing to redraw.
+    const want=this.wantsLow()&&!!body
+    if(!car.compactBody(want?body:null))return this.low===want?false:!this.wantsLow()
+    if(this.low===want)return false
+    this.low=want
+    return true
   }
   setFidelity(view,scale,mirrorScale,adaptive=false){
     if(view!==this.view){
@@ -663,7 +696,7 @@ export class Renderer {
     const cover=this.car.cover
     if(cover){
       cover.geometry=this.car.shell.geometry
-      cover.visible=!!(this.bodyDepth!==false&&restore)
+      cover.visible=!!(this.bodyDepth!==false&&restore)&&!this.car.compact
     }
     const combined=this.mergeStrips!==false&&this.adaptive&&!around&&!still
     if(combined)this.bands.begin(this.camera)

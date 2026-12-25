@@ -31,8 +31,12 @@ export class TrimDamage{
     this.folds=Array.from({length:3},()=>new Vector4(0,0,1,0))
     this.pivots=Array.from({length:3},()=>new Vector3())
     this.shifts=Array.from({length:3},()=>new Vector3())
+    // Where a shed piece used to be, for a shell that cannot use the
+    // collapsed index buffer. A zero half-extent means nothing is missing.
+    this.gone=Array.from({length:3},()=>new Vector4())
+    this.goneHalf=Array.from({length:3},()=>new Vector4())
     this.uniforms={trimFault:{value:0},partFold:{value:this.folds},partPivot:{value:this.pivots},
-      partShift:{value:this.shifts}}
+      partShift:{value:this.shifts},partGone:{value:this.gone},partGoneHalf:{value:this.goneHalf}}
     this.detached=0
   }
   get active(){return !!(this.detached||this.uniforms.trimFault.value)}
@@ -49,6 +53,7 @@ export class TrimDamage{
     }
     for(const fold of this.folds)fold.set(0,0,1,0)
     for(const shift of this.shifts)shift.set(0,0,0)
+    for(const box of this.goneHalf)box.set(0,0,0,0)
     this.detached=0
     this.uniforms.trimFault.value=0
   }
@@ -129,8 +134,14 @@ export class TrimDamage{
     const a=index.array
     // Collapse triangles in a private index buffer without renumbering
     // vertices. The aero actuators and ongoing worker use the original IDs.
+    // That cannot reach the compact traffic shell, whose vertex ids are its
+    // own, so the identity of the piece travels to the shader as well and
+    // hingeTrim() drops it there by position.
     for(const i of part.triangles)a[i+1]=a[i+2]=a[i]
     index.needsUpdate=true
+    const {x,y,z}=part.center,h=part.half
+    this.gone[part.slot].set(x,y,z,0)
+    this.goneHalf[part.slot].set(h.x+.012,h.y+.012,h.z+.012,0)
     this.detached|=1<<part.slot
     this.folds[part.slot].set(0,0,1,0)
   }
@@ -141,8 +152,17 @@ export const trimVertex=/*glsl*/`
   uniform float trimFault;
   uniform vec4 partFold[3];
   uniform vec3 partPivot[3],partShift[3];
+  uniform vec4 partGone[3],partGoneHalf[3];
   void hingeTrim(){
     int k=restPoint.z>1.6?2:(restPoint.x<0.?0:1);
+    // A shed mirror or plate is dropped by where it stands in rest space,
+    // not by its vertex id. The player's own shell also collapses those
+    // triangles in its index buffer, so this only has to agree with it.
+    vec3 away=abs(restPoint-partGone[k].xyz),box=partGoneHalf[k].xyz;
+    if(box.x>0.&&away.x<box.x&&away.y<box.y&&away.z<box.z){
+      gl_Position=vec4(2.,2.,2.,1.);
+      return;
+    }
     vec4 hinge=partFold[k];
     if(float(gl_VertexID)<hinge.x||float(gl_VertexID)>=hinge.y)return;
     vec3 n=normal,p=restPoint-partPivot[k];

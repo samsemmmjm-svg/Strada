@@ -9,9 +9,9 @@ import {analyse,fullCar} from '../tools/coach-lod.mjs'
 // CPU geometry only. The test reconstructs the opaque sheet boundaries
 // from the actual STR1 files, independent of the stored run table.
 const cars=[]
-for(let i=0;i<3;i++)cars.push(await fullCar(i))
+for(let i=0;i<7;i++)cars.push(await fullCar(i))
 const vehicle=data=>new Motor(data,{},'',0)
-const expected=[34189,28668,36785]
+const expected=[34189,28668,36785,31969,32280,38383,38920]
 // Avoid formatting several megabytes of geometry in identity failures.
 const same=(a,b)=>assert.ok(a===b,'Expected the same object')
 const distinct=(a,b)=>assert.ok(a!==b,'Expected different objects')

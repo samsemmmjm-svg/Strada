@@ -7,7 +7,7 @@ import {chasePrism as eye,coachHash} from '../src/coach-lod.js'
 
 // Sloping prism in shell coordinates. v = y - k*z.
 const margin=.011
-const sections=[[36472,39916],[29392,32836],[30784,34228]]
+const sections=[[36472,39916],[29392,32836],[30784,34228],[29392,32836],[29392,32836],[29392,32836],[29392,32836]]
 const level=z=>z+.000013
 const {abs,min,max}=Math
 
@@ -134,6 +134,8 @@ export function analyse(data,E=eye){
   const wing=data.id===0?points.findIndex((p,i)=>
     p.y>.97 && p.z>1.8 && data.body.attributes.finish.getX(i)===0):Infinity
   if(wing<0)throw Error('Missing Corsa wing')
+  // The Corsa linkage moves in the vertex shader and must never be hidden.
+  // The other six wings are fixed and may be screened like any other panel.
   let first=0
   while(first<gates.length){
     let end=first+1
@@ -167,7 +169,7 @@ export async function fullCar(id){
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const lines=['// BEGIN generated chase ranges','// Each pair gives triangles to keep, then triangles to skip.','const ranges=[']
-  for(let id=0;id<3;id++){
+  for(let id=0;id<7;id++){
     const data=await fullCar(id)
     const {rule}=analyse(data)
     const {vertices,triangles,hash,visible,steps}=rule

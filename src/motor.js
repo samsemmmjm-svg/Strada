@@ -429,6 +429,95 @@ export class Motor extends T.Group{
     this.updateCalipers=attachCalipers(this)
     this.updateAero=attachAero(this,sharedLayout)
     this.updateFlex=attachFlex(this)
+    this.shells=null
+    this.compact=false
+  }
+  // A damage panel owns the shell for as long as the car is dented. It
+  // puts its own creased geometry on and takes it off again, and both
+  // times it must get the full body, never the compact one.
+  ownsShell(owner,paint){
+    if(this.data.lite)return false
+    // The first time a damage panel claims the shell, remember the body
+    // and the finish it is taking over. Until then the compact body has
+    // never been asked for, and this is where it first appears.
+    if(!this.shells)this.shells={full:this.shell.geometry,low:null,bound:false,paint:null,pristine:null}
+    // Letting go of the shell gives back the body and the finish it was
+    // carrying before the panel took them, which is not always the ones
+    // the model was built with.
+    if(!owner){
+      this.shells.full=this.shells.pristine??this.data.body
+      this.shells.paint=null
+      return true
+    }
+    if(!this.shells.pristine)this.shells.pristine=this.data.body
+    this.shells.full=owner??this.data.body
+    this.shells.paint=paint??null
+    if(!this.compact)return false
+    this.compact=false
+    this.shell.geometry=this.shells.full
+    if(paint)this.shell.material=paint
+    return false
+  }
+  // Put the compact body of this chassis on the car, or take it off again.
+  //
+  // The full body of a player chassis is up to 121,220 triangles. The
+  // compact body that ships beside it for the traffic is between 6,826 and
+  // 8,906 and is already in memory, already built and already carrying
+  // this car's own finish tags, so the same shader, the same paint and
+  // the same damage program draw both. Nothing else about the car changes:
+  // it is the same object, with the same place on the road, the same four
+  // wheels and the same brake discs. Returns false when this car cannot be
+  // made compact, which is never true for a player chassis and always
+  // true for the traffic.
+  compactBody(body){
+    if(this.data.lite)return false
+    if(!this.shells){
+      // Nothing has ever asked this car for the compact body. Asking for
+      // the full one it is already wearing must not build anything.
+      if(!body){
+        this.compact=false
+        return true
+      }
+      if(!body.index||body===this.data.body)return false
+      this.shells={full:this.shell.geometry,low:body,bound:false,paint:null,pristine:null}
+    }
+    if(!this.shells.low){
+      if(!body?.index||body===this.data.body)return false
+      this.shells.low=body
+    }
+    if(body&&body!==this.shells.low)return false
+    const want=!!body
+    if(want===this.compact)return true
+    // A creased or shattered panel is drawn from the car's own deformed
+    // geometry, and there is no compact version of a dent. Damage always
+    // gets the full shell back.
+    // A creased or shattered panel is drawn from the car's own deformed
+    // geometry, and there is no compact version of a dent. The panel says
+    // whether the car is undented, and damage always gets the full shell
+    // back, however the request and the collision happen to be ordered.
+    if(want&&(this.panelDamage?!this.panelDamage.clear():this.shell.geometry!==this.shells.full))return false
+    if(want&&!this.shells.bound){
+      // A damage panel binds its own undeformed coordinates and per-pane
+      // numbers to whatever shell is on the car, and the traffic body
+      // carries none of them, so it gets a private copy the first time.
+      // Only the vertex positions are shared, and nothing ever writes them
+      // except the dent solver, which never runs on the compact body.
+      const low=this.shells.low
+      this.shells.low=low.clone()
+      for(const key of Object.keys(low.attributes))this.shells.low.attributes[key]=low.attributes[key]
+      const normal=low.attributes.normal
+      if(!normal.normalized){
+        const owned=normal.clone()
+        owned.setUsage(T.DynamicDrawUsage)
+        this.shells.low.attributes.normal=owned
+      }
+      this.shells.bound=true
+    }
+    this.compact=want
+    this.shell.geometry=want?this.shells.low:this.shells.full
+    const paint=want?this.shells.paint??this.shells.pristine:this.shells.paint
+    if(!want&&paint)this.shell.material=paint
+    return true
   }
   setPaint(tint){this.params.paintRGB.value.copy(paint(tint));this.partnerTint=undefined}
   setDesign(order){

@@ -103,6 +103,9 @@ function clearance(rest,current,rig){
 
 export function attachAero(car,sharedLayout){
   const rig=locateWing(car.data)
+  // The compact shell of the Corsa carries the same wing as the body it
+  // stands in for. Move those vertices by their place in the car instead
+  // of by their vertex number, which a simplified shell does not share.
   // The garage prelinks one player vertex layout. Stationary wings
   // bind a permanent identity pose. The uniform guard skips even the
   // vertex ID check, so the Corsa ranges never address another body.
@@ -150,3 +153,5 @@ export function attachAero(car,sharedLayout){
     poseWing(pose,pins,stroke*travel,stroke*attack*travel)
   }
 }
+
+

@@ -105,6 +105,7 @@ export class Strada {
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
     this.hud.chart.attach(game)
     game.setDevice(this.tier===WEAK)
+    game.setRest?.(this.still)
     this.workTimer=new WorkTimer(game.r.getContext())
     const sample=this.audio.surfaceMaps(game.rig.u,game.r,game.funivia?.run)
       .then(()=>{this.state.sampleWater=game.trails.sample=this.audio.sonic.water})
@@ -444,6 +445,10 @@ export class Strada {
       this.dirty=true
       this.fps=0
       this.resetStats()
+      // A weak handset drives the compact shell and is given the full one
+      // back the moment it stops. The swap changes what the next draw
+      // puts on screen, so it is asked for here, before that draw.
+      if(g.setRest?.(still))this.dirty=true
       this.quality()
     }
     if(!still){

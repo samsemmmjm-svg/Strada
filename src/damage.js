@@ -397,6 +397,7 @@ export class PanelDamage {
     this.geometry.setAttribute('paneId',new T.BufferAttribute(this.glass.table.label,1))
     this.geometry.setAttribute('crease',new T.BufferAttribute(new Float32Array(position.count*4),4))
     for(const key of ['position','normal','crease'])this.geometry.attributes[key].setUsage(T.DynamicDrawUsage)
+    this.car.ownsShell?.(this.geometry,this.material)
     this.car.shell.geometry=this.geometry
     this.car.shell.material=this.material
     // Let the cockpit use the exterior's actual glass and mirror mounts.
@@ -419,14 +420,35 @@ export class PanelDamage {
     return !!(this.events||this.queued.length||this.hubs||this.parkedHubs||this.local||
       this.lamps.active||this.lenses.open||this.trim.active||this.glass.active||this.hotScar.w>0)
   }
+  // The compact body of a weak handset is for an undented car. The moment
+  // a panel is creased, broken or waiting on the worker, the car goes back
+  // to the full body and stays there until the damage is repaired.
+  fullBody(){
+    const car=this.car
+    if(!car)return
+    if(!car.compact&&car.shell.geometry===this.geometry)return
+    car.compactBody(null)
+    car.shell.geometry=this.geometry
+    car.shell.material=this.material
+  }
+  // The compact body may only be worn while nothing on this panel is
+  // creased, broken, burning or still waiting on the worker.
+  clear(){
+    return !this.events&&!this.queued.length&&!this.hubs&&!this.parkedHubs&&!this.local&&
+      !this.lamps.active&&!this.lenses.open&&!this.trim.active&&!this.glass.active&&!(this.hotScar.w>0)
+  }
   detach(){
     if(!this.car)return
     if(this.car.panelDamage===this)this.car.panelDamage=null
     this.wave.w=0
     this.parkedHubs=this.hubs?.map(({load,retreat})=>({load,retreat}))??null
     this.realign()
-    if(this.car.shell.geometry===this.geometry){
+    // The compact body may have been put on while this panel was on the
+    // car, so the panel's own geometry is what it has to give back, and
+    // the car is told which body is the undented one again.
+    if(this.car.shell.geometry===this.geometry||this.car.compact){
       this.lamps.detach(this.car)
+      this.car.ownsShell?.(this.pristine,this.original)
       this.car.shell.geometry=this.pristine
       this.car.shell.material=this.original
     }
@@ -468,6 +490,8 @@ export class PanelDamage {
     this.hotScar.set(0,0,0,0)
     this.wave.w=0
     this.parkedHubs=null
+    // Nothing is dented any more, so a weak handset may go compact again.
+    this.car?.ownsShell?.(null,null)
     this.jobs?.release(this)
     this.realign()
     this.local=null
@@ -496,6 +520,7 @@ export class PanelDamage {
     const f=contactFrame(hit)
     if(!fresh)f.settled=true
     if(this.disposed||!this.car)return f
+    this.fullBody()
     if(this.lamps.strike(f,this.source))this.lamps.sync(this.car)
     const lenses=this.lenses.strike(f,this.lamps)
     const trim=this.trim.strike(f)

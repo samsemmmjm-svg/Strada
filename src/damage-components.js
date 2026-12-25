@@ -4,11 +4,27 @@ const {abs,min,max}=Math
 
 // The mirror casings, chrome and indicators are joined as a sequence
 // between the window sill and the stem. Bounds deliberately exclude the
-// stem. Coordinates are Y-up, +Z aft in each of the six STR1 bodies.
+// stem. Coordinates are Y-up, +Z aft.
+//
+// The mirror is found by a bounding box in space, which only works while
+// each chassis keeps its mirror inside the box drawn for it. Three of the
+// seven did. The four added afterwards carry the same 672-vertex sequence
+// on each side at their own height and reach, and their boxes were copied
+// from a neighbouring car, so the Veloce, the Folgore and the Serpe never
+// folded or shed a mirror at all, and the Leone lost its number plate with
+// it. Each row below is the box measured on that car's own STR1 body: the
+// casing outboard of the swept arm, four millimetres of clearance on every
+// face so a re-export that drifts by a millimetre or two still fits, and the
+// inboard face is placed where the swept arm leaves the casing rather than
+// wherever the arm happens to narrowest, because on the Veloce, the Folgore
+// and the Leone the arm narrows inside the casing itself and a box drawn
+// there takes only the outer third of the mirror. The
+// arms and the number plate are found by their own rules and are unchanged.
 const housings=[
   [.860,.894,1.036,-.538,-.323],[.875,.873,1.006,-.623,-.410],
-  [.827,.876,1.024,-.459,-.247],[.904,1.026,1.159,-.746,-.619],
-  [.951,1.109,1.242,-.836,-.711],[.878,1.065,1.250,-.761,-.634]
+  [.827,.876,1.024,-.459,-.247],[.872,.888,1.018,-.562,-.353],
+  [.902,.810,.934,-.596,-.387],[.813,.868,1.081,-.512,-.303],
+  [.850,.760,.975,-.482,-.273]
 ]
 
 // Identify self-contained components against pristine vertex data. Never
