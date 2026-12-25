@@ -239,3 +239,18 @@
 @media(pointer:coarse){
  :is(.garage,.workshop) .swatch{min-width:32px;min-height:32px}
 }
+
+/* Home screen: the game opens on the road with its car, and driving is a
+   choice (the gold Play row), not something that just happens to you. */
+#overlay.home .panel{width:min(600px,94vw)}
+#overlay.home h1{font-size:clamp(46px,10vh,88px);font-style:italic;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+#overlay.home .row[data-action="resume"]{background:linear-gradient(180deg,#ffd98a,#f5bd4f);color:#241a05;font-weight:700;min-height:58px}
+#overlay.home .row[data-action="resume"]:before,#overlay.home .row[data-action="resume"]:after{display:none}
+@media(pointer:coarse){
+ #overlay.home .row{min-height:44px}
+ #overlay.home .row[data-action="resume"]{min-height:56px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #overlay.home h1{font-size:clamp(34px,9vh,52px)}
+ #overlay.home .panel{padding-top:12px}
+}

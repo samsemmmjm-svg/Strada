@@ -306,7 +306,7 @@ export class SonicState{
       p[k+1]=clamp(rpm,620,8900)*cylinders[id]/120*doppler
       p[k+2]=pan
       p[k+3]=.81*rush+.49*min(1.37,abs(t.speed)/65)
-      p[q]=id
+      p[q]=local?id-4:id
       p[q+1]=load
       p[q+2]=max(t.slip||0,smooth(1.4,8,abs(drift)))
       if(facing>0&&dist<closest){closest=dist;this.nearest=pan}

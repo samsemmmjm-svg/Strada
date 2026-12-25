@@ -75,6 +75,7 @@ export class Opponents{
     }
   }
   deposit(v,model,throttle,noise){
+    if(!model)return
     const c=v.cyl,p=model.port[c&1]
     // As with the player's motor, successive firings share some of
     // the same intake charge. Short torque cuts leave a weaker and
@@ -105,7 +106,7 @@ export class Opponents{
         for(let b=q;b<q+4;b++){x[b]=target[b];dx[b]=0}
       }
       let gain=x[k],hz=x[k+1],pan=x[k+2],wind=x[k+3],load=x[q+1],slide=x[q+2]
-      const model=this.models[target[q]|0]
+      const model=this.models[target[q]|0]||this.models[0]
       const pole=1-Math.exp(-2*Math.PI*dt*(1300+10730*Math.min(.634,gain)))
       const friction=2*Math.PI*dt*(871+152*wind+253*slide+193*v.roll)
       const damp=1-.446*x[14],pavement=x[5]
