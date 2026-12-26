@@ -391,8 +391,7 @@ export class Menu {
       const bar=(label,val)=>'<div class="garMini"><div class="garMiniLab mono"><span>'+label+'</span><b>'+val+'</b></div><div class="garMiniTrack"><i style="width:'+val+'%"></i></div></div>'
       const stat=(label,value,unit,barPct,cls)=>'<div class="garStat'+(cls?' '+cls:'')+'"><div class="garStatK mono">'+label+'</div><div class="garStatV">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'+(barPct==null?'':'<div class="garStatBar"><i style="width:'+barPct+'%"></i></div>')+'</div>'
       const dots=colours.map(([label,hex],i)=>'<button class="garDot'+(i===paintIndex?' on':'')+'" data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" style="background:'+hex+'"></button>').join('')
-      const silhouette=hex=>'<svg viewBox="0 0 200 62" aria-hidden="true"><path d="M6 42 L24 37 L50 23 L84 14 L120 15 L148 25 L174 36 L194 40 L194 50 L6 50 Z" fill="'+hex+'"/><path d="M60 24 L86 17 L116 18 L140 27 L128 30 L72 30 Z" fill="rgba(8,10,14,.6)"/><circle cx="47" cy="50" r="11" fill="#0a0c0f"/><circle cx="47" cy="50" r="4.5" fill="rgba(255,255,255,.5)"/><circle cx="157" cy="50" r="11" fill="#0a0c0f"/><circle cx="157" cy="50" r="4.5" fill="rgba(255,255,255,.5)"/></svg>'
-      const cells=lineup.map((v,i)=>'<button class="row garCell'+(i===s.carId?' on':'')+'" data-action="car-'+i+'">'+silhouette(colours[colours[p.paints[i]]?p.paints[i]:v.tint][1])+'<span class="garCellN">'+v.name+'</span><span class="garCellY mono">'+v.year+'</span></button>').join('')
+      const cells=lineup.map((v,i)=>'<button class="row garCell'+(i===s.carId?' on':'')+'" data-action="car-'+i+'"><img class="garThumb" src="cars/'+v.name.toLowerCase().replace(/\s+/g,'-')+'.jpg" alt="'+v.name+'"><span class="garCellN">'+v.name+'</span><span class="garCellY mono">'+v.year+'</span></button>').join('')
       const spinning=!this.app.reducedMotion?.matches
       this.root.innerHTML=
       '<div class="garTop"><div class="garTopL"><span class="garWord">STRADA</span><span class="garVdiv"></span><span class="garCrumb mono">GARAGE / COLLECTION</span></div>'+
@@ -559,7 +558,7 @@ export class Menu {
     if(name.startsWith('car-')){
       const id=Number(name.slice(4))
       this.busy=true
-      try{await app.select(id);this.index=id;this.build()}finally{this.busy=false}
+      try{await app.select(id);this.index=id+1;this.build()}finally{this.busy=false}
       return
     }
     if(name==='factory'||name==='repaint'||name.startsWith('order-')){
@@ -603,7 +602,7 @@ export class Menu {
       return
     }
     if(name==='travelNow'){app.restart(this.choice*STAGE,'drive');return}
-    if(name==='garage')this.go(name,s.carId)
+    if(name==='garage')this.go(name,s.carId+1)
     else if(name==='trial'&&s.racing)this.go('endTrial')
     else this.go(name)
   }

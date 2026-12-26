@@ -410,7 +410,7 @@ test('The three garage orders persist independently, with both directions and pe
     assert.deepEqual(a.game.car.order,[id+1,2,1])
     key('Escape')
     assert.equal(m.page,'garage')
-    assert.equal(m.index,id)
+    assert.equal(m.index,id+1)
     uniqueIds()
   }
   const b=new Strada()

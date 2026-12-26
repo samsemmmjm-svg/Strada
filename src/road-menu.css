@@ -405,14 +405,14 @@
 .garStrip{position:absolute;left:0;right:0;bottom:0;height:132px;display:flex;background:linear-gradient(0deg,rgba(6,8,11,.94),rgba(6,8,11,.8));border-top:1px solid rgba(255,255,255,.12);z-index:6}
 #overlay.garage .garCell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px solid rgba(255,255,255,.07);position:relative;padding-top:6px;color:rgba(255,255,255,.78)}
 #overlay.garage .garCell:last-child{border-right:0}
-#overlay.garage .garCell svg{width:158px;height:49px;max-width:84%;opacity:.62}
+#overlay.garage .garThumb{display:block;width:164px;height:66px;object-fit:cover;border-radius:7px;max-width:86%;opacity:.55}
 .garCellN{font-size:14.5px;font-weight:650;color:rgba(255,255,255,.78)}
 .garCellY{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:rgba(255,255,255,.42)}
 #overlay.garage .garCell:hover{background:rgba(255,255,255,.04)}
 #overlay.garage .garCell.selected{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
-#overlay.garage .garCell.selected svg{opacity:.88}
+#overlay.garage .garCell.selected .garThumb{opacity:.85}
 #overlay.garage .garCell.on{box-shadow:inset 0 3px 0 var(--garGold),inset 0 0 0 1px rgba(245,185,33,.35);background:rgba(245,185,33,.05)}
-#overlay.garage .garCell.on svg{opacity:1}
+#overlay.garage .garCell.on .garThumb{opacity:1;box-shadow:0 0 0 1px rgba(245,185,33,.55)}
 #overlay.garage .garCell.on .garCellN{color:var(--garGold)}
 #overlay.garage .garCell.on .garCellY{color:rgba(245,185,33,.6)}
 @media(max-width:1024px){.garRail{width:264px}.garStatV{font-size:30px}}
@@ -425,7 +425,7 @@
  #overlay.garage .garCustomise{margin-top:16px}
  .garStrip{height:108px}
 
- #overlay.garage .garCell svg{width:124px;height:38px}
+ #overlay.garage .garThumb{width:128px;height:52px}
  .garSpin{display:none}
  .garKeys{bottom:128px}
 }
@@ -442,10 +442,10 @@
  #overlay.garage .garCustomise{font-size:12.5px;margin-top:14px}
  .garSpin,.garKeys{display:none}
  .garStrip{height:104px}
- .garCell{gap:3px}
+ .garCell{gap:3px;min-width:0}
 
- #overlay.garage .garCell svg{width:74px;height:23px}
- .garCellN{font-size:10.5px}
+ #overlay.garage .garThumb{width:48px;height:30px;max-width:92%}
+ .garCellN{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
  .garCellY{display:none}
 }
 @media(min-width:641px) and (max-height:540px){
@@ -459,7 +459,7 @@
  #overlay.garage .garCustomise{margin-top:11px;font-size:13px}
  .garStrip{height:94px}
 
- #overlay.garage .garCell svg{width:112px;height:35px}
+ #overlay.garage .garThumb{width:112px;height:46px}
  .garCellN{font-size:12px}
  .garSpin,.garKeys{display:none}
 }
