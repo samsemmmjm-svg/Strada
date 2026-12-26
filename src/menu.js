@@ -161,7 +161,7 @@ export class Menu {
       const portrait=matchMedia('(max-width:640px)').matches
       this.orbit={azimuth:.759,pitch:.205,radius:portrait?10:8.2,height:portrait?.9:.66,fov:portrait?40:37,shift:.06,garage:!portrait,home:true}
     }else if(page==='garage'||page==='workshop'){
-      if(!this.orbit?.garage)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true}
+      if(!this.orbit?.garage||this.orbit?.home)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true,indoor:true};else this.orbit.indoor=true
     }else if(page==='finish'){
       this.orbit={azimuth:-.412,pitch:.176,radius:5.72,height:1.04,fov:46,shift:.186,finish:true}
     }else this.orbit={azimuth:.137,pitch:.246,radius:5.89,height:.966,fov:43,shift:.194}
