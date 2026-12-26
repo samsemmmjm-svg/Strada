@@ -133,6 +133,7 @@ export class Strada {
     this.washAt=0
     this.layout()
     this.duo.ready()
+    if(!staging&&!params.has('diagnostics')&&!params.has('nohome')&&!this.menu.page)this.menu.show('home')
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true})
       if(staging)this.installStudio()
@@ -504,6 +505,10 @@ export class Strada {
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
     const input=this.input.read()
+    if(this.menu.page==='home'&&this.menu.orbit&&!this.reducedMotion.matches){
+      this.homeOrbitAt=(this.homeOrbitAt||0)+seconds
+      if(this.homeOrbitAt>.08){this.menu.orbit.azimuth+=this.homeOrbitAt*.07;this.homeOrbitAt=0;this.invalidate()}
+    }
     if(s.pair)this.duo.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
     const parked=!s.pair&&!s.time&&!s.started&&!s.autopilot&&s.rain<.01&&
