@@ -244,6 +244,11 @@ export class Renderer {
     if(!pair){
       const car=new Motor(this.data[id],this.u,common,tint,this.data[0])
       car.traverse(o=>o.layers.set(2))
+      const disc=new T.Mesh(new T.CircleGeometry(4.35,64),new T.MeshBasicMaterial({color:0x05070a,transparent:true,opacity:.5,depthWrite:false}))
+      disc.rotation.x=-Math.PI/2;disc.position.y=.03;disc.layers.set(2);disc.renderOrder=-30;disc.visible=false
+      const ring=new T.Mesh(new T.RingGeometry(4.26,4.38,64),new T.MeshBasicMaterial({color:0xf5b921,transparent:true,opacity:.65,depthWrite:false}))
+      ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.layers.set(2);ring.renderOrder=-29;ring.visible=false
+      car.add(disc,ring);car.turntable=[disc,ring]
       car.renderOrder=-40
       // Match the exact shell projection, but run no paint, light or
       // cabin shader behind the outer skin. The bias accommodates independent
@@ -518,6 +523,7 @@ export class Renderer {
     this.u.eyePos.value.copy(cam.position)
     this.car.visible=!driving&&(!!orbit||glance||this.camIndex<3)
     this.cockpit.root.visible=driving
+    if(this.car.turntable)for(const m of this.car.turntable)m.visible=!!orbit?.garage
     if(driving)this.cockpit.update(s,cam,this.car,seated,glance?this.look.angle:0)
   }
   shadow(plan){

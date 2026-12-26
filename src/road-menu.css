@@ -356,3 +356,110 @@
  #overlay.home .homeCell{padding:10px 4px 8px}
  .homeCellS{display:none}
 }
+
+/* Garage showroom: minimal edge UI, spec rail, filmstrip of cars. */
+#overlay.garage{--garGold:#f5b921;color:#fff}
+#overlay.garage.garage:before{inset:0;width:auto;transform:none;border:0;background:linear-gradient(90deg,rgba(5,7,10,.62) 0%,rgba(5,7,10,.22) 34%,rgba(5,7,10,0) 55%),linear-gradient(0deg,rgba(5,7,10,.68) 0%,rgba(5,7,10,0) 30%),linear-gradient(180deg,rgba(5,7,10,.5) 0%,rgba(5,7,10,0) 20%)}
+#overlay.garage button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#overlay.garage .row{width:auto;min-height:0;padding:0;gap:0;letter-spacing:0}
+#overlay.garage .row:before,#overlay.garage .row:after{display:none}
+.garTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 48px;z-index:6}
+.garTopL{display:flex;align-items:center;gap:18px}
+.garWord{font-size:21px;font-weight:800;letter-spacing:.22em}
+.garVdiv{width:1px;height:26px;background:rgba(245,185,33,.75)}
+.garCrumb{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.26em;color:rgba(255,255,255,.72)}
+.garTopR{display:flex;align-items:center;gap:20px}
+.garCoins{display:flex;align-items:center;gap:9px;padding:9px 17px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(7,9,12,.42)}
+.garCoinDot{width:20px;height:20px;border-radius:50%;background:var(--garGold);color:#171104;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.garCoins b{font-size:16px}
+.garCoins span:last-child{font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,.6)}
+.garGear{color:rgba(255,255,255,.88);display:flex;padding:4px}
+.garGear:hover{color:var(--garGold)}
+.garRail{position:absolute;left:56px;top:168px;width:304px;z-index:5}
+.garRailLab{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.26em;color:var(--garGold)}
+.garStat{margin-top:24px}
+.garStatK{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.22em;color:rgba(255,255,255,.62)}
+.garStatV{font-size:36px;font-weight:600;margin-top:4px}
+.garStatV small{font-size:15px;color:rgba(255,255,255,.6);font-weight:400;margin-left:5px}
+.garStatBar{height:3px;background:rgba(255,255,255,.22);margin-top:8px;border-radius:2px}
+.garStatBar i{display:block;height:100%;background:var(--garGold);border-radius:2px}
+.garMinis{margin-top:30px}
+.garMini{margin-top:13px}
+.garMiniLab{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.18em;color:rgba(255,255,255,.58)}
+.garMiniLab b{color:#fff;font-weight:400}
+.garMiniTrack{height:3px;background:rgba(255,255,255,.18);margin-top:6px;border-radius:2px}
+.garMiniTrack i{display:block;height:100%;background:var(--garGold);border-radius:2px}
+.garPaintLab{display:flex;justify-content:space-between;margin-top:34px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.62)}
+.garPaintN{color:var(--garGold)}
+.garDots{display:flex;gap:9px;margin-top:12px}
+.garDot{width:25px;height:25px;border-radius:50%;border:1px solid rgba(255,255,255,.4);padding:0}
+.garDot.on{box-shadow:0 0 0 2px rgba(7,9,12,.9),0 0 0 3.5px var(--garGold)}
+.garDot:hover{transform:scale(1.12)}
+#overlay.garage .garCustomise{display:flex;align-items:baseline;gap:10px;margin-top:24px;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--garGold);padding:6px 0}
+.garCustomise span{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.55)}
+#overlay.garage .garCustomise.selected{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
+.garSpin{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:5;display:flex;align-items:center;gap:9px;padding:9px 17px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(7,9,12,.55);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.85)}
+.garSpin i{width:7px;height:7px;border-radius:50%;background:var(--garGold);font-style:normal;box-shadow:0 0 0 4px rgba(245,185,33,.16)}
+.garKeys{position:absolute;right:48px;bottom:154px;z-index:5;display:flex;gap:16px;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:rgba(255,255,255,.75)}
+.garKeys kbd{border:1px solid rgba(255,255,255,.4);border-bottom-width:2px;border-radius:5px;padding:2px 8px;background:rgba(5,7,10,.5);color:#fff;font-family:inherit;font-size:11.5px;margin-right:4px}
+.garStrip{position:absolute;left:0;right:0;bottom:0;height:132px;display:flex;background:linear-gradient(0deg,rgba(6,8,11,.94),rgba(6,8,11,.8));border-top:1px solid rgba(255,255,255,.12);z-index:6}
+#overlay.garage .garCell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px solid rgba(255,255,255,.07);position:relative;padding-top:6px;color:rgba(255,255,255,.78)}
+#overlay.garage .garCell:last-child{border-right:0}
+#overlay.garage .garCell svg{width:158px;height:49px;max-width:84%;opacity:.62}
+.garCellN{font-size:14.5px;font-weight:650;color:rgba(255,255,255,.78)}
+.garCellY{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:rgba(255,255,255,.42)}
+#overlay.garage .garCell:hover{background:rgba(255,255,255,.04)}
+#overlay.garage .garCell.selected{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+#overlay.garage .garCell.selected svg{opacity:.88}
+#overlay.garage .garCell.on{box-shadow:inset 0 3px 0 var(--garGold),inset 0 0 0 1px rgba(245,185,33,.35);background:rgba(245,185,33,.05)}
+#overlay.garage .garCell.on svg{opacity:1}
+#overlay.garage .garCell.on .garCellN{color:var(--garGold)}
+#overlay.garage .garCell.on .garCellY{color:rgba(245,185,33,.6)}
+@media(max-width:1024px){.garRail{width:264px}.garStatV{font-size:30px}}
+@media(min-width:641px) and (max-height:820px){
+ .garTop{padding:20px 36px}
+ .garRail{top:118px;left:40px}
+ .garStat{margin-top:17px}.garStatV{font-size:28px}
+ .garMinis{margin-top:20px}.garMini{margin-top:9px}
+ .garPaintLab{margin-top:22px}
+ #overlay.garage .garCustomise{margin-top:16px}
+ .garStrip{height:108px}
+
+ #overlay.garage .garCell svg{width:124px;height:38px}
+ .garSpin{display:none}
+ .garKeys{bottom:128px}
+}
+@media(max-width:640px){
+ .garTop{padding:16px 18px}
+ .garWord{font-size:16px}.garCrumb,.garVdiv{display:none}
+ .garCoins{padding:7px 13px}.garCoins b{font-size:14px}
+ .garRail{left:18px;top:82px;width:208px}
+ .garRailLab{font-size:10.5px}
+ .garStat{margin-top:13px}.garStatV{font-size:24px}
+ .garMinis{display:none}
+ .garPaintLab{margin-top:18px;font-size:10px}
+ .garDots{gap:6px}.garDot{width:20px;height:20px}
+ #overlay.garage .garCustomise{font-size:12.5px;margin-top:14px}
+ .garSpin,.garKeys{display:none}
+ .garStrip{height:104px}
+ .garCell{gap:3px}
+
+ #overlay.garage .garCell svg{width:74px;height:23px}
+ .garCellN{font-size:10.5px}
+ .garCellY{display:none}
+}
+@media(min-width:641px) and (max-height:540px){
+ .garTop{padding:14px 26px}
+ .garRail{top:70px;left:28px;width:252px}
+ .garStat{margin-top:9px}.garStatV{font-size:23px}
+ .garStatV small{font-size:12px}
+ .garMinis,.garHideLand{display:none}
+ .garPaintLab{margin-top:13px}
+ .garDots{gap:7px;margin-top:9px}.garDot{width:21px;height:21px}
+ #overlay.garage .garCustomise{margin-top:11px;font-size:13px}
+ .garStrip{height:94px}
+
+ #overlay.garage .garCell svg{width:112px;height:35px}
+ .garCellN{font-size:12px}
+ .garSpin,.garKeys{display:none}
+}

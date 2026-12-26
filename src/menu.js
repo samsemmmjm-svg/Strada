@@ -381,6 +381,33 @@ export class Menu {
       bar('SPEED',specs.speed)+bar('ACCELERATION',specs.accel)+bar('GRIP',specs.grip)+
       '<div class="homeCarFoot"><span><span class="homePaintDot" style="background:'+colours[paintIndex][1]+'"></span>'+colours[paintIndex][0].toUpperCase()+'</span><button class="row homeNavBtn homeGarageLink" data-action="garage">GARAGE \u203a</button></div></aside>'+
       '<div class="homeKeys"><kbd>Enter</kbd> Select <kbd>Esc</kbd> Drive</div>'
+    }else if(this.page==='garage'){
+      const paintIndex=colours[p.paints[s.carId]]?p.paints[s.carId]:car.tint
+      const conv=p.imperial?.621371:1
+      const pct=v=>Math.max(0,Math.min(100,Math.round(v)))
+      const specs={speed:pct(car.speed/Math.max(...lineup.map(v=>v.speed))*100),
+        accel:pct((car.power/car.weight)/Math.max(...lineup.map(v=>v.power/v.weight))*100),
+        grip:pct(car.grip/Math.max(...lineup.map(v=>v.grip))*100)}
+      const bar=(label,val)=>'<div class="garMini"><div class="garMiniLab mono"><span>'+label+'</span><b>'+val+'</b></div><div class="garMiniTrack"><i style="width:'+val+'%"></i></div></div>'
+      const stat=(label,value,unit,barPct,cls)=>'<div class="garStat'+(cls?' '+cls:'')+'"><div class="garStatK mono">'+label+'</div><div class="garStatV">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'+(barPct==null?'':'<div class="garStatBar"><i style="width:'+barPct+'%"></i></div>')+'</div>'
+      const dots=colours.map(([label,hex],i)=>'<button class="garDot'+(i===paintIndex?' on':'')+'" data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" style="background:'+hex+'"></button>').join('')
+      const silhouette=hex=>'<svg viewBox="0 0 200 62" aria-hidden="true"><path d="M6 42 L24 37 L50 23 L84 14 L120 15 L148 25 L174 36 L194 40 L194 50 L6 50 Z" fill="'+hex+'"/><path d="M60 24 L86 17 L116 18 L140 27 L128 30 L72 30 Z" fill="rgba(8,10,14,.6)"/><circle cx="47" cy="50" r="11" fill="#0a0c0f"/><circle cx="47" cy="50" r="4.5" fill="rgba(255,255,255,.5)"/><circle cx="157" cy="50" r="11" fill="#0a0c0f"/><circle cx="157" cy="50" r="4.5" fill="rgba(255,255,255,.5)"/></svg>'
+      const cells=lineup.map((v,i)=>'<button class="row garCell'+(i===s.carId?' on':'')+'" data-action="car-'+i+'">'+silhouette(colours[colours[p.paints[i]]?p.paints[i]:v.tint][1])+'<span class="garCellN">'+v.name+'</span><span class="garCellY mono">'+v.year+'</span></button>').join('')
+      const spinning=!this.app.reducedMotion?.matches
+      this.root.innerHTML=
+      '<div class="garTop"><div class="garTopL"><span class="garWord">STRADA</span><span class="garVdiv"></span><span class="garCrumb mono">GARAGE / COLLECTION</span></div>'+
+      '<div class="garTopR"><div class="garCoins"><span class="garCoinDot">\u25c9</span><b>'+(p.coins||0).toLocaleString('en-US')+'</b><span>CR</span></div><button class="garGear" data-action="settings" aria-label="Settings">'+icon('tune',20)+'</button></div></div>'+
+      '<div class="garRail"><div class="garRailLab mono">'+String(s.carId+1).padStart(2,'0')+' / '+String(lineup.length).padStart(2,'0')+' \u2014 '+car.name.toUpperCase()+'</div>'+
+      stat('POWER',car.power,'HP',pct(car.power/Math.max(...lineup.map(v=>v.power))*100))+
+      stat('TOP SPEED',Math.round(car.speed*conv),p.imperial?'MPH':'KM/H',specs.speed)+
+      stat('WEIGHT',car.weight.toLocaleString('en-US'),'KG',null,'garHideLand')+
+      '<div class="garMinis">'+bar('SPEED',specs.speed)+bar('ACCELERATION',specs.accel)+bar('GRIP',specs.grip)+'</div>'+
+      '<div class="garPaintLab mono"><span>PAINT</span><span class="garPaintN">'+colours[paintIndex][0].toUpperCase()+'</span></div>'+
+      '<div class="garDots">'+dots+'</div>'+
+      '<button class="row garCustomise" data-action="workshop">Customise design <span>Livery \u00b7 Wheels \u203a</span></button></div>'+
+      (spinning?'<div class="garSpin mono"><i></i>TURNTABLE ON \u00b7 DRAG TO ORBIT</div>':'')+
+      '<div class="garKeys mono"><span><kbd>\u2190</kbd><kbd>\u2192</kbd>Paint</span><span><kbd>C</kbd>Rotate</span><span><kbd>Esc</kbd>Back</span></div>'+
+      '<nav class="garStrip">'+cells+'</nav>'
     }else{
       const meta=car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'<div class="developerCredit">Developed by <strong>Katsuragi</strong></div></div><div class="breadcrumb">'+meta+'</div>'+footer

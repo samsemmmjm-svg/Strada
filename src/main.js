@@ -32,7 +32,7 @@ const saveKey='strada-passo-sera-1'
 const STEADY_INTERVAL=.4
 function settings(){
   const p={
-    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:false,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,wash:true,coins:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
@@ -505,7 +505,7 @@ export class Strada {
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
     const input=this.input.read()
-    if(this.menu.page==='home'&&this.menu.orbit&&!this.reducedMotion.matches){
+    if((this.menu.page==='home'||this.menu.page==='garage')&&this.menu.orbit&&!this.reducedMotion.matches){
       this.homeOrbitAt=(this.homeOrbitAt||0)+seconds
       if(this.homeOrbitAt>.08){this.menu.orbit.azimuth+=this.homeOrbitAt*.07;this.homeOrbitAt=0;this.invalidate()}
     }
