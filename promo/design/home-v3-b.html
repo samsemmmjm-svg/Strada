@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strada — Concept B “Carta”</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:ui-sans-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;background:#f3eee1;color:#17150f;overflow:hidden}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(1200px 600px at 85% -10%,#fffdf6,transparent 60%);pointer-events:none}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:26px 44px 0}
+  .word{display:flex;align-items:baseline;gap:14px}
+  .word b{font-size:17px;letter-spacing:.42em;font-weight:800}
+  .word span{font-family:Georgia,serif;font-style:italic;font-size:14px;color:#8a7a52}
+  .coins{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid #17150f;border-radius:999px;font-size:13px;background:transparent}
+  .coins i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe9a8,#f5b921 55%,#b57f00);display:block}
+  .coins small{letter-spacing:.14em;font-size:10px;opacity:.6}
+  .wrap{display:grid;grid-template-columns:44% 56%;height:calc(100% - 80px);padding:10px 44px 34px;gap:0}
+  .left{display:flex;flex-direction:column;justify-content:center;padding-right:48px}
+  .kick{font-size:11px;letter-spacing:.36em;font-weight:700;color:#9a7b24;display:flex;align-items:center;gap:12px}
+  .kick::after{content:"";flex:1;height:1px;background:#17150f;opacity:.25}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:92px;line-height:1.02;margin:20px 0 6px}
+  h1 em{font-style:italic}
+  .sub{font-family:Georgia,serif;font-style:italic;font-size:19px;color:#5c5646;margin-bottom:30px}
+  .menu{border-top:2px solid #17150f}
+  .row{display:flex;align-items:baseline;gap:18px;padding:17px 2px;border-bottom:1px solid rgba(23,21,15,.22);text-decoration:none;color:#17150f}
+  .row .no{font-family:Georgia,serif;font-style:italic;font-size:15px;color:#9a7b24;width:34px}
+  .row .nm{font-size:16px;letter-spacing:.28em;font-weight:700}
+  .row .dt{margin-left:auto;font-size:11.5px;letter-spacing:.14em;color:#7d7663}
+  .row .arr{font-size:15px}
+  .row.on .nm{color:#9a7b24}
+  .note{margin-top:22px;font-size:11px;letter-spacing:.2em;color:#8a8471}
+  .right{display:flex;flex-direction:column;justify-content:center}
+  .fig{border:1px solid #17150f;padding:10px;background:#fbf8ef;box-shadow:10px 12px 0 rgba(23,21,15,.88)}
+  .fig img{display:block;width:100%;height:430px;object-fit:cover}
+  .cap{display:flex;justify-content:space-between;padding:11px 2px 2px;font-size:11px;letter-spacing:.22em;color:#5c5646}
+  .cap b{color:#17150f}
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr;height:auto;padding:8px 22px 24px;gap:26px}
+    .left{padding-right:0}h1{font-size:58px}.fig img{height:240px}
+    .top{padding:20px 22px 0}
+  }
+</style></head><body>
+<header class="top">
+  <div class="word"><b>STRADA</b><span>free drive, in your browser</span></div>
+  <div class="coins"><i></i><b>0</b><small>CR</small></div>
+</header>
+<div class="wrap">
+  <section class="left">
+    <div class="kick">ROUTE Nº 01 — ITALIA</div>
+    <h1>Passo<br><em>Sera</em></h1>
+    <p class="sub">twenty-four kilometres, lake to coast.</p>
+    <nav class="menu">
+      <a class="row on" href="#"><span class="no">01</span><span class="nm">DRIVE</span><span class="dt">24 KM · KEEP RIGHT</span><span class="arr">↗</span></a>
+      <a class="row" href="#"><span class="no">02</span><span class="nm">GARAGE</span><span class="dt">7 CARS</span><span class="arr">›</span></a>
+      <a class="row" href="#"><span class="no">03</span><span class="nm">TIME TRIAL</span><span class="dt">BEST GHOST</span><span class="arr">›</span></a>
+      <a class="row" href="#"><span class="no">04</span><span class="nm">SETTINGS</span><span class="dt">CONTROLS · SOUND</span><span class="arr">›</span></a>
+    </nav>
+    <p class="note">EST. PASSO SERA · CLEAR — 18°C THIS MORNING</p>
+  </section>
+  <section class="right">
+    <figure class="fig">
+      <img src="bg-road.jpg" alt="Passo Sera road">
+      <figcaption class="cap"><span><b>FIG. 01</b> — THE LAKESIDE ROAD</span><span>24 KM · ↗ DRIVE</span></figcaption>
+    </figure>
+  </section>
+</div>
+</body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strada — Concept A “Sera”</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:ui-sans-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;background:#0b0e13;color:#f4f1e8;overflow:hidden}
+  .bg{position:fixed;inset:0;background:url('bg-garage.jpg') center 62%/cover no-repeat}
+  .shade{position:fixed;inset:0;background:linear-gradient(78deg,rgba(5,7,10,.82) 0%,rgba(5,7,10,.55) 34%,rgba(5,7,10,.05) 62%),linear-gradient(to top,rgba(5,7,10,.72),rgba(5,7,10,0) 42%),linear-gradient(to bottom,rgba(5,7,10,.5),rgba(5,7,10,0) 22%)}
+  .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:26px 38px}
+  .word{display:flex;align-items:center;gap:16px}
+  .word b{font-size:19px;letter-spacing:.42em;font-weight:800}
+  .word .sep{width:1px;height:18px;background:rgba(244,241,232,.4)}
+  .word span{font-size:10.5px;letter-spacing:.34em;color:rgba(244,241,232,.75);font-weight:600}
+  .topR{display:flex;align-items:center;gap:12px}
+  .coins{display:flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(7,9,12,.35);backdrop-filter:blur(6px);font-size:13px}
+  .coins i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe9a8,#f5b921 55%,#b57f00);display:block}
+  .coins b{font-size:14px}
+  .coins small{opacity:.65;letter-spacing:.14em;font-size:10px}
+  .gear{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(7,9,12,.35);display:flex;align-items:center;justify-content:center;color:#f4f1e8;text-decoration:none}
+  .vert{position:absolute;right:34px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:center;font-size:10px;letter-spacing:.5em;color:rgba(244,241,232,.55);white-space:nowrap;font-weight:600}
+  .main{position:absolute;left:44px;bottom:52px;max-width:640px}
+  .kick{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.34em;font-weight:700;color:#f5b921}
+  .tri{display:flex;gap:3px}
+  .tri i{width:14px;height:4px;display:block}
+  .tri i:nth-child(1){background:#2e9e62}.tri i:nth-child(2){background:#e8e4d8}.tri i:nth-child(3){background:#c33a32}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:88px;line-height:1.02;margin:18px 0 14px;letter-spacing:.01em}
+  h1 em{font-style:italic;color:#f5b921}
+  .meta{font-size:14.5px;color:rgba(244,241,232,.82);letter-spacing:.06em}
+  .meta b{color:#fff;font-weight:700}
+  .rule{width:64px;height:2px;background:#f5b921;margin:22px 0}
+  .cta{display:flex;gap:14px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:999px;font-size:13px;letter-spacing:.22em;font-weight:700;text-decoration:none}
+  .btn.primary{background:#f5b921;color:#141008}
+  .btn.ghost{border:1px solid rgba(244,241,232,.55);color:#f4f1e8;background:rgba(7,9,12,.25);backdrop-filter:blur(4px)}
+  .chips{display:flex;gap:10px;margin-top:26px}
+  .chip{font-size:10.5px;letter-spacing:.18em;padding:8px 14px;border-radius:999px;border:1px solid rgba(244,241,232,.3);color:rgba(244,241,232,.85);background:rgba(7,9,12,.3)}
+  .chip b{color:#f5b921;font-weight:700}
+  .foot{position:absolute;right:38px;bottom:26px;font-size:10px;letter-spacing:.3em;color:rgba(244,241,232,.5)}
+  @media (max-width:640px){
+    .top{padding:18px 20px}.word b{font-size:15px}.word span{display:none}.word .sep{display:none}
+    .vert{display:none}.main{left:22px;right:22px;bottom:34px}
+    h1{font-size:52px}.foot{display:none}.btn{padding:14px 22px}
+  }
+</style></head><body>
+<div class="bg"></div><div class="shade"></div>
+<header class="top">
+  <div class="word"><b>STRADA</b><span class="sep"></span><span>PASSO&nbsp;SERA</span></div>
+  <div class="topR">
+    <div class="coins"><i></i><b>0</b><small>CR</small></div>
+    <a class="gear" href="#" aria-label="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></a>
+  </div>
+</header>
+<div class="vert">24&nbsp;KM&nbsp;&nbsp;·&nbsp;&nbsp;LAGO&nbsp;→&nbsp;COSTA&nbsp;&nbsp;·&nbsp;&nbsp;ALT. 456&nbsp;M</div>
+<main class="main">
+  <div class="kick"><span class="tri"><i></i><i></i><i></i></span> ROUTE&nbsp;01&nbsp;—&nbsp;ITALIA</div>
+  <h1>Strada<br><em>Passo Sera</em></h1>
+  <p class="meta"><b>24 km</b> from the alpine lake down to the coast · keep right</p>
+  <div class="rule"></div>
+  <div class="cta">
+    <a class="btn primary" href="#">DRIVE <span>↗</span></a>
+    <a class="btn ghost" href="#">GARAGE</a>
+  </div>
+  <div class="chips">
+    <span class="chip">TRY · <b>CORSA 6S</b></span>
+    <span class="chip">CLEAR · 18°C</span>
+    <span class="chip">7 CARS</span>
+  </div>
+</main>
+<div class="foot">FREE DRIVE · IN YOUR BROWSER</div>
+</body></html>
