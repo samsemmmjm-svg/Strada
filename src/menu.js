@@ -276,7 +276,7 @@ export class Menu {
         '<div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'">'+(i===paint?icon('check',14):'')+'</button>').join('')+'</div>'+
         adjustRow('repaint','Colour',colours[paint][0],this.hint('change'))+
         designOptions.map((choices,i)=>adjustRow('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]],this.hint('change'))).join('')+
-        row('factory','Restore original','restart')+'<div class="listFoot"></div></div>'
+        row('factory','Restore original','restart')+row('back','Back','left')+'<div class="listFoot"></div></div>'
       footer=hints(['decrease','Prev','←'],['increase','Next','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
     if(this.page==='route'){
@@ -391,10 +391,10 @@ export class Menu {
       const bar=(label,val)=>'<div class="garMini"><div class="garMiniLab mono"><span>'+label+'</span><b>'+val+'</b></div><div class="garMiniTrack"><i style="width:'+val+'%"></i></div></div>'
       const stat=(label,value,unit,barPct,cls)=>'<div class="garStat'+(cls?' '+cls:'')+'"><div class="garStatK mono">'+label+'</div><div class="garStatV">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'+(barPct==null?'':'<div class="garStatBar"><i style="width:'+barPct+'%"></i></div>')+'</div>'
       const dots=colours.map(([label,hex],i)=>'<button class="garDot'+(i===paintIndex?' on':'')+'" data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" style="background:'+hex+'"></button>').join('')
-      const cells=lineup.map((v,i)=>'<button class="row garCell'+(i===s.carId?' on':'')+'" data-action="car-'+i+'"><img class="garThumb" src="cars/'+v.name.toLowerCase().replace(/\s+/g,'-')+'.jpg" alt="'+v.name+'"><span class="garCellN">'+v.name+'</span><span class="garCellY mono">'+v.year+'</span></button>').join('')
+      const cells=lineup.map((v,i)=>'<button class="row garCell'+(i===s.carId?' on':'')+'" data-action="car-'+i+'"><img class="garThumb" src="cars/'+v.name.toLowerCase().replace(/\s+/g,'-')+'.png" alt="'+v.name+'"><span class="garCellN">'+v.name+'</span><span class="garCellY mono">'+v.year+'</span></button>').join('')
       const spinning=!this.app.reducedMotion?.matches
       this.root.innerHTML=
-      '<div class="garTop"><div class="garTopL"><span class="garWord">STRADA</span><span class="garVdiv"></span><span class="garCrumb mono">GARAGE / COLLECTION</span></div>'+
+      '<div class="garTop"><div class="garTopL"><button class="garBack" data-action="back" aria-label="Back">\u2190<span>BACK</span></button><span class="garWord">STRADA</span><span class="garVdiv"></span><span class="garCrumb mono">GARAGE / COLLECTION</span></div>'+
       '<div class="garTopR"><div class="garCoins"><span class="garCoinDot">\u25c9</span><b>'+(p.coins||0).toLocaleString('en-US')+'</b><span>CR</span></div><button class="garGear" data-action="settings" aria-label="Settings">'+icon('tune',20)+'</button></div></div>'+
       '<div class="garRail"><div class="garRailLab mono">'+String(s.carId+1).padStart(2,'0')+' / '+String(lineup.length).padStart(2,'0')+' \u2014 '+car.name.toUpperCase()+'</div>'+
       stat('POWER',car.power,'HP',pct(car.power/Math.max(...lineup.map(v=>v.power))*100))+

@@ -365,6 +365,8 @@
 #overlay.garage .row:before,#overlay.garage .row:after{display:none}
 .garTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 48px;z-index:6}
 .garTopL{display:flex;align-items:center;gap:18px}
+.garBack{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(7,9,12,.42);color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;cursor:pointer}
+.garBack:hover{border-color:var(--garGold);color:var(--garGold)}
 .garWord{font-size:21px;font-weight:800;letter-spacing:.22em}
 .garVdiv{width:1px;height:26px;background:rgba(245,185,33,.75)}
 .garCrumb{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.26em;color:rgba(255,255,255,.72)}
@@ -405,7 +407,7 @@
 .garStrip{position:absolute;left:0;right:0;bottom:0;height:132px;display:flex;background:linear-gradient(0deg,rgba(6,8,11,.94),rgba(6,8,11,.8));border-top:1px solid rgba(255,255,255,.12);z-index:6}
 #overlay.garage .garCell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px solid rgba(255,255,255,.07);position:relative;padding-top:6px;color:rgba(255,255,255,.78)}
 #overlay.garage .garCell:last-child{border-right:0}
-#overlay.garage .garThumb{display:block;width:164px;height:66px;object-fit:cover;border-radius:7px;max-width:86%;opacity:.55}
+#overlay.garage .garThumb{display:block;width:164px;height:66px;object-fit:cover;object-position:center 72%;max-width:86%;opacity:.55;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .garCellN{font-size:14.5px;font-weight:650;color:rgba(255,255,255,.78)}
 .garCellY{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:rgba(255,255,255,.42)}
 #overlay.garage .garCell:hover{background:rgba(255,255,255,.04)}
@@ -433,6 +435,7 @@
  .garTop{padding:16px 18px}
  .garWord{font-size:16px}.garCrumb,.garVdiv{display:none}
  .garCoins{padding:7px 13px}.garCoins b{font-size:14px}
+ .garBack{padding:7px 11px}.garBack span{display:none}
  .garRail{left:18px;top:82px;width:208px}
  .garRailLab{font-size:10.5px}
  .garStat{margin-top:13px}.garStatV{font-size:24px}
