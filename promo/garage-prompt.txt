@@ -1,0 +1,16 @@
+برومبت تصميم گاراج لعبة Strada — الصق هاد النص كامل في ChatGPT (توليد صورة):
+
+Create a AAA racing game garage/showroom UI concept, 16:9 widescreen, museum-quality presentation like Gran Turismo 7 and Forza Motorsport menus.
+
+Scene: A photorealistic Italian sports car (low wide coupe, silver-grey) staged center-frame on a dark circular turntable platform inside a moody cinematic garage space. Volumetric spotlight from above, wet asphalt reflections on the floor, soft haze, rock wall and a mountain road visible through a large open garage door behind the car. The car is the undisputed hero, occupying the center 60% of the frame, shot from a low rear three-quarter angle.
+
+UI overlay (minimal, floating only at the screen edges, never covering the car):
+- Top-left: small wordmark "STRADA" and a thin breadcrumb "GARAGE / COLLECTION".
+- Top-right: a compact coin balance pill "27 CR" with a gold coin icon, and one small settings gear icon.
+- Bottom edge: a full-width filmstrip of 7 car thumbnails in a single row with names (Corsa 6S, Falco R, Strale 82, Veloce 94, Folgore 91, Serpe 88, Leone 74), the selected car highlighted with a thin gold top border.
+- Left edge: a vertical minimal spec rail with NO box or background panel — POWER 518 HP / TOP SPEED 305 KM/H / WEIGHT 1,510 KG in small mono text with thin gold performance bars.
+- Bottom-right, above the filmstrip: tiny keyboard hints "Paint / Rotate / Back".
+
+Style: premium automotive configurator aesthetic like real luxury car-brand websites. Restrained palette of charcoal black, warm off-white and one gold accent (#F5B921). Clean sans-serif typography, generous negative space, thin 1px hairline dividers, subtle glass effect only on small chips. Calm, expensive, professional — a luxury showroom at night.
+
+Strictly avoid: generic mobile-game UI, SaaS dashboard cards, purple or blue gradients, big rounded buttons, emoji, cluttered menus, cartoon style, watermarks, gibberish text.
