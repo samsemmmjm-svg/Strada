@@ -347,7 +347,7 @@
 }
 @media(min-width:641px) and (max-height:540px){
  .homeTop{height:56px;padding:0 24px}
- .homeLeft{top:76px;left:32px}
+ .homeLeft{top:76px;left:32px;width:min(430px,54vw)}
  #overlay.home h1{font-size:44px;margin-top:10px}
  .homeDesc,.homeChips,.homeProg,.homeKeys,.homeCar{display:none}
  .homeBtns{margin-top:18px}

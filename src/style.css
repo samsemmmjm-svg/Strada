@@ -442,3 +442,17 @@ kbd{font:450 1em/1 Bahnschrift,"Segoe UI",sans-serif;display:inline-flex;align-i
 .row>.end small{display:block;font-size:.78em;font-weight:380;color:#ffe1a3;line-height:1.25}
 /* Room to scroll the last rows clear of the hints bar. */
 .listFoot{height:64px;flex:none}
+/* Phones play in landscape, like other driving games. A touch device in
+   portrait gets the rotate prompt instead of a squeezed layout; the
+   button dismisses it for players who still want portrait. */
+#rotate{display:none}
+@media(orientation:portrait) and (max-width:1024px) and (pointer:coarse){
+ #rotate{display:flex;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#141a20 0%,#07090c 72%);color:#fff;text-align:center;padding:24px}
+ #rotate h2{font-size:26px;font-weight:800;letter-spacing:.02em;margin:10px 0 0}
+ #rotate p{margin:0;color:rgba(255,255,255,.66);font-size:15px}
+ #rotateBtn{margin-top:16px;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:650}
+ .rotatePhone{width:52px;height:92px;border:2.5px solid #f5b921;border-radius:12px;position:relative;animation:rotateHint 2.4s ease-in-out infinite}
+ .rotatePhone span{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.55)}
+ @keyframes rotateHint{0%,28%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
+}
+@media(prefers-reduced-motion:reduce){.rotatePhone{animation:none;transform:rotate(90deg)}}
