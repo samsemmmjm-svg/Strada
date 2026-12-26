@@ -246,10 +246,13 @@
 #overlay.home button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #overlay.home .row{width:auto;min-height:0;padding:0;gap:0;letter-spacing:0}
 #overlay.home .row:before,#overlay.home .row:after{display:none}
-.homeTop{position:absolute;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(7,9,12,.68);border-bottom:1px solid var(--homeLine);z-index:6}
+.homeTop{position:absolute;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,0));border-bottom:0;z-index:6}
 .homeLogo{display:flex;align-items:center;gap:13px;font-size:18px;font-weight:800;letter-spacing:.14em}
 .homeMark{width:38px;height:38px;border-radius:9px;background:var(--homeGold);color:#171104;display:flex;align-items:center;justify-content:center;font-size:20px;font-style:italic;font-weight:900}
 .homeLogo small{font-weight:400;color:rgba(255,255,255,.55)}
+.homeWord{font-size:19px;font-weight:800;letter-spacing:.42em}
+.homeWordSep{width:1px;height:18px;background:rgba(255,255,255,.4)}
+.homeWordSub{font-size:10.5px;letter-spacing:.34em;color:rgba(255,255,255,.72);font-weight:600}
 .homeTopR{display:flex;align-items:center;gap:18px}
 .homeCoins{display:flex;align-items:center;gap:9px;padding:10px 17px;border-radius:999px;background:var(--homeInk);border:1px solid var(--homeLine)}
 .homeCoinDot{color:var(--homeGold);font-size:15px;line-height:1}
@@ -258,28 +261,38 @@
 .homeVDiv{width:1px;height:32px;background:rgba(255,255,255,.14)}
 .homeIconBtn{width:42px;height:42px;border-radius:50%;background:var(--homeInk);border:1px solid var(--homeLine);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}
 .homeIconBtn:hover{color:var(--homeGold)}
-.homeLeft{position:absolute;left:48px;top:168px;width:560px;z-index:5}
-.homeCrumb{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.62)}
-.homeCrumb b{color:var(--homeGold);font-weight:400}
-#overlay.home h1{font-size:78px;font-weight:800;letter-spacing:-1.5px;line-height:1.02;margin:18px 0 0;transform:none;text-transform:none;white-space:normal}
-.homeDesc{margin-top:16px;font-size:17.5px;line-height:1.55;color:rgba(255,255,255,.84);width:min(452px,100%);text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.homeLeft{position:absolute;left:48px;top:164px;width:560px;z-index:5}
+.homeVert{position:absolute;right:24px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:10px;letter-spacing:.5em;font-weight:600;color:rgba(255,255,255,.5);white-space:nowrap;z-index:5}
+@media(min-width:1025px){.homeVert{display:none}}
+@media(max-height:640px){.homeVert{display:none}}
+.homeCrumb{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.34em;font-weight:700;color:var(--homeGold)}
+.homeCrumb b{color:rgba(255,255,255,.55);font-weight:400}
+.homeTri{display:flex;gap:3px}
+.homeTri i{width:14px;height:4px;display:block}
+.homeTri i:nth-child(1){background:#2e9e62}
+.homeTri i:nth-child(2){background:#e8e4d8}
+.homeTri i:nth-child(3){background:#c33a32}
+#overlay.home h1{font-family:Georgia,'Times New Roman',serif;font-size:86px;font-weight:400;letter-spacing:.01em;line-height:1.04;margin:20px 0 0;transform:none;text-transform:none;white-space:normal;text-shadow:0 4px 30px rgba(0,0,0,.55)}
+#overlay.home h1 em{font-style:italic;color:var(--homeGold)}
+.homeDesc{margin-top:18px;font-size:16.5px;line-height:1.55;color:rgba(255,255,255,.84);width:min(452px,100%);text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.homeDesc b{color:var(--homeGold);font-weight:700}
 .homeChips{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.homeChip{padding:10px 16px;border-radius:8px;background:rgba(9,11,15,.62);border:1px solid var(--homeLine);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.1em}
+.homeChip{padding:10px 16px;border-radius:999px;background:rgba(9,11,15,.62);border:1px solid var(--homeLine);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.1em}
 .homeChip b{color:var(--homeGold);font-weight:400}
 .homeBtns{display:flex;gap:14px;margin-top:32px}
-#overlay.home .homePlay{height:58px;padding:0 28px;border-radius:10px;background:var(--homeGold);color:#171104;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;box-shadow:0 14px 36px rgba(245,185,33,.25)}
+#overlay.home .homePlay{height:58px;padding:0 32px;border-radius:999px;letter-spacing:.14em;text-transform:uppercase;background:var(--homeGold);color:#171104;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;box-shadow:0 14px 36px rgba(245,185,33,.25)}
 .homePlay small{font-weight:600;opacity:.62;font-size:13px}
-#overlay.home .homeRoutes{height:58px;padding:0 24px;border-radius:10px;background:rgba(9,11,15,.66);border:1px solid var(--homeLine);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
+#overlay.home .homeRoutes{height:58px;padding:0 26px;border-radius:999px;letter-spacing:.1em;background:rgba(9,11,15,.5);backdrop-filter:blur(6px);border:1px solid var(--homeLine);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
 .homeGo{color:rgba(255,255,255,.55);font-size:20px}
 #overlay.home .homePlay.selected,#overlay.home .homeRoutes.selected,#overlay.home .homeGarageLink.selected{outline:2px solid rgba(255,255,255,.9);outline-offset:2px}
 .homeProg{margin-top:34px;width:min(420px,82%)}
 .homeProgRow{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.14em;color:rgba(255,255,255,.68)}
 .homeTrack{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:10px}
 .homeTrackFill{height:100%;background:var(--homeGold);border-radius:2px}
-.homeCar{position:absolute;right:48px;top:168px;width:332px;border-radius:16px;padding:24px 26px 20px;background:var(--homeInk);border:1px solid var(--homeLine);z-index:5}
+.homeCar{position:absolute;right:48px;top:168px;width:332px;border-radius:16px;padding:24px 26px 20px;background:rgba(9,11,15,.58);backdrop-filter:blur(10px);border:1px solid var(--homeLine);z-index:5}
 .homeCarLab{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55)}
 .homeCarLab i{color:var(--homeGold);font-style:normal}
-.homeCar h2{font-size:31px;font-weight:800;margin:13px 0 0}
+.homeCar h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:32px;margin:13px 0 0}
 .homeCarSub{font-size:13.5px;color:rgba(255,255,255,.62);margin-top:3px}
 .homeRule{border-top:1px solid rgba(255,255,255,.11);margin:16px 0 10px}
 .homeSpec{display:flex;justify-content:space-between;padding:5.5px 0;font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.6)}
@@ -294,11 +307,12 @@
 #overlay.home .homeGarageLink{color:var(--homeGold);font-size:12px;font-weight:700;letter-spacing:.14em;padding:4px 0}
 .homeKeys{position:absolute;right:48px;bottom:116px;z-index:5;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:rgba(255,255,255,.72);text-shadow:0 2px 10px #000}
 .homeKeys kbd{border:1px solid rgba(255,255,255,.35);border-bottom-width:2px;border-radius:5px;padding:2px 8px;margin:0 3px;background:rgba(5,7,10,.5);color:#fff;font-family:inherit;font-size:11.5px}
-.homeDock{position:absolute;left:0;right:0;bottom:0;min-height:94px;display:flex;background:rgba(7,9,12,.78);border-top:1px solid var(--homeLine);z-index:6}
-#overlay.home .homeCell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px 12px;border-right:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+.homeDock{position:absolute;left:0;right:0;bottom:0;min-height:94px;counter-reset:homecell;display:flex;background:rgba(7,9,12,.78);border-top:1px solid var(--homeLine);z-index:6}
+#overlay.home .homeCell{counter-increment:homecell;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px 12px;border-right:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
 #overlay.home .homeCell:last-child{border-right:0}
 #overlay.home .homeCell svg{color:rgba(255,255,255,.78)}
 .homeCellT{font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.homeCellT:before{content:counter(homecell,decimal-leading-zero)'  ';font-family:Georgia,serif;font-style:italic;font-weight:400;color:var(--homeGold);letter-spacing:.05em}
 .homeCellS{font-size:11px;color:rgba(255,255,255,.5)}
 #overlay.home .homeCell:hover{color:#fff;background:rgba(255,255,255,.05)}
 #overlay.home .homeCell:is(.on,.selected){box-shadow:inset 0 3px 0 var(--homeGold);background:rgba(245,185,33,.07);color:var(--homeGold)}
@@ -328,7 +342,7 @@
  .homeVDiv{display:none}
  .homeIconBtn{width:38px;height:38px}
  .homeLeft{left:20px;right:20px;width:auto;top:96px}
- .homeCrumb{font-size:10.5px}
+ .homeCrumb{font-size:9.5px;letter-spacing:.24em;gap:9px}
  #overlay.home h1{font-size:46px;margin-top:12px}
  .homeDesc{width:auto;font-size:14.5px;margin-top:10px}
  .homePlay small{display:none}
@@ -339,6 +353,7 @@
  #overlay.home .homeRoutes{height:54px;padding:0 16px;white-space:nowrap}
  .homeProg{width:100%;margin-top:20px}
  .homeCar{display:none}
+ .homeVert{display:none}
  .homeDock{flex-wrap:wrap;min-height:0}
  #overlay.home .homeCell{flex:1 1 33.333%;padding:12px 4px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
  .homeCellT{font-size:11px;letter-spacing:.12em}

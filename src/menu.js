@@ -365,16 +365,16 @@ export class Menu {
       const dock='<nav class="homeDock">'+cell('resume','resume','Drive','Free Drive')+cell('garage','car','Garage',car.name)+cell('route','pin','Routes',lookouts.length+' scenic starts')+invite+cell('trial','timer','Time Trial','Beat your best')+cell('settings','tune','Settings','Audio \u00b7 Graphics')+'</nav>'
       const progPct=pct(s.d/LENGTH*100)
       this.root.innerHTML=
-      '<header class="homeTop"><div class="homeLogo"><span class="homeMark">S</span><span>STRADA <small>GAME</small></span></div>'+
+      '<header class="homeTop"><div class="homeLogo"><span class="homeWord">STRADA</span><span class="homeWordSep"></span><span class="homeWordSub">PASSO SERA</span></div>'+
       '<div class="homeTopR"><div class="homeCoins"><span class="homeCoinDot">\u25c9</span><b>'+(p.coins||0).toLocaleString('en-US')+'</b><span class="homeCoinLab">CR</span></div><span class="homeVDiv"></span><button class="homeIconBtn" data-action="settings" aria-label="Settings">'+icon('tune',20)+'</button></div></header>'+
       dock+
-      '<div class="homeLeft"><div class="homeCrumb">HOME <b>/</b> FREE DRIVE</div><h1>Passo Sera</h1>'+
-      '<p class="homeDesc">'+km(LENGTH/1000)+' of mountain road above Lago di Sera \u2014 '+sections.length+' sectors, one lighthouse at the finish.</p>'+
+      '<div class="homeLeft"><div class="homeCrumb"><span class="homeTri"><i></i><i></i><i></i></span>ROUTE 01 <b>/</b> ITALIA \u2014 LAGO DI SERA</div><h1>Strada<br><em>Passo Sera</em></h1>'+
+      '<p class="homeDesc"><b>'+km(LENGTH/1000)+'</b> of mountain road above Lago di Sera \u2014 '+sections.length+' sectors, one lighthouse at the finish.</p>'+
       '<div class="homeChips"><span class="homeChip"><b>'+km(LENGTH/1000)+'</b></span><span class="homeChip"><b>'+sections.length+'</b> SECTORS</span><span class="homeChip">'+(s.rain>.05?'RAIN':'CLEAR')+'</span></div>'+
       '<div class="homeBtns"><button class="row homeNavBtn homePlay" data-action="resume">'+icon('resume',17)+'<span>Drive</span><small>Free Drive</small></button>'+
       '<button class="row homeNavBtn homeRoutes" data-action="route"><span>'+lookouts.length+' Routes</span><span class="homeGo">\u203a</span></button></div>'+
       '<div class="homeProg"><div class="homeProgRow"><span>CONTINUE</span><span>'+km(s.d/1000)+' / '+km(LENGTH/1000)+'</span></div><div class="homeTrack"><div class="homeTrackFill" style="width:'+progPct+'%"></div></div></div></div>'+
-      '<aside class="homeCar"><div class="homeCarLab"><span>CURRENT CAR</span><span><i>\u25cf</i> READY</span></div><h2>'+car.name+'</h2><div class="homeCarSub">'+car.type+'</div><div class="homeRule"></div>'+
+      '<div class="homeVert">'+km(LENGTH/1000)+' \u00b7 LAGO \u2192 COSTA \u00b7 ALT. 456 M</div>'+'<aside class="homeCar"><div class="homeCarLab"><span>CURRENT CAR</span><span><i>\u25cf</i> READY</span></div><h2>'+car.name+'</h2><div class="homeCarSub">'+car.type+'</div><div class="homeRule"></div>'+
       '<div class="homeSpec"><span>POWER</span><b>'+car.power+' HP</b></div>'+
       '<div class="homeSpec"><span>TOP SPEED</span><b>'+Math.round(car.speed*conv)+(p.imperial?' MPH':' KM/H')+'</b></div>'+
       '<div class="homeSpec"><span>WEIGHT</span><b>'+car.weight.toLocaleString('en-US')+' KG</b></div>'+
