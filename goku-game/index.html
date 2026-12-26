@@ -58,31 +58,6 @@ ctx.imageSmoothingEnabled=false;
 const W=480,H=270,GROUND=232;
 
 /* ---------------- sprites ---------------- */
-const GOKU_A=[
-"..H...HH...H....",
-".HHH..HHHH..HHH.",
-"..HHHHHHHHHHHH..",
-".HHHHHHHHHHHHHH.",
-"..HHSSSSSSSSHH..",
-"....SSSSSSSS....",
-"....SESSSSES....",
-"....SSSSSSSS....",
-".....SSSSES.....",
-"....OOOOOOOO....",
-"..OOOOOOOOOOOO..",
-"..OOOOSSSSOOOO..",
-"..OOOOOSSOOOOO..",
-"..BBOOOOOOOOBB..",
-"..SSOOOOOOOOSS..",
-"...BBBBBBBBBB...",
-"...OOOOOOOOOO...",
-"...OOO....OOO...",
-"...OOO....OOO...",
-"..BBBB....BBBB.."];
-const GOKU_B=GOKU_A.slice(0,17).concat([
-"...OOO....OOO...",
-"....OOO..OOO....",
-"...BBBB..BBBB..."]);
 const SAIB_A=[
 "..G......G..",
 ".GGG....GGG.",
@@ -100,7 +75,6 @@ const SAIB_B=SAIB_A.slice(0,10).concat([
 "..GGGGGGGG..",
 "...GG..GG..."]);
 const PAL_N={H:'#23232e',S:'#f2c48d',E:'#14141c',O:'#f57c1e',B:'#2456c8'};
-const PAL_SSJ={H:'#ffd94a',S:'#f2c48d',E:'#1c6b34',O:'#f57c1e',B:'#2456c8'};
 const PAL_SAIB={G:'#3fae3a',T:'#d8c493',R:'#e23b3b'};
 const PAL_BRUTE={G:'#8b5cc7',T:'#d8c9ec',R:'#ffd94a'};
 function makeSprite(rows,pal,flip){
@@ -110,17 +84,34 @@ function makeSprite(rows,pal,flip){
   return c;
 }
 const SPR={
-  nA:makeSprite(GOKU_A,PAL_N,false), nB:makeSprite(GOKU_B,PAL_N,false),
-  nAf:makeSprite(GOKU_A,PAL_N,true), nBf:makeSprite(GOKU_B,PAL_N,true),
-  sA:makeSprite(GOKU_A,PAL_SSJ,false), sB:makeSprite(GOKU_B,PAL_SSJ,false),
-  sAf:makeSprite(GOKU_A,PAL_SSJ,true), sBf:makeSprite(GOKU_B,PAL_SSJ,true),
   eA:makeSprite(SAIB_A,PAL_SAIB,false), eB:makeSprite(SAIB_B,PAL_SAIB,false),
   eAf:makeSprite(SAIB_A,PAL_SAIB,true), eBf:makeSprite(SAIB_B,PAL_SAIB,true),
   bA:makeSprite(SAIB_A,PAL_BRUTE,false), bB:makeSprite(SAIB_B,PAL_BRUTE,false),
   bAf:makeSprite(SAIB_A,PAL_BRUTE,true), bBf:makeSprite(SAIB_B,PAL_BRUTE,true)};
-function gokuImg(p,frame){
-  const set=p.ssj?'s':'n',f=frame?'B':'A';
-  return SPR[set+f+(p.face<0?'f':'')];
+const GOKU_IMGS={};
+(function loadGokuSprites(){
+  const roles=['idle1','idle2','walk1','walk2','jump','charge1','charge2','fire','hurt','ko'];
+  for(const form of ['base','ssj'])for(const role of roles){
+    const im=new Image();im.src='sprites/'+form+'_'+role+'.png';GOKU_IMGS[form+'_'+role]=im;
+  }
+})();
+function gokuFrame(){
+  const f=P.ssj>0?'ssj':'base';
+  let role='idle1';
+  if(mode==='over')role='ko';
+  else if(P.beamT>0)role='fire';
+  else if(P.charging)role=Math.floor(time*9)%2?'charge2':'charge1';
+  else if(P.hurtT>0)role='hurt';
+  else if(!P.ground)role='jump';
+  else if(keys.left||keys.right||pad.left||pad.right)role=Math.floor(P.walkT*8)%2?'walk2':'walk1';
+  else role=Math.floor(time*1.6)%2?'idle2':'idle1';
+  return GOKU_IMGS[f+'_'+role];
+}
+function drawSprite(img,x,y,face){
+  if(!img||!img.complete||!img.naturalWidth)return;
+  ctx.save();ctx.translate(x,y);if(face<0)ctx.scale(-1,1);
+  ctx.drawImage(img,-32,-64,64,64);
+  ctx.restore();
 }
 
 /* ---------------- audio (tiny synth) ---------------- */
@@ -274,21 +265,17 @@ function shadow(x,y,w,alpha){
 function drawGoku(){
   const moving=P.ground&&(keys.left||keys.right||pad.left||pad.right);
   if(P.ground&&moving)P.walkT+=1/60; else if(P.ground)P.walkT=0;
-  const bob=P.ground?(moving?Math.abs(Math.sin(P.walkT*11))*2:Math.sin(time*2.2)*1.2):0;
-  const frame=(moving&&Math.floor(P.walkT*9)%2===1)?1:0;
-  const img=gokuImg(P,frame);
-  const blink=P.invuln>0&&(Math.floor(time*14)%2===0);
-  // afterimages
+  const img=gokuFrame();
+  const blink=P.invuln>0&&(Math.floor(time*14)%2===0)&&mode!=='over';
   for(const g of ghosts){
     ctx.globalAlpha=Math.max(0,g.t*2.4)*.55;
-    ctx.drawImage(g.img,g.x-16,g.y-40+bob*0,32,40);
+    drawSprite(g.img,g.x,g.y,g.face);
   }
   ctx.globalAlpha=1;
   if(!blink){
-    ctx.drawImage(img,P.x-16,P.y-40-bob,32,40);
-    // charging energy sphere at hands (in front of chest)
+    drawSprite(img,P.x,P.y,P.face);
     if(P.charging||P.beamT>0){
-      const hx=P.x+P.face*15,hy=P.y-24-bob;
+      const hx=P.x+P.face*24,hy=P.y-34;
       const r=P.beamT>0?5+P.beamCharge*.14:P.charge*.16;
       const pulse=1+Math.sin(time*30)*.12;
       ctx.globalAlpha=.4;ctx.fillStyle='#4da3ff';
@@ -299,13 +286,13 @@ function drawGoku(){
       ctx.beginPath();ctx.arc(hx,hy,r*.62*pulse,0,7);ctx.fill();
     }
   }
-  shadow(P.x,P.y,15,clamp(1-(P.y-GROUND)/-140,0,.4)||.34);
+  shadow(P.x,P.y,20,.34);
 }
 function drawEnemy(e){
   const frame=Math.floor(e.animT*7)%2===0?0:1;
   const set=e.brute?'b':'e';
   const img=SPR[set+(frame?'B':'A')+(e.face<0?'f':'')];
-  const w=e.brute?46:30,h=e.brute?46:30;
+  const w=e.brute?56:34,h=e.brute?56:34;
   const hop=e.ground?0:Math.sin(Math.min(1,-e.vy/6)*Math.PI)*3;
   if(e.flashT>0){ctx.globalAlpha=.85;}
   ctx.drawImage(img,e.x-w/2,e.y-h-hop,w,h);
@@ -343,7 +330,7 @@ function aura(dt){
   }
   if(P.charging){
     // sparks converge into the hands
-    const hx=P.x+P.face*15,hy=P.y-24;
+    const hx=P.x+P.face*24,hy=P.y-34;
     for(let i=0;i<2;i++){
       const a=Math.random()*Math.PI*2,r=26+Math.random()*20;
       const sx=P.x+Math.cos(a)*r,sy=P.y-22+Math.sin(a)*r*.7;
@@ -361,7 +348,7 @@ function drawParts(){
 }
 function drawBeam(){
   if(P.beamT<=0)return;
-  const hx=P.x+P.face*15,hy=P.y-24;
+  const hx=P.x+P.face*24,hy=P.y-34;
   const endX=P.face>0?W+10:-10;
   const bw=(4.5+P.beamCharge*.13)*(P.ssj>0?1.45:1);
   const segs=26,len=Math.abs(endX-hx);
@@ -406,7 +393,7 @@ function drawHUD(){
   ctx.fillText('ENEMIES LEFT '+(enemies.length+spawnQueue),W-10,44);
   // charge meter above Goku
   if(P.charging){
-    const w=44,x=P.x-w/2,y=P.y-52;
+    const w=44,x=P.x-w/2,y=P.y-74;
     ctx.fillStyle='#0c0c1c';ctx.fillRect(x-1,y-1,w+2,7);
     ctx.fillStyle='#3a3a55';ctx.fillRect(x,y,w,5);
     ctx.fillStyle=P.charge>=99?'#ffd94a':'#7cc0ff';
@@ -447,9 +434,9 @@ function hurtEnemy(e,dmg,dirx){
 function fireBlast(){
   if(P.blastCd>0||P.en<8)return;
   P.blastCd=.2;P.en-=8;
-  projs.push({x:P.x+P.face*18,y:P.y-26,vx:P.face*(P.ssj>0?8:6.4),t:0});
+  projs.push({x:P.x+P.face*24,y:P.y-33,vx:P.face*(P.ssj>0?8:6.4),t:0});
   blip(P.ssj>0?900:700,240,.14,'square',.1);
-  burst(P.x+P.face*17,P.y-26,4,['#bfe0ff','#4da3ff','#fff'],1.2,.25,2,0);
+  burst(P.x+P.face*24,P.y-33,4,['#bfe0ff','#4da3ff','#fff'],1.2,.25,2,0);
 }
 function startBeam(){
   const cost=20+P.charge*.6;
@@ -457,7 +444,7 @@ function startBeam(){
   P.beamCharge=P.charge;P.beamT=.85+P.charge*.0045;
   if(P.charge>=99&&P.ssj<=0){
     P.ssj=8;flash=.5;shake=Math.max(shake,4);
-    floater(P.x,P.y-58,'SUPER SAIYAN!','#ffd94a');
+    floater(P.x,P.y-72,'SUPER SAIYAN!','#ffd94a');
     burst(P.x,P.y-24,40,['#ffd94a','#fff','#ffb347'],3,.8,3,0);
     blip(220,1400,.5,'sawtooth',.16);
   }else blip(140,900,.3,'sawtooth',.12);
@@ -469,7 +456,7 @@ function fireSpirit(){
   P.en=0;
   const tx=clamp(P.x+P.face*110,60,W-60);
   bomb={x:P.x+P.face*40,y:-26,tx,r:4,t:0};
-  floater(P.x,P.y-58,'SPIRIT BOMB!','#9fd0ff');
+  floater(P.x,P.y-72,'SPIRIT BOMB!','#9fd0ff');
   blip(300,1200,.7,'sine',.14);
 }
 
@@ -504,7 +491,7 @@ function update(dt){
   const spd=(P.ssj>0?3:2.4)*slow;
   if(P.dashT>0){
     P.dashT-=dt;
-    ghosts.push({x:P.x,y:P.y,img:gokuImg(P,P.anim),t:.28});
+    ghosts.push({x:P.x,y:P.y,img:gokuFrame(),face:P.face,t:.28});
     burst(P.x,P.y-4,1,['#9fd0ff','#fff'],.6,.3,2.4,0);
   }else{
     if(left){P.x-=spd;P.face=-1;}
@@ -546,7 +533,7 @@ function update(dt){
       P.charge=clamp(P.charge+dt*95,0,maxCharge);
       chargeSound(true,P.charge/100);
       if(P.charge>=99&&P.ssj<=0){P.ssj=8;flash=Math.max(flash,.4);shake=Math.max(shake,3);
-        floater(P.x,P.y-58,'SUPER SAIYAN!','#ffd94a');
+        floater(P.x,P.y-72,'SUPER SAIYAN!','#ffd94a');
         burst(P.x,P.y-24,34,['#ffd94a','#fff'],2.8,.7,3,0);}
     }
   }else if(P.charging){
@@ -556,7 +543,7 @@ function update(dt){
   }
   if(P.beamT>0){
     P.beamT-=dt;
-    const hx=P.x+P.face*15,hy=P.y-24;
+    const hx=P.x+P.face*24,hy=P.y-34;
     if(Math.random()<.8)spawnPart(hx+P.face*(4+Math.random()*20),hy+(Math.random()-.5)*10,
       P.face*(2+Math.random()*3),(Math.random()-.5)*1.4,.3,['#9fd0ff','#4da3ff','#fff'][(Math.random()*3)|0],2.4,0);
     // damage band
@@ -637,7 +624,7 @@ function update(dt){
   updateFloaters(dt);
   for(let i=ghosts.length-1;i>=0;i--){ghosts[i].t-=dt*1.4;if(ghosts[i].t<=0)ghosts.splice(i,1);}
   for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)enemies.splice(i,1);
-  if(P.hp<=0){mode='over';beamSound(false);chargeSound(false);
+  if(P.hp<=0){mode='over';P.beamT=0;P.charging=false;beamSound(false);chargeSound(false);
     burst(P.x,P.y-20,50,['#f57c1e','#ffd94a','#fff'],3.4,.9,3,1);shake=6;}
 }
 function updateEnemies(dt,calm){
