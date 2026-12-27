@@ -27,10 +27,22 @@ jobs:
 
       - name: Setup Godot export templates
         run: |
-          mkdir -v -p ~/.local/share/godot/export_templates/
-          mkdir -v -p ~/.godot/export_templates/
-          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
-          mv /root/.godot/export_templates/4.3.stable ~/.godot/export_templates/4.3.stable
+          echo "::warning::HOME=$HOME whoami=$(whoami) ls_root_templates=$(ls /root/.local/share/godot/export_templates/ 2>&1 | tr '\n' ';')"
+          SRC=$(find /root "$HOME" -maxdepth 8 -type d -name "4.3.stable" 2>/dev/null | head -1)
+          echo "::warning::templates src found: ${SRC:-NONE}"
+          if [ -z "$SRC" ]; then
+            echo "Templates not in image, downloading from GitHub releases..."
+            curl -L -o /tmp/templates.tpz https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+            unzip -o /tmp/templates.tpz -d /tmp/tpz > /dev/null
+            if [ -d /tmp/tpz/templates ]; then SRC=/tmp/tpz/templates; else SRC=/tmp/tpz; fi
+          fi
+          for DEST in "$HOME/.local/share/godot/export_templates" "$HOME/.godot/export_templates"; do
+            mkdir -p "$DEST"
+            if [ ! -e "$DEST/4.3.stable" ]; then
+              cp -a "$SRC" "$DEST/4.3.stable"
+            fi
+          done
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/ | head -20
 
       - name: Import project
         run: godot --headless --path godot-prototype --import
