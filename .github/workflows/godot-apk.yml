@@ -1,0 +1,95 @@
+name: Godot prototype APK
+
+# Builds the native Godot prototype in godot-prototype/ and publishes
+# the debug APK as a GitHub Release asset (direct install link) plus
+# a workflow artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/fe30b0c9-strada"]
+    paths:
+      - "godot-prototype/**"
+      - ".github/workflows/godot-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android APK (Godot 4.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Godot export templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.godot/export_templates/
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+          mv /root/.godot/export_templates/4.3.stable ~/.godot/export_templates/4.3.stable
+
+      - name: Import project
+        run: godot --headless --path godot-prototype --import
+
+      - name: Headless smoke test (demo drive)
+        run: godot --headless --path godot-prototype --quit-after 300 -- --demo
+
+      - name: Export Android APK (debug)
+        run: |
+          mkdir -v -p build/android
+          godot -v --export-debug "Android" build/android/StradaPrototype.apk
+
+      - name: Verify APK
+        run: ls -lh build/android/ && file build/android/StradaPrototype.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StradaPrototype-Android
+          path: build/android/StradaPrototype.apk
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish APK release
+    needs: build-android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: StradaPrototype-Android
+          path: build/android
+
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: godot-prototype-${{ github.run_number }}
+          name: Strada Godot prototype ${{ github.run_number }}
+          body: |
+            ## Strada — Godot native prototype
+
+            One alpine segment (2.4 km) of Strada rebuilt in Godot 4.3
+            (Compatibility renderer), to test how light the game gets
+            outside the browser on low-end phones.
+
+            ### Install
+            1. Download `StradaPrototype.apk` below.
+            2. Allow "install from unknown sources" for your browser
+               when prompted.
+            3. Open the APK and install.
+
+            ### Controls
+            On-screen buttons (LEFT / RIGHT / GAS / BRAKE) on touch
+            screens; WASD / arrows on desktop, R to reset.
+
+            ### Quality buttons (top-right)
+            - **Low** — 0.65 render scale, no shadows, 35% trees
+            - **Auto** — starts at 0.85 and steps down if FPS stays low
+            - **High** — full scale, shadows, all trees
+
+            The HUD (top-left) shows FPS / draw calls / triangles —
+            please report the FPS seen on **Low**, that is the number
+            this prototype exists to measure.
+          files: build/android/StradaPrototype.apk
