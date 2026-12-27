@@ -18,18 +18,30 @@ const TREE_COUNT := 1400
 const ROCK_COUNT := 260
 
 
-func build(parent: Node3D, road) -> Dictionary:
+func build(parent: Node3D, road, progress: Callable = Callable()) -> Dictionary:
 	var stats := {}
+	_emit(progress, "Building terrain...")
 	stats["terrain_tris"] = _build_terrain(parent, road)
+	_emit(progress, "Building road...")
 	stats["road_tris"] = _build_road(parent, road)
+	_emit(progress, "Planting trees...")
 	var trees := _build_trees(parent, road)
 	stats["trees"] = trees
 	stats["tree_count"] = TREE_COUNT
+	_emit(progress, "Scattering rocks and posts...")
 	stats["rocks"] = _build_rocks(parent, road)
 	_build_posts(parent, road)
+	_emit(progress, "Building village...")
 	_build_village(parent, road)
+	_emit(progress, "Raising mountains...")
 	_build_mountains(parent, road)
+	_emit(progress, "World built")
 	return stats
+
+
+func _emit(progress: Callable, msg: String) -> void:
+	if progress.is_valid():
+		progress.call(msg)
 
 
 # ---------------------------------------------------------------- helpers
@@ -182,7 +194,7 @@ func _asphalt_texture() -> ImageTexture:
 
 
 func _build_road(parent: Node3D, road) -> int:
-	var rows := road.SAMPLE_COUNT
+	var rows := road.sample_count
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := 0
@@ -190,21 +202,21 @@ func _build_road(parent: Node3D, road) -> int:
 	var prev_r := Vector3.ZERO
 	var prev_s := 0.0
 	for i in range(rows):
-		var smp: Dictionary = road.sample_at(float(i) * road.SAMPLE_STEP)
+		var smp: Dictionary = road.sample_at(float(i) * road.sample_step)
 		var center: Vector3 = smp["center"]
 		var side: Vector3 = smp["side"]
-		var half := road.ROAD_HALF_WIDTH
+		var half := road.road_half_width
 		var l := center - side * half + Vector3(0.0, 0.03, 0.0)
 		var r := center + side * half + Vector3(0.0, 0.03, 0.0)
 		if i > 0:
-			var s_here := float(i) * road.SAMPLE_STEP
+			var s_here := float(i) * road.sample_step
 			# left_i, right_i, left_next... triangles (a,b,c),(b,d,c)
 			# with a=prev_l, b=prev_r, c=l, d=r gives up normals.
 			_quad_uv(st, prev_l, prev_r, l, r, prev_s, s_here)
 			tris += 2
 		prev_l = l
 		prev_r = r
-		prev_s = float(i) * road.SAMPLE_STEP
+		prev_s = float(i) * road.sample_step
 	var mesh := st.commit()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = _asphalt_texture()
@@ -295,7 +307,7 @@ func _build_trees(parent: Node3D, road) -> MultiMesh:
 	var guard := 0
 	while transforms.size() < TREE_COUNT and guard < TREE_COUNT * 6:
 		guard += 1
-		var s := rng.randf_range(15.0, road.LENGTH - 15.0)
+		var s := rng.randf_range(15.0, road.length - 15.0)
 		var sign := 1.0 if rng.randf() < 0.5 else -1.0
 		var lat := sign * (8.0 + pow(rng.randf(), 1.5) * 75.0)
 		var smp: Dictionary = road.sample_at(s)
@@ -313,7 +325,7 @@ func _build_rocks(parent: Node3D, road) -> MultiMesh:
 	rng.seed = 777
 	var transforms: Array[Transform3D] = []
 	for i in range(ROCK_COUNT):
-		var s := rng.randf_range(10.0, road.LENGTH - 10.0)
+		var s := rng.randf_range(10.0, road.length - 10.0)
 		var sign := 1.0 if rng.randf() < 0.5 else -1.0
 		var lat := sign * rng.randf_range(5.5, 70.0)
 		var smp: Dictionary = road.sample_at(s)
@@ -331,7 +343,7 @@ func _build_posts(parent: Node3D, road) -> void:
 	var tip_transforms: Array[Transform3D] = []
 	var s := 8.0
 	var toggle := 1.0
-	while s < road.LENGTH - 8.0:
+	while s < road.length - 8.0:
 		var lat := toggle * 4.3
 		var smp: Dictionary = road.sample_at(s)
 		var pos: Vector3 = smp["center"] + smp["side"] * lat
@@ -427,7 +439,7 @@ func _build_mountains(parent: Node3D, road) -> void:
 	for i in range(9):
 		var s := 120.0 + float(i) * 270.0 + rng.randf_range(-40.0, 40.0)
 		var lat := (170.0 + rng.randf_range(0.0, 80.0)) * (1.0 if i % 2 == 0 else -1.0)
-		var smp: Dictionary = road.sample_at(clampf(s, 0.0, road.LENGTH))
+		var smp: Dictionary = road.sample_at(clampf(s, 0.0, road.length))
 		var pos: Vector3 = smp["center"] + smp["side"] * lat
 		var height := rng.randf_range(90.0, 150.0)
 		var radius := rng.randf_range(55.0, 95.0)

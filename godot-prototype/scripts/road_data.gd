@@ -12,6 +12,13 @@ const SAMPLE_COUNT := 601 # 0..2400 m
 const LENGTH := 2400.0
 const ROAD_HALF_WIDTH := 3.6
 
+# Instance mirrors of the consts above: other scripts read these
+# (script constants are not reliably accessible through an instance).
+var length := LENGTH
+var sample_count := SAMPLE_COUNT
+var sample_step := SAMPLE_STEP
+var road_half_width := ROAD_HALF_WIDTH
+
 var centers: Array[Vector3] = []
 var tangents: Array[Vector3] = []
 var sides: Array[Vector3] = []

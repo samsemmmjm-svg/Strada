@@ -20,6 +20,7 @@ var speed := 0.0
 var steer_input := 0.0 # + = left (A / <), - = right (D / >)
 var throttle_input := 0.0
 var brake_input := 0.0
+var max_speed := MAX_SPEED
 var auto_demo := false
 var run_time := 0.0
 var last_finish_time := 0.0
@@ -52,7 +53,7 @@ func speed_kmh() -> float:
 func progress() -> float:
 	if road == null:
 		return 0.0
-	return clampf(s / road.LENGTH, 0.0, 1.0)
+	return clampf(s / road.length, 0.0, 1.0)
 
 
 func set_headlight(on: bool) -> void:
@@ -214,11 +215,11 @@ func step(dt: float) -> void:
 		heading_offset *= 0.3
 		speed = move_toward(speed, 0.0, 25.0 * dt)
 
-	if s >= road.LENGTH - 15.0 and not finished:
+	if s >= road.length - 15.0 and not finished:
 		finished = true
 		last_finish_time = run_time
 		print("[proto] segment finished in %.1f s" % run_time)
-	if s > road.LENGTH - 5.0:
+	if s > road.length - 5.0:
 		reset_run()
 
 	var smp: Dictionary = road.sample_at(s)

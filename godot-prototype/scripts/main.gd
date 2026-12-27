@@ -34,19 +34,36 @@ var touch_brake := false
 
 var stats_label: Label
 var speed_label: Label
+var status_label: Label
+var world_built := false
 var quality_buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	# Environment, camera and HUD come first; the world itself is
+	# built on the next idle frame. Even if world building ever failed
+	# on a device, the player would see the sky, the HUD and the
+	# build-status line instead of a bare clear-colour screen.
 	road = RoadScript.new()
-	var builder = WorldBuilderScript.new()
-	var stats: Dictionary = builder.build(self, road)
-	trees_mm = stats["trees"]
-	tree_total = int(stats["tree_count"])
-
 	_build_environment()
 	_build_sun()
 	_build_camera()
+	_build_hud()
+	call_deferred("_build_world")
+
+
+func _on_build_progress(msg: String) -> void:
+	if status_label != null:
+		status_label.text = msg
+	print("[proto] build: " + msg)
+
+
+func _build_world() -> void:
+	var builder = WorldBuilderScript.new()
+	var stats: Dictionary = builder.build(self, road, _on_build_progress)
+	trees_mm = stats["trees"]
+	tree_total = int(stats["tree_count"])
+
 
 	car = Node3D.new()
 	car.name = "Car"
@@ -64,18 +81,20 @@ func _ready() -> void:
 		demo = true
 	car.auto_demo = demo
 
-	_build_hud()
-
+	world_built = true
 	var initial := 0
 	if not OS.has_feature("android"):
 		initial = 2
 	apply_quality(initial)
 	_update_camera(0.0, true)
 	_update_hud(0.0)
+	if status_label != null:
+		status_label.visible = false
 	print("[proto] built segment: terrain_tris=%d road_tris=%d trees=%d rocks=%d demo=%s" % [
 		int(stats["terrain_tris"]), int(stats["road_tris"]), tree_total, 260, str(demo)])
 	if demo:
 		print("[proto] demo drive active (headless or --demo)")
+	print("[proto] READY")
 
 
 func _build_environment() -> void:
@@ -127,6 +146,12 @@ func _build_camera() -> void:
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	_frames += 1
+	if not world_built:
+		_hud_timer += dt
+		if _hud_timer >= 0.15:
+			_hud_timer = 0.0
+			_update_hud(dt)
+		return
 
 	# --- inputs (keyboard + on-screen touch buttons) ---
 	var steer := 0.0
@@ -171,6 +196,8 @@ func _process(delta: float) -> void:
 
 
 func _update_camera(dt: float, snap: bool) -> void:
+	if car == null:
+		return
 	var f: Vector3 = car.forward_vector()
 	var car_pos: Vector3 = car.global_position
 	var target_pos := car_pos - f * 9.0 + Vector3.UP * 3.4
@@ -183,7 +210,7 @@ func _update_camera(dt: float, snap: bool) -> void:
 	if camera.global_position.distance_squared_to(look_target) > 0.01:
 		camera.look_at(look_target, Vector3.UP)
 	if not snap:
-		var target_fov := 60.0 + 14.0 * clampf(car.speed / car.MAX_SPEED, 0.0, 1.0)
+		var target_fov := 60.0 + 14.0 * clampf(car.speed / car.max_speed, 0.0, 1.0)
 		camera.fov = lerpf(camera.fov, target_fov, clampf(dt * 2.0, 0.0, 1.0))
 
 
@@ -258,6 +285,23 @@ func _build_hud() -> void:
 	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.add_child(speed_label)
 
+	# Build-status line (top-centre), hidden once the world is ready.
+	status_label = Label.new()
+	status_label.text = "Building world..."
+	status_label.add_theme_font_size_override("font_size", 20)
+	status_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	status_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.65))
+	status_label.anchor_left = 0.5
+	status_label.anchor_right = 0.5
+	status_label.anchor_top = 0.0
+	status_label.anchor_bottom = 0.0
+	status_label.offset_left = -280.0
+	status_label.offset_right = 280.0
+	status_label.offset_top = 14.0
+	status_label.offset_bottom = 50.0
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(status_label)
+
 	# Touch driving buttons.
 	_add_touch_button(layer, "<", 0.0, 1.0, 16.0, -96.0, "left")
 	_add_touch_button(layer, ">", 0.0, 1.0, 108.0, -96.0, "right")
@@ -307,7 +351,8 @@ func _set_touch(key: String, pressed: bool) -> void:
 
 
 func _on_reset_pressed() -> void:
-	car.reset_run()
+	if car != null:
+		car.reset_run()
 
 
 func _apply_quality_mode(mode: int) -> void:
@@ -323,7 +368,8 @@ func apply_quality(mode: int) -> void:
 			sun.shadow_enabled = false
 			if trees_mm != null:
 				trees_mm.visible_instance_count = int(float(tree_total) * 0.35)
-			car.set_headlight(false)
+			if car != null:
+				car.set_headlight(false)
 		1:
 			qname = "Auto"
 			auto_scale = 0.85
@@ -331,21 +377,28 @@ func apply_quality(mode: int) -> void:
 			sun.shadow_enabled = false
 			if trees_mm != null:
 				trees_mm.visible_instance_count = int(float(tree_total) * 0.65)
-			car.set_headlight(false)
+			if car != null:
+				car.set_headlight(false)
 		2:
 			qname = "High"
 			get_viewport().scaling_3d_scale = 1.0
 			sun.shadow_enabled = true
 			if trees_mm != null:
 				trees_mm.visible_instance_count = tree_total
-			car.set_headlight(true)
+			if car != null:
+				car.set_headlight(true)
 	for i in range(quality_buttons.size()):
 		quality_buttons[i].disabled = (i == mode)
 	print("[proto] quality = %s" % qname)
 
 
 func _update_hud(_dt: float) -> void:
-	if stats_label == null or car == null:
+	if stats_label == null:
+		return
+	if car == null:
+		stats_label.text = "Strada \u2014 Godot prototype\nBuilding world, please wait..."
+		if speed_label != null:
+			speed_label.text = ""
 		return
 	var fps := Engine.get_frames_per_second()
 	var draws := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
