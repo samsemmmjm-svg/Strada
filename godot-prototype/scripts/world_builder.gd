@@ -138,11 +138,11 @@ func _build_terrain(parent: Node3D, road) -> int:
 		var smp: Dictionary = road.sample_at(s)
 		var center: Vector3 = smp["center"]
 		var side: Vector3 = smp["side"]
-		var base := road.elevation_at(s)
+		var base: float = road.elevation_at(s)
 		var row_pos: Array[Vector3] = []
 		var row_col: Array[Color] = []
 		for lat in TERRAIN_LATS:
-			var y := road.terrain_height(s, lat)
+			var y: float = road.terrain_height(s, lat)
 			row_pos.append(center + side * lat + Vector3(0.0, y - center.y, 0.0))
 			row_col.append(_terrain_color(s, lat, y, base))
 		positions.append(row_pos)
@@ -194,7 +194,7 @@ func _asphalt_texture() -> ImageTexture:
 
 
 func _build_road(parent: Node3D, road) -> int:
-	var rows := road.sample_count
+	var rows: int = road.sample_count
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := 0
@@ -205,11 +205,11 @@ func _build_road(parent: Node3D, road) -> int:
 		var smp: Dictionary = road.sample_at(float(i) * road.sample_step)
 		var center: Vector3 = smp["center"]
 		var side: Vector3 = smp["side"]
-		var half := road.road_half_width
-		var l := center - side * half + Vector3(0.0, 0.03, 0.0)
-		var r := center + side * half + Vector3(0.0, 0.03, 0.0)
+		var half: float = road.road_half_width
+		var l: Vector3 = center - side * half + Vector3(0.0, 0.03, 0.0)
+		var r: Vector3 = center + side * half + Vector3(0.0, 0.03, 0.0)
 		if i > 0:
-			var s_here := float(i) * road.sample_step
+			var s_here: float = float(i) * road.sample_step
 			# left_i, right_i, left_next... triangles (a,b,c),(b,d,c)
 			# with a=prev_l, b=prev_r, c=l, d=r gives up normals.
 			_quad_uv(st, prev_l, prev_r, l, r, prev_s, s_here)
@@ -307,7 +307,7 @@ func _build_trees(parent: Node3D, road) -> MultiMesh:
 	var guard := 0
 	while transforms.size() < TREE_COUNT and guard < TREE_COUNT * 6:
 		guard += 1
-		var s := rng.randf_range(15.0, road.length - 15.0)
+		var s: float = rng.randf_range(15.0, road.length - 15.0)
 		var sign := 1.0 if rng.randf() < 0.5 else -1.0
 		var lat := sign * (8.0 + pow(rng.randf(), 1.5) * 75.0)
 		var smp: Dictionary = road.sample_at(s)
@@ -325,7 +325,7 @@ func _build_rocks(parent: Node3D, road) -> MultiMesh:
 	rng.seed = 777
 	var transforms: Array[Transform3D] = []
 	for i in range(ROCK_COUNT):
-		var s := rng.randf_range(10.0, road.length - 10.0)
+		var s: float = rng.randf_range(10.0, road.length - 10.0)
 		var sign := 1.0 if rng.randf() < 0.5 else -1.0
 		var lat := sign * rng.randf_range(5.5, 70.0)
 		var smp: Dictionary = road.sample_at(s)

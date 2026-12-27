@@ -226,7 +226,7 @@ func step(dt: float) -> void:
 	var center: Vector3 = smp["center"]
 	var side: Vector3 = smp["side"]
 	var tangent: Vector3 = smp["tangent"]
-	var ground_y := road.terrain_height(s, lateral)
+	var ground_y: float = road.terrain_height(s, lateral)
 	var pos := center + side * lateral
 	pos.y = ground_y + 0.36
 
