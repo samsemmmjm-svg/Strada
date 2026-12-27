@@ -65,12 +65,12 @@ jobs:
           echo "::warning::java= $(which java 2>&1) keystore_ls= $(ls /root/.android/ 2>&1 | tr '\n' ';')"
           echo "::warning::settings_android= $(grep -i android $HOME/.config/godot/editor_settings-4.3.tres 2>&1 | tr '\n' ';')"
           set +e
-          godot --headless -v --export-debug "Android" build/android/StradaPrototype.apk > export.log 2>&1
+          timeout 600 godot --headless -v --export-debug "Android" build/android/StradaPrototype.apk > export.log 2>&1
           code=$?
           set -e
-          echo "::warning::export exit=$code ls= $(ls -lh build/android/ 2>&1 | tr '\n' ';')"
+          echo "::warning::export exit=$code ls= $(ls -lh build/android/ 2>&1 | tr '\n' ';') loglines= $(wc -l < export.log)"
           if [ $code -ne 0 ]; then
-            tail -50 export.log | while IFS= read -r line; do echo "::error::$line"; done
+            tail -80 export.log | while IFS= read -r line; do echo "::error::$line"; done
             exit $code
           fi
           tail -20 export.log
