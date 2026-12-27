@@ -31,6 +31,10 @@ func build(parent: Node3D, road, progress: Callable = Callable()) -> Dictionary:
 	_emit(progress, "Scattering rocks and posts...")
 	stats["rocks"] = _build_rocks(parent, road)
 	_build_posts(parent, road)
+	_emit(progress, "Fitting guardrails...")
+	_build_guardrails(parent, road)
+	_emit(progress, "Laying wet patches...")
+	_build_puddles(parent, road)
 	_emit(progress, "Building village...")
 	_build_village(parent, road)
 	_emit(progress, "Raising mountains...")
@@ -220,7 +224,7 @@ func _build_road(parent: Node3D, road) -> int:
 	var mesh := st.commit()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = _asphalt_texture()
-	mat.roughness = 0.96
+	mat.roughness = 0.55 # wet sheen: sky reflections on damp asphalt
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
@@ -360,70 +364,475 @@ func _build_posts(parent: Node3D, road) -> void:
 	_scatter(parent, "PostTips", tip_mesh, _mat(Color(0.85, 0.16, 0.1), 0.6), tip_transforms, false)
 
 
+
+# ---------------------------------------------------------------- guardrails
+
+func _build_guardrails(parent: Node3D, road) -> void:
+	var rail_mesh := BoxMesh.new()
+	rail_mesh.size = Vector3(0.06, 0.28, 4.05)
+	var rail_xforms: Array[Transform3D] = []
+	var post_xforms: Array[Transform3D] = []
+	var s := 2.0
+	while s < road.length - 2.0:
+		var smp: Dictionary = road.sample_at(s)
+		var center: Vector3 = smp["center"]
+		var side: Vector3 = smp["side"]
+		var heading: float = smp["heading"]
+		var basis := Basis(Vector3.UP, -heading)
+		for sign in [-1.0, 1.0]:
+			var pos: Vector3 = center + side * (sign * 4.45)
+			pos.y = road.elevation_at(s) + 0.62
+			rail_xforms.append(Transform3D(basis, pos))
+			if int(s) % 8 < 4:
+				var ppos: Vector3 = center + side * (sign * 4.45)
+				ppos.y = road.elevation_at(s) + 0.29
+				post_xforms.append(Transform3D(Basis.IDENTITY, ppos))
+		s += 4.0
+	_scatter(parent, "Guardrails", rail_mesh, _mat(Color(0.62, 0.65, 0.68), 0.35, 0.85), rail_xforms, false)
+	var post_mesh := BoxMesh.new()
+	post_mesh.size = Vector3(0.12, 0.62, 0.12)
+	_scatter(parent, "GuardrailPosts", post_mesh, _mat(Color(0.35, 0.36, 0.38), 0.6, 0.6), post_xforms, false)
+
+
+func _build_puddles(parent: Node3D, road) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.012
+	disc.radial_segments = 20
+	var xforms: Array[Transform3D] = []
+	for i in range(52):
+		var s: float = rng.randf_range(20.0, road.length - 20.0)
+		var lat: float = rng.randf_range(-2.6, 2.6)
+		var smp: Dictionary = road.sample_at(s)
+		var pos: Vector3 = smp["center"] + smp["side"] * lat
+		pos.y = road.elevation_at(s) + 0.045
+		var ang: float = rng.randf_range(0.0, TAU)
+		var sx: float = rng.randf_range(0.8, 2.6)
+		var sz: float = rng.randf_range(0.8, 2.0)
+		var basis := Basis(Vector3.UP, ang).scaled(Vector3(sx, 1.0, sz))
+		xforms.append(Transform3D(basis, pos))
+	var mat := _mat(Color(0.10, 0.13, 0.18), 0.08, 0.1)
+	_scatter(parent, "Puddles", disc, mat, xforms, false)
+
 # ---------------------------------------------------------------- village
+
+func _fill_rect(img: Image, x0: int, y0: int, w: int, h: int, col: Color) -> void:
+	var x1: int = mini(x0 + w, img.get_width())
+	var y1: int = mini(y0 + h, img.get_height())
+	for yy in range(maxi(y0, 0), y1):
+		for xx in range(maxi(x0, 0), x1):
+			img.set_pixel(xx, yy, col)
+
+
+func _mat_tex(tex: Texture2D, roughness: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.roughness = roughness
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return m
+
+
+func _noise_texture(size: int, base: Color, streaks: bool) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in range(size):
+		for x in range(size):
+			var n: float = _hash2(float(x) * 0.33, float(y) * 0.33)
+			var col: Color = base * (0.84 + n * 0.28)
+			if streaks and _hash2(float(x) * 2.1, 7.0) > 0.78:
+				col = col * 0.82
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _stone_texture() -> ImageTexture:
+	var size := 96
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in range(size):
+		var row: int = y / 9
+		var joint_off: int = (row % 2) * 14
+		for x in range(size):
+			var col: Color
+			if y % 9 == 0 or (x + joint_off) % 28 == 0:
+				col = Color8(52, 48, 44)
+			else:
+				var block: int = (x + joint_off) / 28
+				var shade: float = 0.45 + _hash2(float(block), float(row)) * 0.22
+				col = Color(shade, shade * 0.98, shade * 0.93)
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _roof_texture() -> ImageTexture:
+	var size := 128
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in range(size):
+		var row: int = y / 10
+		var off: int = (row % 2) * 8
+		for x in range(size):
+			var block: int = (x + off) / 16
+			var shade: float = 0.82 + _hash2(float(block), float(row)) * 0.32
+			var col: Color = Color(0.60, 0.31, 0.19) * shade
+			if y % 10 == 9:
+				col = col * 0.55
+			if (x + off) % 16 == 0:
+				col = col * 0.75
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _facade_texture(base: Color, floors: int, cols: int) -> ImageTexture:
+	var size := 192
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	for y in range(size):
+		for x in range(size):
+			var n: float = _hash2(float(x) * 0.3, float(y) * 0.3)
+			img.set_pixel(x, y, base * (0.85 + n * 0.26))
+	# stone band along the bottom
+	for y in range(size - 34, size):
+		var row: int = y / 9
+		var joint_off: int = (row % 2) * 14
+		for x in range(size):
+			var col: Color
+			if y % 9 == 0 or (x + joint_off) % 28 == 0:
+				col = Color8(52, 48, 44)
+			else:
+				var block: int = (x + joint_off) / 28
+				var shade: float = 0.42 + _hash2(float(block) + 3.0, float(row)) * 0.2
+				col = Color(shade, shade * 0.98, shade * 0.93)
+			img.set_pixel(x, y, col)
+	# windows with shutters
+	var win_w := 22
+	var win_h := 34
+	var top_area := size - 78
+	var shutter := Color8(74, 52, 34)
+	var frame := Color8(233, 231, 224)
+	var glass := Color8(30, 40, 54)
+	for f in range(floors):
+		var wy: int = 14 + f * (top_area / maxi(floors, 1))
+		for c in range(cols):
+			var wx: int = 14 + c * ((size - 28) / maxi(cols, 1))
+			_fill_rect(img, wx - 10, wy - 2, 8, win_h + 4, shutter)
+			_fill_rect(img, wx + win_w + 2, wy - 2, 8, win_h + 4, shutter)
+			_fill_rect(img, wx - 2, wy - 2, win_w + 4, win_h + 4, frame)
+			_fill_rect(img, wx, wy, win_w, win_h, glass)
+			_fill_rect(img, wx + 3, wy + 3, 5, win_h - 8, Color8(62, 78, 98))
+			_fill_rect(img, wx + win_w / 2 - 1, wy, 2, win_h, frame)
+			_fill_rect(img, wx, wy + win_h / 2 - 1, win_w, 2, frame)
+			_fill_rect(img, wx - 3, wy + win_h + 2, win_w + 6, 4, Color8(150, 146, 138))
+			if _hash2(float(f * 7 + 1), float(c * 13 + 2)) > 0.55:
+				_fill_rect(img, wx - 2, wy + win_h - 5, win_w + 4, 6, Color8(74, 52, 34))
+				var dx := 2
+				while dx < win_w:
+					_fill_rect(img, wx + dx, wy + win_h - 8, 3, 3, Color8(205, 70, 80))
+					_fill_rect(img, wx + dx, wy + win_h - 7, 2, 2, Color8(226, 120, 130))
+					dx += 6
+	# arched door at the bottom centre
+	var door_w := 28
+	var door_x: int = size / 2 - door_w / 2
+	var door_bottom := size - 34
+	var door_top := door_bottom - 56
+	var door_col := Color8(66, 42, 26)
+	var cy: int = door_top + 14
+	for yy in range(door_top, cy):
+		var dy: float = float(yy - cy)
+		var halfw: int = int(sqrt(maxf(0.0, 196.0 - dy * dy)))
+		_fill_rect(img, size / 2 - halfw, yy, halfw * 2, 1, door_col)
+	_fill_rect(img, door_x, cy, door_w, door_bottom - cy, door_col)
+	_fill_rect(img, door_x - 3, door_top + 4, door_w + 6, 4, Color8(150, 146, 138))
+	_fill_rect(img, door_x + door_w - 8, door_bottom - 26, 4, 4, Color8(210, 170, 60))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _sign_arrow_texture() -> ImageTexture:
+	var img := Image.create(128, 64, false, Image.FORMAT_RGB8)
+	var blue := Color8(14, 56, 138)
+	var white := Color8(240, 242, 244)
+	for y in range(64):
+		for x in range(128):
+			img.set_pixel(x, y, blue)
+	_fill_rect(img, 3, 3, 122, 3, white)
+	_fill_rect(img, 3, 58, 122, 3, white)
+	_fill_rect(img, 3, 3, 3, 58, white)
+	_fill_rect(img, 122, 3, 3, 58, white)
+	_fill_rect(img, 16, 27, 62, 10, white)
+	for yy in range(13, 51):
+		var t: float = absf(float(yy) - 32.0) / 19.0
+		var x_end: int = 106 - int(t * 28.0)
+		if x_end > 78:
+			_fill_rect(img, 78, yy, x_end - 78, 1, white)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _speed_sign_texture() -> ImageTexture:
+	var img := Image.create(128, 128, false, Image.FORMAT_RGB8)
+	for y in range(128):
+		for x in range(128):
+			var dx: float = float(x - 64)
+			var dy: float = float(y - 64)
+			var d: float = sqrt(dx * dx + dy * dy)
+			var col: Color
+			if d < 50.0:
+				col = Color8(244, 244, 240)
+			elif d < 62.0:
+				col = Color8(198, 32, 32)
+			else:
+				col = Color8(40, 40, 44)
+			img.set_pixel(x, y, col)
+	var d3 := ["01110", "10001", "00010", "00110", "00001", "10001", "01110"]
+	var d0 := ["01110", "10001", "10011", "10101", "11001", "10001", "01110"]
+	var ink := Color8(20, 20, 22)
+	for pat_i in range(2):
+		var pat: Array = d3 if pat_i == 0 else d0
+		var x0: int = 40 if pat_i == 0 else 68
+		for r in range(7):
+			var row_str: String = pat[r]
+			for c in range(5):
+				if row_str[c] == "1":
+					_fill_rect(img, x0 + c * 4, 38 + r * 4, 4, 4, ink)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
 
 func _build_village(parent: Node3D, road) -> void:
 	var root := Node3D.new()
-	root.name = "Village"
+	root.name = "VillageV2"
 	parent.add_child(root)
-	var wall_colors := [
-		Color(0.88, 0.82, 0.70), Color(0.82, 0.62, 0.42), Color(0.90, 0.86, 0.78),
-		Color(0.78, 0.58, 0.40), Color(0.86, 0.78, 0.64), Color(0.80, 0.66, 0.50),
-		Color(0.88, 0.80, 0.68),
+
+	var combos: Array = [
+		[Color8(224, 178, 92), 3, 3],
+		[Color8(232, 222, 198), 2, 3],
+		[Color8(216, 150, 128), 3, 2],
+		[Color8(196, 138, 96), 2, 2],
 	]
-	var spots := [
-		[1120.0, -11.0], [1165.0, -13.5], [1210.0, -11.5], [1255.0, -14.0],
-		[1145.0, 12.0], [1200.0, 13.5], [1260.0, 11.5],
-	]
-	var roof_mat := _mat(Color(0.42, 0.26, 0.16), 0.95)
+	var plaster_mats: Array = []
+	var facade_mats: Array = []
+	for combo in combos:
+		var base_col: Color = combo[0]
+		var fl: int = combo[1]
+		var cl: int = combo[2]
+		plaster_mats.append(_mat_tex(_noise_texture(96, base_col, true), 0.95))
+		facade_mats.append(_mat_tex(_facade_texture(base_col, fl, cl), 0.95))
+	var stone_mat := _mat_tex(_stone_texture(), 1.0)
+	var roof_mat := _mat_tex(_roof_texture(), 0.9)
+	var dark_mat := _mat(Color(0.16, 0.13, 0.10), 0.8)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var spots: Array = []
+	var s_val := 1045.0
+	var side_sign := -1.0
+	while s_val < 1420.0:
+		var ss: float = s_val + rng.randf_range(-8.0, 8.0)
+		var ll: float = side_sign * rng.randf_range(10.5, 14.5)
+		spots.append([ss, ll])
+		s_val += rng.randf_range(38.0, 58.0)
+		side_sign = -side_sign
+
 	for idx in range(spots.size()):
-		var s: float = spots[idx][0]
-		var lat: float = spots[idx][1]
+		var spot: Array = spots[idx]
+		var hs: float = spot[0]
+		var hlat: float = spot[1]
+		var combo_idx: int = idx % 4
+		var floors_now: int = combos[combo_idx][1]
+		var wdt: float = rng.randf_range(6.0, 9.0)
+		var dep: float = rng.randf_range(5.0, 6.5)
+		var hgt: float = float(floors_now) * 2.9 + 0.7
+
 		var house := Node3D.new()
-		var smp: Dictionary = road.sample_at(s)
-		var pos: Vector3 = smp["center"] + smp["side"] * lat
-		pos.y = road.terrain_height(s, lat)
+		var smp: Dictionary = road.sample_at(hs)
+		var pos: Vector3 = smp["center"] + smp["side"] * hlat
+		pos.y = road.terrain_height(hs, hlat)
 		house.position = pos
-		house.rotation.y = -float(smp["heading"]) + (0.0 if lat < 0.0 else PI)
+		house.rotation.y = -float(smp["heading"]) + (0.0 if hlat < 0.0 else PI)
 		root.add_child(house)
+
 		var walls := MeshInstance3D.new()
 		var wall_mesh := BoxMesh.new()
-		wall_mesh.size = Vector3(5.0, 3.0, 4.0)
+		wall_mesh.size = Vector3(wdt, hgt, dep)
 		walls.mesh = wall_mesh
-		walls.material_override = _mat(wall_colors[idx % wall_colors.size()], 0.95)
-		walls.position = Vector3(0.0, 1.5, 0.0)
+		walls.material_override = plaster_mats[combo_idx]
+		walls.position = Vector3(0.0, hgt * 0.5, 0.0)
 		house.add_child(walls)
-		for side_sign in [-1.0, 1.0]:
+
+		var base_mi := MeshInstance3D.new()
+		var base_mesh := BoxMesh.new()
+		base_mesh.size = Vector3(wdt + 0.18, 1.15, dep + 0.18)
+		base_mi.mesh = base_mesh
+		base_mi.material_override = stone_mat
+		base_mi.position = Vector3(0.0, 0.57, 0.0)
+		house.add_child(base_mi)
+
+		var facade := MeshInstance3D.new()
+		var facade_mesh := BoxMesh.new()
+		facade_mesh.size = Vector3(wdt * 0.97, hgt * 0.96, 0.10)
+		facade.mesh = facade_mesh
+		facade.material_override = facade_mats[combo_idx]
+		facade.position = Vector3(0.0, hgt * 0.5 + 0.08, dep * 0.5 + 0.04)
+		house.add_child(facade)
+
+		for sgn in [-1.0, 1.0]:
 			var slab := MeshInstance3D.new()
 			var slab_mesh := BoxMesh.new()
-			slab_mesh.size = Vector3(3.3, 0.12, 4.6)
+			slab_mesh.size = Vector3(wdt * 0.62, 0.14, dep + 0.8)
 			slab.mesh = slab_mesh
 			slab.material_override = roof_mat
-			slab.position = Vector3(side_sign * 1.35, 3.55, 0.0)
-			slab.rotation.z = -side_sign * 0.62
+			slab.position = Vector3(sgn * wdt * 0.26, hgt + 0.82, 0.0)
+			slab.rotation.z = -sgn * 0.62
 			house.add_child(slab)
+
 		var chimney := MeshInstance3D.new()
 		var ch_mesh := BoxMesh.new()
-		ch_mesh.size = Vector3(0.5, 1.1, 0.5)
+		ch_mesh.size = Vector3(0.55, 1.25, 0.55)
 		chimney.mesh = ch_mesh
-		chimney.material_override = _mat(Color(0.55, 0.45, 0.38), 1.0)
-		chimney.position = Vector3(1.2, 4.2, 0.8)
+		chimney.material_override = stone_mat
+		chimney.position = Vector3(wdt * 0.22, hgt + 1.15, dep * 0.2)
 		house.add_child(chimney)
-		# Warm windows facing the road (local +Z after yaw choice).
-		var win_mat := StandardMaterial3D.new()
-		win_mat.albedo_color = Color(1.0, 0.8, 0.45)
-		win_mat.emission_enabled = true
-		win_mat.emission = Color(1.0, 0.75, 0.4)
-		win_mat.emission_energy_multiplier = 1.6
-		for wx in [-1.3, 1.3]:
-			var win := MeshInstance3D.new()
-			var win_mesh := BoxMesh.new()
-			win_mesh.size = Vector3(0.9, 1.0, 0.06)
-			win.mesh = win_mesh
-			win.material_override = win_mat
-			win.position = Vector3(wx, 1.6, 2.02)
-			win.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			house.add_child(win)
+
+		if idx % 2 == 0:
+			var balc_x: float = -wdt * 0.18
+			var balc_z: float = dep * 0.5 + 0.45
+			var balc := MeshInstance3D.new()
+			var balc_mesh := BoxMesh.new()
+			balc_mesh.size = Vector3(2.3, 0.12, 0.85)
+			balc.mesh = balc_mesh
+			balc.material_override = stone_mat
+			balc.position = Vector3(balc_x, 3.1, balc_z)
+			house.add_child(balc)
+			var rail_top := MeshInstance3D.new()
+			var rail_mesh := BoxMesh.new()
+			rail_mesh.size = Vector3(2.3, 0.05, 0.05)
+			rail_top.mesh = rail_mesh
+			rail_top.material_override = dark_mat
+			rail_top.position = Vector3(balc_x, 3.95, balc_z + 0.4)
+			house.add_child(rail_top)
+			for bx in [-1.05, -0.35, 0.35, 1.05]:
+				var bar := MeshInstance3D.new()
+				var bar_mesh := BoxMesh.new()
+				bar_mesh.size = Vector3(0.045, 0.8, 0.045)
+				bar.mesh = bar_mesh
+				bar.material_override = dark_mat
+				bar.position = Vector3(balc_x + bx, 3.52, balc_z + 0.4)
+				house.add_child(bar)
+
+	_build_village_signs(root, road)
+	_build_village_lamps(root, road)
+
+
+func _build_village_signs(parent: Node3D, road) -> void:
+	var arrow_mat := _mat_tex(_sign_arrow_texture(), 0.6)
+	var speed_mat := _mat_tex(_speed_sign_texture(), 0.6)
+	var post_mat := _mat(Color(0.30, 0.31, 0.33), 0.5, 0.7)
+
+	# Blue direction sign at the village exit
+	var smp1: Dictionary = road.sample_at(1445.0)
+	var g1 := Node3D.new()
+	var p1: Vector3 = smp1["center"] + smp1["side"] * -5.4
+	p1.y = road.terrain_height(1445.0, -5.4)
+	g1.position = p1
+	g1.rotation.y = -float(smp1["heading"])
+	parent.add_child(g1)
+	var post1 := MeshInstance3D.new()
+	var post1_mesh := CylinderMesh.new()
+	post1_mesh.top_radius = 0.045
+	post1_mesh.bottom_radius = 0.045
+	post1_mesh.height = 1.8
+	post1.mesh = post1_mesh
+	post1.material_override = post_mat
+	post1.position = Vector3(0.0, 0.9, 0.0)
+	g1.add_child(post1)
+	var panel := MeshInstance3D.new()
+	var panel_mesh := BoxMesh.new()
+	panel_mesh.size = Vector3(1.5, 0.66, 0.06)
+	panel.mesh = panel_mesh
+	panel.material_override = arrow_mat
+	panel.position = Vector3(0.0, 1.85, 0.0)
+	g1.add_child(panel)
+
+	# Round speed sign at the village entry
+	var smp2: Dictionary = road.sample_at(1028.0)
+	var g2 := Node3D.new()
+	var p2: Vector3 = smp2["center"] + smp2["side"] * 5.4
+	p2.y = road.terrain_height(1028.0, 5.4)
+	g2.position = p2
+	g2.rotation.y = -float(smp2["heading"])
+	parent.add_child(g2)
+	var post2 := MeshInstance3D.new()
+	var post2_mesh := CylinderMesh.new()
+	post2_mesh.top_radius = 0.045
+	post2_mesh.bottom_radius = 0.045
+	post2_mesh.height = 1.7
+	post2.mesh = post2_mesh
+	post2.material_override = post_mat
+	post2.position = Vector3(0.0, 0.85, 0.0)
+	g2.add_child(post2)
+	var disc := MeshInstance3D.new()
+	var disc_mesh := CylinderMesh.new()
+	disc_mesh.top_radius = 0.38
+	disc_mesh.bottom_radius = 0.38
+	disc_mesh.height = 0.05
+	disc_mesh.radial_segments = 24
+	disc.mesh = disc_mesh
+	disc.material_override = speed_mat
+	disc.position = Vector3(0.0, 1.72, 0.0)
+	disc.rotation.x = PI / 2.0
+	g2.add_child(disc)
+
+
+func _build_village_lamps(parent: Node3D, road) -> void:
+	var pole_mat := _mat(Color(0.16, 0.17, 0.18), 0.5, 0.7)
+	var bulb_mat := StandardMaterial3D.new()
+	bulb_mat.albedo_color = Color(1.0, 0.85, 0.55)
+	bulb_mat.emission_enabled = true
+	bulb_mat.emission = Color(1.0, 0.78, 0.42)
+	bulb_mat.emission_energy_multiplier = 1.4
+	var ls := 1075.0
+	var lsign := 1.0
+	while ls < 1410.0:
+		var smp: Dictionary = road.sample_at(ls)
+		var pos: Vector3 = smp["center"] + smp["side"] * (lsign * 5.9)
+		pos.y = road.terrain_height(ls, lsign * 5.9)
+		var lamp := Node3D.new()
+		lamp.position = pos
+		parent.add_child(lamp)
+		var pole := MeshInstance3D.new()
+		var pole_mesh := CylinderMesh.new()
+		pole_mesh.top_radius = 0.04
+		pole_mesh.bottom_radius = 0.055
+		pole_mesh.height = 3.4
+		pole.mesh = pole_mesh
+		pole.material_override = pole_mat
+		pole.position = Vector3(0.0, 1.7, 0.0)
+		lamp.add_child(pole)
+		var globe := MeshInstance3D.new()
+		var globe_mesh := SphereMesh.new()
+		globe_mesh.radius = 0.11
+		globe_mesh.height = 0.22
+		globe_mesh.radial_segments = 12
+		globe_mesh.rings = 8
+		globe.mesh = globe_mesh
+		globe.material_override = bulb_mat
+		globe.position = Vector3(0.0, 3.52, 0.0)
+		globe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_child(globe)
+		var cap := MeshInstance3D.new()
+		var cap_mesh := CylinderMesh.new()
+		cap_mesh.top_radius = 0.02
+		cap_mesh.bottom_radius = 0.17
+		cap_mesh.height = 0.12
+		cap.mesh = cap_mesh
+		cap.material_override = pole_mat
+		cap.position = Vector3(0.0, 3.70, 0.0)
+		lamp.add_child(cap)
+		ls += 56.0
+		lsign = -lsign
 
 
 # ---------------------------------------------------------------- mountains

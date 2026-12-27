@@ -115,7 +115,8 @@ func _build_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.78, 0.84, 0.92)
-	env.fog_density = 0.0028
+	env.fog_density = 0.0011
+	env.set("fog_sky_affect", 0.35)
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env

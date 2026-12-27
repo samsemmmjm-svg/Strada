@@ -11,6 +11,8 @@ const ACCEL := 12.0
 const BRAKE_DECEL := 20.0
 const ROAD_HALF_WIDTH := 3.6
 const LAT_LIMIT := 11.0
+const CarModelScript := preload("res://scripts/car_model.gd")
+const FALCO_PATH := "res://assets/falco-lite.car"
 
 var road = null
 var s := 12.0
@@ -26,6 +28,7 @@ var run_time := 0.0
 var last_finish_time := 0.0
 var finished := false
 
+var falco_tint: Color = Color8(24, 78, 138) # Riviera blue, matching the v2 concepts
 var _body_root: Node3D
 var _steer_pivots: Array[Node3D] = []
 var _spin_pivots: Array[Node3D] = []
@@ -72,6 +75,20 @@ func _build_visuals() -> void:
 	_body_root = Node3D.new()
 	_body_root.name = "Body"
 	add_child(_body_root)
+	var ok: bool = CarModelScript.build_into(_body_root, self, FALCO_PATH, falco_tint, _steer_pivots, _spin_pivots)
+	if not ok:
+		print("[car] fleet model failed to load, falling back to box body")
+		_build_box_body()
+	_headlight = SpotLight3D.new()
+	_headlight.position = Vector3(0.0, 0.85, -2.0)
+	_headlight.spot_range = 45.0
+	_headlight.spot_angle = 30.0
+	_headlight.light_energy = 2.0
+	_headlight.visible = false
+	add_child(_headlight)
+
+
+func _build_box_body() -> void:
 
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color(0.72, 0.08, 0.06)
@@ -110,13 +127,6 @@ func _build_visuals() -> void:
 		_main_box(_body_root, Vector3(0.34, 0.15, 0.06), Vector3(sx, 0.72, -2.16), head_mat)
 		_main_box(_body_root, Vector3(0.38, 0.13, 0.06), Vector3(sx, 0.74, 2.16), tail_mat)
 
-	_headlight = SpotLight3D.new()
-	_headlight.position = Vector3(0.0, 0.85, -2.0)
-	_headlight.spot_range = 45.0
-	_headlight.spot_angle = 30.0
-	_headlight.light_energy = 2.0
-	_headlight.visible = false
-	add_child(_headlight)
 
 	# Wheels: steer pivot (yaw) -> spin pivot (roll) -> tire + spokes.
 	var tire_mat := StandardMaterial3D.new()
