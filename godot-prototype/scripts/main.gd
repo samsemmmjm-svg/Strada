@@ -403,12 +403,12 @@ func _update_hud(_dt: float) -> void:
 	var fps := Engine.get_frames_per_second()
 	var draws := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	var prims := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
-	var obj_mem := Performance.get_monitor(Performance.OBJECT_MEM_USED) / 1048576.0
-	var qname := ["Low", "Auto", "High"][quality_mode]
+	var obj_mem := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+	var qname: String = ["Low", "Auto", "High"][quality_mode]
 	var lines := [
 		"STRADA — Godot prototype (Passo demo)",
 		"FPS %d   draws %d   tris %d" % [fps, draws, prims],
-		"Object mem %.0f MB   quality %s" % [obj_mem, qname],
+		"Static mem %.0f MB   quality %s" % [obj_mem, qname],
 		"WASD/arrows or touch buttons • R reset",
 	]
 	stats_label.text = "\n".join(lines)
