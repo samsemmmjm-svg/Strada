@@ -53,7 +53,27 @@ jobs:
       - name: Export Android APK (debug)
         run: |
           mkdir -v -p build/android
-          godot -v --export-debug "Android" build/android/StradaPrototype.apk
+          # The godot-ci image preconfigures editor settings (Android
+          # SDK path, debug keystore) under /root, but Actions
+          # containers run with HOME=/github/home. Copy the settings
+          # home so Godot finds the Android SDK when exporting.
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          cp -a /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/" 2>/dev/null || echo "::warning::no editor_settings copied from /root"
+          cp -a /root/.android/. "$HOME/.android/" 2>/dev/null || true
+          echo "::warning::env= $(env | grep -iE 'android|java_home|godot' | tr '\n' ';')"
+          echo "::warning::sdk_candidates= $(find /opt /usr/local /root -maxdepth 5 -type d \( -name build-tools -o -name platforms \) 2>/dev/null | head -4 | tr '\n' ';')"
+          echo "::warning::java= $(which java 2>&1) keystore_ls= $(ls /root/.android/ 2>&1 | tr '\n' ';')"
+          echo "::warning::settings_android= $(grep -i android $HOME/.config/godot/editor_settings-4.3.tres 2>&1 | tr '\n' ';')"
+          set +e
+          godot -v --export-debug "Android" build/android/StradaPrototype.apk > export.log 2>&1
+          code=$?
+          set -e
+          echo "::warning::export exit=$code ls= $(ls -lh build/android/ 2>&1 | tr '\n' ';')"
+          if [ $code -ne 0 ]; then
+            tail -50 export.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit $code
+          fi
+          tail -20 export.log
 
       - name: Verify APK
         run: ls -lh build/android/ && file build/android/StradaPrototype.apk
