@@ -65,7 +65,7 @@ jobs:
           echo "::warning::java= $(which java 2>&1) keystore_ls= $(ls /root/.android/ 2>&1 | tr '\n' ';')"
           echo "::warning::settings_android= $(grep -i android $HOME/.config/godot/editor_settings-4.3.tres 2>&1 | tr '\n' ';')"
           set +e
-          timeout 600 godot --headless -v --export-debug "Android" build/android/StradaPrototype.apk > export.log 2>&1
+          timeout 900 godot --headless -v --path godot-prototype --export-debug "Android" "$GITHUB_WORKSPACE/build/android/StradaPrototype.apk" > export.log 2>&1
           code=$?
           set -e
           echo "::warning::export exit=$code ls= $(ls -lh build/android/ 2>&1 | tr '\n' ';') loglines= $(wc -l < export.log)"
