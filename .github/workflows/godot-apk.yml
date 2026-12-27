@@ -76,7 +76,7 @@ jobs:
           tail -20 export.log
 
       - name: Verify APK
-        run: ls -lh build/android/ && file build/android/StradaPrototype.apk
+        run: ls -lh build/android/ && test -s build/android/StradaPrototype.apk
 
       - uses: actions/upload-artifact@v4
         with:
