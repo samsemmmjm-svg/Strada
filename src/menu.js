@@ -159,7 +159,7 @@ export class Menu {
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
     }else if(page==='home'){
       const portrait=matchMedia('(max-width:640px)').matches
-      this.orbit={azimuth:.759,pitch:.205,radius:portrait?10:8.2,height:portrait?.9:.66,fov:portrait?40:37,shift:.06,garage:!portrait,home:true}
+      this.orbit={azimuth:3.9,pitch:.205,radius:portrait?10:8.2,height:portrait?.9:.66,fov:portrait?40:37,shift:.06,garage:!portrait,home:true}
     }else if(page==='garage'||page==='workshop'){
       if(!this.orbit?.garage||this.orbit?.home)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true,indoor:true};else this.orbit.indoor=true
     }else if(page==='finish'){
@@ -524,7 +524,7 @@ export class Menu {
         this.photoIndex=(this.photoIndex+1)%photoCount
         this.orbit=photoView(this.photoIndex,s.carId,this.orbit)
         this.build()
-      }else this.orbit.azimuth=Math.cos(this.orbit.azimuth)>0?2.385:.759
+      }else this.orbit.azimuth=Math.cos(this.orbit.azimuth)>0?3.9:.759
       app.invalidate();return
     }
     if(name==='download'){

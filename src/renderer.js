@@ -212,7 +212,224 @@ export class Renderer {
     this.resize()
     this.stream(0,true)
     this.buildGarage()
+    this.buildHomePlace()
     notify()
+  }
+  buildHomePlace(){
+    // Casa Strada: the dedicated home place at the lakeside staging.
+    // Built like the indoor hall (canvas textures + basic materials);
+    // visible only while the home orbit is active.
+    const cv=(w,h,fn,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rx>1||ry>1){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+    const R=Math.random;
+    const stoneTex=cv(1024,512,(g,w,h)=>{
+      g.fillStyle='#4c453b';g.fillRect(0,0,w,h);
+      const tones=['#8a7f70','#978a78','#7d7264','#857768','#6f6558','#94836d'];
+      for(let y=8;y<h;y+=52){
+        let x=(Math.round(y/52)%2)*-40;
+        while(x<w){
+          const sw=76+R()*66;
+          g.fillStyle=tones[(R()*tones.length)|0];
+          g.beginPath();g.roundRect(x+4,y+4,sw-8,44,14);g.fill();
+          g.fillStyle='rgba(255,255,255,.10)';g.fillRect(x+10,y+6,sw-20,7);
+          g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+10,y+38,sw-20,6);
+          x+=sw;
+        }
+      }
+      for(let i=0;i<2600;i++){g.fillStyle=R()>.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.08)';g.fillRect(R()*w,R()*h,2,2)}
+    },2,1);
+    const woodTex=cv(512,512,(g,w,h)=>{
+      g.fillStyle='#7d5f40';g.fillRect(0,0,w,h);
+      for(let y=0;y<h;y+=64){
+        g.fillStyle='#6d5236';g.fillRect(0,y,w,60);
+        g.fillStyle='rgba(255,225,180,.10)';g.fillRect(0,y,w,5);
+        g.fillStyle='#46331f';g.fillRect(0,y+60,w,4);
+        for(let i=0;i<26;i++){g.fillStyle='rgba(60,40,20,'+(0.05+R()*0.1)+')';g.fillRect(R()*w,y+R()*58,20+R()*70,2)}
+      }
+    },1,1);
+    const deckTex=cv(512,512,(g,w,h)=>{
+      g.fillStyle='#8a6a48';g.fillRect(0,0,w,h);
+      for(let x=0;x<w;x+=72){
+        g.fillStyle='#7c5e3e';g.fillRect(x,0,66,h);
+        g.fillStyle='rgba(255,230,190,.10)';g.fillRect(x,0,5,h);
+        g.fillStyle='#54402a';g.fillRect(x+66,0,6,h);
+        for(let i=0;i<16;i++){g.fillStyle='rgba(70,48,26,'+(0.05+R()*0.09)+')';g.fillRect(x+R()*62,R()*h,2,14+R()*40)}
+      }
+    },3,1);
+    const roofTex=cv(512,512,(g,w,h)=>{
+      g.fillStyle='#39404a';g.fillRect(0,0,w,h);
+      for(let y=0;y<h+40;y+=42){
+        const off=(Math.round(y/42)%2)*32;
+        for(let x=-32;x<w+32;x+=64){
+          g.strokeStyle='#262b32';g.lineWidth=4;
+          g.beginPath();g.arc(x+off+32,y,30,0,Math.PI);g.stroke();
+          g.fillStyle='rgba(255,255,255,.06)';g.fillRect(x+off+6,y-38,52,5);
+        }
+      }
+    },4,2);
+    const gravelTex=cv(512,512,(g,w,h)=>{
+      g.fillStyle='#96866c';g.fillRect(0,0,w,h);
+      for(let i=0;i<9000;i++){const v=120+R()*90;g.fillStyle='rgba('+v+','+(v-18)+','+(v-48)+',.5)';g.fillRect(R()*w,R()*h,3,3)}
+    },1,3);
+    const doorTex=cv(512,384,(g,w,h)=>{
+      g.fillStyle='#454a52';g.fillRect(0,0,w,h);
+      for(let y=0;y<h;y+=24){
+        g.fillStyle='#4f555f';g.fillRect(0,y,w,19);
+        g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,y,w,3);
+        g.fillStyle='#26292f';g.fillRect(0,y+20,w,4);
+      }
+      g.fillStyle='#141518';g.fillRect(0,h-34,w,34);
+      g.fillStyle='#2b2e33';g.fillRect(w/2-34,h-72,68,20);
+    });
+    const signTex=cv(1024,300,(g,w,h)=>{
+      g.fillStyle='#6e5136';g.fillRect(0,0,w,h);
+      for(let x=0;x<w;x+=128){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x,0,3,h)}
+      g.strokeStyle='#3f2d1b';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);
+      g.textAlign='center';g.fillStyle='#f2e7cf';
+      try{g.letterSpacing='16px'}catch(e){}
+      g.font='700 96px Georgia,serif';g.fillText('CASA STRADA',w/2+8,146);
+      g.fillStyle='#d8a419';g.fillRect(w/2-90,168,180,5);
+      try{g.letterSpacing='9px'}catch(e){}
+      g.fillStyle='#e4d7ba';g.font='600 34px sans-serif';g.fillText('LAGO DI SERA',w/2+4,226);
+    });
+    const blobTex=cv(256,256,(g,w,h)=>{
+      const gr=g.createRadialGradient(128,128,10,128,128,128);
+      gr.addColorStop(0,'rgba(0,0,0,.8)');gr.addColorStop(.6,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr;g.fillRect(0,0,w,h);
+    });
+    const M=(o)=>{const{gain,...rest}=o||{};const m=new T.MeshBasicMaterial(rest);m.color.multiplyScalar(gain||6);return m};
+    const grp=new T.Group();grp.visible=false;
+    const add=(parent,mesh,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);parent.add(mesh);return mesh};
+    const stoneMat=M({map:stoneTex}),woodMat=M({map:woodTex}),deckMat=M({map:deckTex}),roofMat=M({map:roofTex});
+    const darkWood=M({color:0x5f4630}),beamWood=M({color:0x6e5136});
+    const blob=(parent,x,z,w,d,op)=>{
+      const m=add(parent,new T.Mesh(new T.PlaneGeometry(w,d),M({map:blobTex,transparent:true,depthWrite:false,opacity:op,gain:1})),x,.03,z,-Math.PI/2);
+      m.renderOrder=-6;return m;
+    };
+    // ---- cottage ----
+    const house=new T.Group();house.position.set(-8.5,0,8);house.rotation.y=2.26;grp.add(house);
+    blob(house,0,0,11,8,.5);
+    add(house,new T.Mesh(new T.BoxGeometry(8.3,.5,5.8),M({color:0x6f6a61})),0,.25,0);
+    add(house,new T.Mesh(new T.BoxGeometry(8,3.6,5.5),stoneMat),0,2.1,0);
+    const roofShape=new T.Shape();
+    roofShape.moveTo(-4.9,0);roofShape.lineTo(4.9,0);roofShape.lineTo(0,2.5);roofShape.closePath();
+    const roofGeo=new T.ExtrudeGeometry(roofShape,{depth:6.6,bevelEnabled:false});
+    add(house,new T.Mesh(roofGeo,roofMat),0,3.9,-3.3);
+    add(house,new T.Mesh(new T.BoxGeometry(.9,.16,.9),M({color:0x8a7f70})),2.3,6.15,-1.2);
+    add(house,new T.Mesh(new T.BoxGeometry(.7,1.7,.7),stoneMat),2.3,5.3,-1.2);
+    add(house,new T.Mesh(new T.BoxGeometry(.9,.14,.9),M({color:0x4a4d52})),2.3,6.2,-1.2);
+    // door + windows on the terrace front (+z local)
+    add(house,new T.Mesh(new T.BoxGeometry(1.15,2.25,.1),woodMat),-1.6,1.62,2.78);
+    add(house,new T.Mesh(new T.BoxGeometry(.16,.05,.06),M({color:0xd8a419,gain:9})),-1.2,1.6,2.86);
+    const win=(x,y,z,ry)=>{
+      const g2=new T.Group();g2.position.set(x,y,z);g2.rotation.y=ry;house.add(g2);
+      add(g2,new T.Mesh(new T.BoxGeometry(1.3,1.2,.09),M({color:0x2c2f34,gain:5})),0,0,0);
+      add(g2,new T.Mesh(new T.BoxGeometry(1.12,1.02,.1),M({color:0xc3d4e2,gain:9})),0,0,.01);
+      add(g2,new T.Mesh(new T.BoxGeometry(1.12,.07,.11),M({color:0x2c2f34,gain:5})),0,0,.02);
+      add(g2,new T.Mesh(new T.BoxGeometry(.07,1.02,.11),M({color:0x2c2f34,gain:5})),0,0,.02);
+      return g2;
+    };
+    win(1.9,2.05,2.78,0);win(-3.3,2.05,2.78,0);win(4.03,2.05,.4,Math.PI/2);
+    const flowerCols=[0xc23b3b,0xe8a0b4,0xe8c13b,0xf0ead8,0xd96a2b];
+    const flower=(x,y,z)=>{
+      add(house,new T.Mesh(new T.BoxGeometry(1.3,.22,.26),woodMat),x,y,z);
+      for(let i=0;i<6;i++)add(house,new T.Mesh(new T.IcosahedronGeometry(.09,0),M({color:flowerCols[(R()*flowerCols.length)|0],gain:7})),x-.5+i*.2,y+.2,z+(R()-.5)*.1);
+      for(let i=0;i<4;i++)add(house,new T.Mesh(new T.IcosahedronGeometry(.11,0),M({color:0x49663a,gain:6})),x-.45+i*.3,y+.13,z);
+    };
+    flower(1.9,1.32,2.9);flower(-3.3,1.32,2.9);
+    // garage annex on the far side
+    add(house,new T.Mesh(new T.BoxGeometry(4.4,3.0,5.2),stoneMat),-6.3,1.75,.2);
+    add(house,new T.Mesh(new T.BoxGeometry(4.9,.16,5.7),M({color:0x3d434b})),-6.3,3.32,.2);
+    add(house,new T.Mesh(new T.PlaneGeometry(3.3,2.5),M({map:doorTex})),-6.3,1.45,2.82);
+    win(-4.35,2.0,2.78,0);
+    // terrace deck + step
+    add(house,new T.Mesh(new T.BoxGeometry(7.6,.16,3.4),deckMat),0.4,.42,4.5);
+    add(house,new T.Mesh(new T.BoxGeometry(2.4,.14,.7),deckMat),-1.6,.18,6.45);
+    // pergola
+    for(const [x,z] of [[-2.8,5.7],[2.4,5.7],[-2.8,3.5],[2.4,3.5]])
+      add(house,new T.Mesh(new T.BoxGeometry(.15,2.5,.15),beamWood),x,1.75,z);
+    add(house,new T.Mesh(new T.BoxGeometry(5.9,.13,.15),beamWood),-0.2,3.02,5.7);
+    add(house,new T.Mesh(new T.BoxGeometry(5.9,.13,.15),beamWood),-0.2,3.02,3.5);
+    for(let i=0;i<6;i++)add(house,new T.Mesh(new T.BoxGeometry(.1,.09,2.5),beamWood),-2.6+i*1.05,3.12,4.6);
+    // string lights between the front posts and to the annex corner
+    const bulbGeo=new T.SphereGeometry(.055,8,6);
+    const bulbMat=M({color:0xffdf9e,gain:14});
+    const string=(a,b,sag,n)=>{
+      for(let i=1;i<n;i++){
+        const t=i/n;
+        const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),z=a[2]+(b[2]-a[2])*t;
+        add(house,new T.Mesh(bulbGeo,bulbMat),x,y,z);
+      }
+    };
+    string([-2.8,2.85,5.7],[2.4,2.85,5.7],.5,10);
+    string([2.4,2.85,5.7],[2.4,2.85,3.5],.35,7);
+    string([-2.8,2.85,5.7],[-4.6,2.7,3.2],.45,8);
+    // furniture: table, chairs, bench, crates, barrel
+    add(house,new T.Mesh(new T.CylinderGeometry(.58,.58,.06,20),woodMat),-0.7,.8,4.6);
+    add(house,new T.Mesh(new T.CylinderGeometry(.07,.09,.75,10),darkWood),-0.7,.42,4.6);
+    const chair=(x,z,ry)=>{
+      const c2=new T.Group();c2.position.set(x,0,z);c2.rotation.y=ry;house.add(c2);
+      add(c2,new T.Mesh(new T.BoxGeometry(.46,.06,.44),woodMat),0,.5,0);
+      add(c2,new T.Mesh(new T.BoxGeometry(.46,.55,.06),woodMat),0,.82,-.21);
+      for(const [lx,lz] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])
+        add(c2,new T.Mesh(new T.BoxGeometry(.06,.5,.06),darkWood),lx,.25,lz);
+    };
+    chair(-1.55,4.6,Math.PI/2);chair(0.15,4.6,-Math.PI/2);
+    add(house,new T.Mesh(new T.BoxGeometry(1.7,.08,.42),woodMat),-3.1,.52,5.2);
+    add(house,new T.Mesh(new T.BoxGeometry(.08,.5,.36),darkWood),-3.7,.27,5.2);
+    add(house,new T.Mesh(new T.BoxGeometry(.08,.5,.36),darkWood),-2.5,.27,5.2);
+    add(house,new T.Mesh(new T.BoxGeometry(.52,.52,.52),woodMat),1.9,.76,3.3,0,.4);
+    add(house,new T.Mesh(new T.BoxGeometry(.44,.44,.44),woodMat),1.85,1.24,3.35,0,.9);
+    add(house,new T.Mesh(new T.CylinderGeometry(.3,.26,.66,14),M({color:0x6e5136})),2.7,.83,3.2);
+    // wood pile against the +x wall
+    const logGeo=new T.CylinderGeometry(.09,.09,.95,8);
+    const logMat=M({color:0x7a5c3e});
+    [[4.35,.14,1.9],[4.35,.14,2.12],[4.35,.14,2.34],[4.35,.32,2.0],[4.35,.32,2.24],[4.35,.5,2.12]].forEach(([x,y,z])=>{
+      add(house,new T.Mesh(logGeo,logMat),x,y,z,Math.PI/2);
+    });
+    // bushes flanking the front
+    const bush=(x,z,s)=>{
+      const m=add(house,new T.Mesh(new T.IcosahedronGeometry(.62,1),M({color:0x3d5a34,gain:5})),x,.5,z);
+      m.scale.set(s,s*.72,s);blob(house,x,z,1.8*s,1.8*s,.35);
+    };
+    bush(-4.4,3.4,1.15);bush(4.3,3.3,1);bush(3.6,-2.6,.9);bush(-4.5,-2.4,1.05);
+    // ---- entrance sign, path, lanterns (group space) ----
+    const sign=new T.Group();sign.position.set(-6.4,0,5.4);sign.rotation.y=2.25;grp.add(sign);
+    add(sign,new T.Mesh(new T.BoxGeometry(.13,2.3,.13),darkWood),-1.15,1.15,0);
+    add(sign,new T.Mesh(new T.BoxGeometry(.13,2.3,.13),darkWood),1.15,1.15,0);
+    add(sign,new T.Mesh(new T.BoxGeometry(2.9,.85,.07),woodMat),0,1.95,0);
+    add(sign,new T.Mesh(new T.PlaneGeometry(2.8,.78),M({map:signTex})),0,1.95,.045);
+    blob(sign,0,0,3.6,1.6,.4);
+    const pathG=new T.Group();pathG.position.set(-5.6,.02,5.0);pathG.rotation.y=Math.atan2(1.5,-2.5);grp.add(pathG);
+    add(pathG,new T.Mesh(new T.PlaneGeometry(1.9,5.6),M({map:gravelTex})),0,0,0,-Math.PI/2);
+    const lantern=(x,z,ry)=>{
+      const l2=new T.Group();l2.position.set(x,0,z);l2.rotation.y=ry;grp.add(l2);
+      add(l2,new T.Mesh(new T.CylinderGeometry(.05,.07,1.55,8),M({color:0x2c2f34,gain:5})),0,.78,0);
+      add(l2,new T.Mesh(new T.BoxGeometry(.24,.32,.24),M({color:0xffd9a0,gain:12})),0,1.68,0);
+      add(l2,new T.Mesh(new T.ConeGeometry(.24,.18,4),M({color:0x23262b,gain:5})),0,1.93,0,0,Math.PI/4);
+      blob(l2,0,0,.9,.9,.35);
+    };
+    lantern(-7.2,4.8,0);lantern(-4.4,7.0,0);
+    // ---- trees ----
+    const pine=(x,z,h)=>{
+      const t2=new T.Group();t2.position.set(x,0,z);grp.add(t2);
+      add(t2,new T.Mesh(new T.CylinderGeometry(.1,.16,h*.32,8),M({color:0x5a4632,gain:6})),0,h*.16,0);
+      const greens=[0x2e4a33,0x35543a,0x3d5f40];
+      for(let i=0;i<3;i++)
+        add(t2,new T.Mesh(new T.ConeGeometry(h*.3*(1-i*.22),h*.42,10),M({color:greens[i],gain:5})),0,h*(.38+i*.22),0);
+      blob(t2,0,0,h*.55,h*.55,.4);
+    };
+    const roundTree=(x,z)=>{
+      const t2=new T.Group();t2.position.set(x,0,z);grp.add(t2);
+      add(t2,new T.Mesh(new T.CylinderGeometry(.12,.2,2.4,8),M({color:0x5a4632,gain:6})),0,1.2,0);
+      add(t2,new T.Mesh(new T.IcosahedronGeometry(1.5,1),M({color:0x4a6636,gain:5})),0,3.4,0);
+      add(t2,new T.Mesh(new T.IcosahedronGeometry(1.05,1),M({color:0x55763f,gain:5})),.95,2.9,.4);
+      add(t2,new T.Mesh(new T.IcosahedronGeometry(.9,1),M({color:0x425e30,gain:5})),-.9,3.0,-.3);
+      blob(t2,0,0,3.6,3.6,.4);
+    };
+    pine(-12.5,-0.5,7);pine(-11,11.5,6);pine(-6,12.5,8);roundTree(-13,4.5);
+    grp.traverse(o=>{if(o.isMesh)o.layers.enable(2)});
+    this.homeGroup=grp;
+    this.scene.add(grp);
   }
   buildGarage(){
     const cv=(w,h,fn,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rx>1||ry>1){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};
@@ -676,6 +893,13 @@ export class Renderer {
       }else if(this._outSaved){
         for(const [c,v] of this._outSaved)c.visible=v
         this._outSaved=null;this.garageGroup.visible=false
+      }
+    }
+    if(this.homeGroup){
+      this.homeGroup.visible=!!orbit?.home
+      if(orbit?.home){
+        this.homeGroup.position.set(this.car.position.x,this.car.position.y-.35,this.car.position.z)
+        this.homeGroup.rotation.y=this.car.rotation.y
       }
     }
     const driving=!!seated||this.camIndex===4&&!orbit&&!this.look.rear
