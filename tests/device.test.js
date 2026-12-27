@@ -13,6 +13,17 @@ test('A handset is judged by its weakest part, not its strongest',()=>{
   assert.equal(deviceTier(handset(8,8,320,480)),WEAK)
   assert.equal(deviceTier(handset(8,4,390,844)),FAIR)
   assert.equal(deviceTier(handset(4,8,390,844)),FAIR)
+  // A bottom-tier GPU family floors the verdict however many cores the
+  // handset advertises; an unlisted family says nothing either way, and
+  // the digit guard keeps flagship Mali-G710/G715 out of the G71 verdict.
+  const gpuHandset=gpu=>({coarse:true,memory:8,cores:8,width:390,height:844,gpu})
+  assert.equal(deviceTier(gpuHandset('ANGLE (Samsung, Mali-G52 MC2, OpenGL ES 3.2)')),WEAK)
+  assert.equal(deviceTier(gpuHandset('Adreno (TM) 505')),WEAK)
+  assert.equal(deviceTier(gpuHandset('PowerVR GE8320')),WEAK)
+  assert.equal(deviceTier(gpuHandset('SwiftShader Device (Subzero)')),WEAK)
+  assert.equal(deviceTier(gpuHandset('ANGLE (Google, Vulkan 1.3.0, Adreno (TM) 740)')),STRONG)
+  assert.equal(deviceTier(gpuHandset('Mali-G710 MC10')),STRONG)
+  assert.equal(deviceTier(gpuHandset('Mali-G715 MC7')),STRONG)
   assert.equal(deviceTier(handset(8,8,390,844)),STRONG)
   // A modern handset's ordinary dimensions must never read as weakness.
   assert.equal(deviceTier(handset(8,8,414,896)),STRONG)
@@ -30,7 +41,7 @@ test('A browser that reports nothing is never called weak',()=>{
   assert.equal(deviceTier({coarse:true,memory:undefined,cores:undefined,width:414,height:896}),FAIR)
   assert.equal(deviceTier({coarse:true,memory:NaN,cores:NaN,width:414,height:896}),FAIR)
   const view={navigator:{},innerWidth:414,innerHeight:896,matchMedia:()=>({matches:true})}
-  assert.deepEqual(readDevice(view),{coarse:true,memory:undefined,cores:undefined,width:414,height:896})
+  assert.deepEqual(readDevice(view),{coarse:true,memory:undefined,cores:undefined,width:414,height:896,gpu:undefined})
   const bare=readDevice({})
   assert.equal(bare.coarse,false)
   assert.equal(deviceTier(bare),STRONG)

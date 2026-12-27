@@ -40,7 +40,7 @@ export function pixelBudget(index,adaptive,parked,dynamic=index===0,weak=false){
 // Limit the offscreen buffers on high-DPI handsets, independently of photo export.
 // A handset the device tier called weak gets a tighter ceiling again, so
 // its very first frame is one it can finish.
-export const WEAK_AUTO_PIXELS=760000,WEAK_LOW_PIXELS=620000
+export const WEAK_AUTO_PIXELS=560000,WEAK_LOW_PIXELS=460000
 export function renderPixelCap(view,handheld,weak=false){
   if(handheld&&view===profiles[0])return weak?WEAK_AUTO_PIXELS:1280000
   if(handheld&&view===profiles[1])return weak?WEAK_LOW_PIXELS:960000

@@ -43,8 +43,12 @@ function settings(){
   // Nothing saved yet, so this is a first run. On a weak handset open with
   // a cadence it can actually hold instead of discovering it on the road.
   if(!data){
-    const gentle=gentleDefaults(deviceTier(readDevice()))
+    const tier=deviceTier(readDevice())
+    const gentle=gentleDefaults(tier)
     if(gentle)Object.assign(p,gentle)
+    // A weak handset opens on Low: Auto spends its first seconds
+    // discovering a floor it will only fall through anyway.
+    if(tier===WEAK)p.quality=1
     return p
   }
   const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1,coins:999999}

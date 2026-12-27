@@ -7,9 +7,11 @@
 // driving discovering it could not keep up. Those are the seconds in
 // which somebody decides whether to keep a game.
 //
-// Only generic capability counts are read here. The project deliberately
-// keeps no list of renderer names, which go stale and mislabel whole
-// families, so nothing in this file looks at what the GPU calls itself.
+// Capability counts are read first. One renderer signal is allowed
+// alongside them: a handset whose GPU family is known bottom-tier
+// (software rasterizers, Mali-G3x/G5x, Adreno 5xx and older) is held at
+// WEAK whatever its cores claim, because cores never drew a frame. The
+// list stays a floor only: an unlisted family earns no verdict here.
 
 export const WEAK=0,FAIR=1,STRONG=2
 
@@ -39,12 +41,43 @@ function screenScore(width,height){
   if(!(short>0))return null
   return short<=320?WEAK:null
 }
+// Whole GPU families that cannot feed this scene at handheld sizes. The
+// trailing-digit guard keeps Mali-G710/G715 (flagship parts sharing the
+// G71 prefix) out of the G71 verdict.
+function gpuScore(renderer){
+  if(typeof renderer!=='string'||!renderer)return null
+  const g=renderer.toLowerCase()
+  if(/swiftshader|llvmpipe|software rasterizer/.test(g))return WEAK
+  if(/mali-(g31|g32|g51|g52|g57|g71|g72)(?![0-9])|mali-t[0-9]|adreno[^0-9]*[345][0-9][0-9]|powervr/.test(g))return WEAK
+  return null
+}
+function readRenderer(view){
+  try{
+    // Handsets only, on a throwaway canvas: the game's own canvas must
+    // never be claimed early with default attributes, and a second
+    // context on a desktop would only ever say what the tier already
+    // decided there.
+    if(!view.matchMedia?.('(pointer:coarse)').matches)return undefined
+    const canvas=view.document?.createElement?.('canvas')
+    if(!canvas)return undefined
+    const gl=canvas.getContext?.('webgl2')||canvas.getContext?.('webgl')
+    if(!gl)return undefined
+    let text
+    try{
+      const ext=gl.getExtension?.('WEBGL_debug_renderer_info')
+      text=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):undefined
+    }finally{
+      gl.getExtension?.('WEBGL_lose_context')?.loseContext()
+    }
+    return typeof text==='string'?text:undefined
+  }catch{return undefined}
+}
 
 // The worst signal wins. A handset with eight cores and one gigabyte of
 // memory is held back by the memory, not helped by the cores.
-export function deviceTier({coarse=false,memory,cores,width=0,height=0}={}){
+export function deviceTier({coarse=false,memory,cores,width=0,height=0,gpu}={}){
   if(!coarse)return STRONG
-  const scores=[memoryScore(memory),coreScore(cores),screenScore(width,height)].filter(s=>s!==null)
+  const scores=[memoryScore(memory),coreScore(cores),screenScore(width,height),gpuScore(gpu)].filter(s=>s!==null)
   if(!scores.length)return FAIR
   return Math.min(...scores)
 }
@@ -65,7 +98,7 @@ export function readDevice(view=globalThis){
     coarse,
     memory:Number.isFinite(nav.deviceMemory)?nav.deviceMemory:undefined,
     cores:Number.isFinite(nav.hardwareConcurrency)?nav.hardwareConcurrency:undefined,
-    width,height
+    width,height,gpu:readRenderer(view)
   }
 }
 
