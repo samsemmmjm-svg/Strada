@@ -27,9 +27,7 @@ jobs:
 
       - name: Setup Godot export templates
         run: |
-          echo "::warning::HOME=$HOME whoami=$(whoami) ls_root_templates=$(ls /root/.local/share/godot/export_templates/ 2>&1 | tr '\n' ';')"
           SRC=$(find /root "$HOME" -maxdepth 8 -type d -name "4.3.stable" 2>/dev/null | head -1)
-          echo "::warning::templates src found: ${SRC:-NONE}"
           if [ -z "$SRC" ]; then
             echo "Templates not in image, downloading from GitHub releases..."
             curl -L -o /tmp/templates.tpz https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
@@ -60,15 +58,10 @@ jobs:
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           cp -a /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/" 2>/dev/null || echo "::warning::no editor_settings copied from /root"
           cp -a /root/.android/. "$HOME/.android/" 2>/dev/null || true
-          echo "::warning::env= $(env | grep -iE 'android|java_home|godot' | tr '\n' ';')"
-          echo "::warning::sdk_candidates= $(find /opt /usr/local /root -maxdepth 5 -type d \( -name build-tools -o -name platforms \) 2>/dev/null | head -4 | tr '\n' ';')"
-          echo "::warning::java= $(which java 2>&1) keystore_ls= $(ls /root/.android/ 2>&1 | tr '\n' ';')"
-          echo "::warning::settings_android= $(grep -i android $HOME/.config/godot/editor_settings-4.3.tres 2>&1 | tr '\n' ';')"
           set +e
           timeout 900 godot --headless -v --path godot-prototype --export-debug "Android" "$GITHUB_WORKSPACE/build/android/StradaPrototype.apk" > export.log 2>&1
           code=$?
           set -e
-          echo "::warning::export exit=$code ls= $(ls -lh build/android/ 2>&1 | tr '\n' ';') loglines= $(wc -l < export.log)"
           if [ $code -ne 0 ]; then
             tail -80 export.log | while IFS= read -r line; do echo "::error::$line"; done
             exit $code
