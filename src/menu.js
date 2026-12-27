@@ -7,7 +7,7 @@ import {apertures,focusLabels,cabinFocus} from './lens.js'
 import {interiorFirst,limitView,photoCount,photoLabels,photoView} from './photo-views.js'
 import {OrbitGesture} from './orbit.js'
 import {lookouts} from './lookouts.js'
-import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
+import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName,ROUTE_ID,routeNo,routeTitle,routePlace,routeVert,routeLead,routeFinishWord} from './route.js'
 import {lineup,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
@@ -280,14 +280,15 @@ export class Menu {
       footer=hints(['decrease','Prev','←'],['increase','Next','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
     if(this.page==='route'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><canvas id="routeMap" width="932" height="224"></canvas>'+bookmark+
+      const routeSwitch='<div class="routeSwitch"><button type="button" class="routeCard'+(ROUTE_ID==='sera'?' on':'')+'" data-action="route-sera"><span class="rcNo">01</span><span class="rcBody"><b>Passo Sera</b><i>Italia \u00b7 lakeside and coast</i></span></button><button type="button" class="routeCard'+(ROUTE_ID==='neve'?' on':'')+'" data-action="route-neve"><span class="rcNo">02</span><span class="rcBody"><b>Passo Cristallo</b><i>Alpi \u00b7 snow pass</i></span></button></div>'
+      body='<div class="stack"><div class="kicker">'+routeTitle+' &nbsp; / &nbsp; '+km(LENGTH/1000)+'</div>'+(event?'':routeSwitch)+'<canvas id="routeMap" width="932" height="224"></canvas>'+bookmark+
        (event?'':row('lookouts','Scenic starts','view',icon('arrow',15)))+
        sections.map((v,i)=>row('sector-'+i,v.name,'#0'+(i+1),km(i*4))).join('')+
        '<p class="detail">'+(event?'Finish or leave the event to start from a different section.':'Choose a section to start a new drive there.')+'</p></div>'
       footer=backHint
     }
     if(this.page==='lookouts'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div>'+
+      body='<div class="stack"><div class="kicker">'+routeTitle+' &nbsp; / &nbsp; '+km(LENGTH/1000)+'</div>'+
         lookouts.map(({d,name},i)=>row('site-'+i,name,'#'+String(i+1).padStart(2,'0'),km(d/1000))).join('')+'</div>'
       footer=backHint
     }
@@ -298,7 +299,7 @@ export class Menu {
       footer=backHint
     }
     if(this.page==='race'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">Six cars to '+finishName+'</div>'+
+      body='<div class="stack"><div class="kicker">'+routeTitle+' &nbsp; / &nbsp; '+km(LENGTH/1000)+'</div><div class="subhead">Six cars to '+finishName+'</div>'+
         '<div class="detail">Start on throttle. The first car across the line wins. Watch for wet braking zones and slower cars in the tunnels.</div>'+
         raceTable(s,p)+row('raceNow','Start race','chequers')+adjustRow('set-difficulty','Difficulty',difficultyNames[p.difficulty],this.hint('change'))+row('back','Back','left')+'</div>'
       footer=backHint
@@ -365,16 +366,16 @@ export class Menu {
       const dock='<nav class="homeDock">'+cell('resume','resume','Drive','Free Drive')+cell('garage','car','Garage',car.name)+cell('route','pin','Routes',lookouts.length+' scenic starts')+invite+cell('trial','timer','Time Trial','Beat your best')+cell('settings','tune','Settings','Audio \u00b7 Graphics')+'</nav>'
       const progPct=pct(s.d/LENGTH*100)
       this.root.innerHTML=
-      '<header class="homeTop"><div class="homeLogo"><span class="homeWord">STRADA</span><span class="homeWordSep"></span><span class="homeWordSub">PASSO SERA</span></div>'+
+      '<header class="homeTop"><div class="homeLogo"><span class="homeWord">STRADA</span><span class="homeWordSep"></span><span class="homeWordSub">'+routeTitle.toUpperCase()+'</span></div>'+
       '<div class="homeTopR"><div class="homeCoins"><span class="homeCoinDot">\u25c9</span><b>'+(p.coins||0).toLocaleString('en-US')+'</b><span class="homeCoinLab">CR</span></div><span class="homeVDiv"></span><button class="homeIconBtn" data-action="settings" aria-label="Settings">'+icon('tune',20)+'</button></div></header>'+
       dock+
-      '<div class="homeLeft"><div class="homeCrumb"><span class="homeTri"><i></i><i></i><i></i></span>ROUTE 01 <b>/</b> ITALIA \u2014 LAGO DI SERA</div><h1>Strada<br><em>Passo Sera</em></h1>'+
-      '<p class="homeDesc"><b>'+km(LENGTH/1000)+'</b> of mountain road above Lago di Sera \u2014 '+sections.length+' sectors, one lighthouse at the finish.</p>'+
+      '<div class="homeLeft"><div class="homeCrumb"><span class="homeTri"><i></i><i></i><i></i></span>ROUTE '+routeNo+' <b>/</b> '+routePlace+'</div><h1>Strada<br><em>'+routeTitle+'</em></h1>'+
+      '<p class="homeDesc"><b>'+km(LENGTH/1000)+'</b> '+routeLead+' \u2014 '+sections.length+' sectors, one '+routeFinishWord+' at the finish.</p>'+
       '<div class="homeChips"><span class="homeChip"><b>'+km(LENGTH/1000)+'</b></span><span class="homeChip"><b>'+sections.length+'</b> SECTORS</span><span class="homeChip">'+(s.rain>.05?'RAIN':'CLEAR')+'</span></div>'+
       '<div class="homeBtns"><button class="row homeNavBtn homePlay" data-action="resume">'+icon('resume',17)+'<span>Drive</span><small>Free Drive</small></button>'+
       '<button class="row homeNavBtn homeRoutes" data-action="route"><span>'+lookouts.length+' Routes</span><span class="homeGo">\u203a</span></button></div>'+
       '<div class="homeProg"><div class="homeProgRow"><span>CONTINUE</span><span>'+km(s.d/1000)+' / '+km(LENGTH/1000)+'</span></div><div class="homeTrack"><div class="homeTrackFill" style="width:'+progPct+'%"></div></div></div></div>'+
-      '<div class="homeVert">'+km(LENGTH/1000)+' \u00b7 LAGO \u2192 COSTA \u00b7 ALT. 456 M</div>'+'<aside class="homeCar"><div class="homeCarLab"><span>CURRENT CAR</span><span><i>\u25cf</i> READY</span></div><h2>'+car.name+'</h2><div class="homeCarSub">'+car.type+'</div><div class="homeRule"></div>'+
+      '<div class="homeVert">'+km(LENGTH/1000)+' \u00b7 '+routeVert+'</div>'+'<aside class="homeCar"><div class="homeCarLab"><span>CURRENT CAR</span><span><i>\u25cf</i> READY</span></div><h2>'+car.name+'</h2><div class="homeCarSub">'+car.type+'</div><div class="homeRule"></div>'+
       '<div class="homeSpec"><span>POWER</span><b>'+car.power+' HP</b></div>'+
       '<div class="homeSpec"><span>TOP SPEED</span><b>'+Math.round(car.speed*conv)+(p.imperial?' MPH':' KM/H')+'</b></div>'+
       '<div class="homeSpec"><span>WEIGHT</span><b>'+car.weight.toLocaleString('en-US')+' KG</b></div>'+
@@ -517,6 +518,11 @@ export class Menu {
       const n=name==='focus'?(this.orbit.seat?cabinFocus:focusLabels).length:apertures.length
       this.orbit[name]=(this.orbit[name]+step+n)%n
       this.build();app.invalidate();app.audio.cue('tap');return
+    }
+    if(name==='route-sera'||name==='route-neve'){
+      const routeId=name==='route-neve'?'neve':'sera'
+      try{localStorage.setItem('strada-route',routeId)}catch(e){}
+      const u=new URL(location.href);u.searchParams.set('route',routeId);location.href=u.toString();return
     }
     if(name==='front'){
       if(this.page==='photo'){

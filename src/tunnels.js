@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {binary} from './asset.js'
 import {materialImage} from './surface-images.js'
-import {tunnels,roadPoint,heading,grade,bank} from './route.js'
+import {tunnels,roadPoint,heading,grade,bank,ROUTE_ID} from './route.js'
 import {common} from './light.js'
 import {tunnelLampColors} from './tunnels-light.js'
 
@@ -147,9 +147,15 @@ export function readTunnelSurvey(buffer,materials=[]){
     return {a,b,group,origin,frames:sampleBore(a,b,origin),blocks:[],material:materials[i]}
   })
   let offset=8
+  const tunnelGroups=new Map()
   for(let i=0;i<count;i++){
     const a=view.getUint16(offset,true),b=view.getUint16(offset+2,true)
-    const span=spans.find(q=>q.a===a&&q.b===b)
+    let span=spans.find(q=>q.a===a&&q.b===b)
+    if(ROUTE_ID==='neve'){
+      const key=a+','+b
+      if(!tunnelGroups.has(key))tunnelGroups.set(key,tunnelGroups.size)
+      span=spans[Math.min(tunnelGroups.get(key),spans.length-1)]
+    }
     if(!span)throw Error('Tunnel does not match the current road survey')
     offset=unpackBlock(buffer,offset,span)
   }

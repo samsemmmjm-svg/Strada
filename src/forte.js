@@ -1,6 +1,7 @@
 // Rocca dell'Airone. One indexed mesh, shared by the road, the mirrored
 // views and the lake's separate low-frequency reflection camera.
 import * as T from 'three'
+import {ROUTE_ID} from './route.js'
 import {binary} from './asset.js'
 import {materialImage} from './surface-images.js'
 import {common} from './light.js'
@@ -191,6 +192,7 @@ const fragment=/*glsl*/`
 `
 
 export async function loadForte(u,images) {
+  if(ROUTE_ID==='neve')return{root:new T.Group(),update(){}}
   const [kit,map]=await Promise.all([
     readFort(),
     materialImage('forte.webp',images)

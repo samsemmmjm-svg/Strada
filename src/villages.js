@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {binary} from './asset.js'
 import {materialImage} from './surface-images.js'
-import {towns,heading,curve,grade,bank,roadPoint,random,clamp} from './route.js'
+import {towns,heading,curve,grade,bank,roadPoint,random,clamp,ROUTE_ID} from './route.js'
 import {common} from './light.js'
 
 const V=T.Vector3, cm=(r,g=r,b=r)=>[r,g,b]
@@ -187,10 +187,12 @@ const region=[
   ['Fiori','Belvedere','Rosa','Alba','DuePini','Pane','Luna','Sole','Gelato']
 ]
 const closeOnly=new Set(['menu','bicycle','market','cafe','planter','bench','leaves','drain'])
-const plaza=[null,{d:3361,side:1,tower:true},{d:8217,side:-1,chapel:true,tower:true},null,
+const plaza=ROUTE_ID==='neve'
+  ?[null,{d:3460,side:1,tower:true},{d:8050,side:-1,chapel:true,tower:true},null,{d:10880,side:1,chapel:true},null,null,null,{d:21600,side:-1,tower:true},null]
+  :[null,{d:3361,side:1,tower:true},{d:8217,side:-1,chapel:true,tower:true},null,
   {d:10921,side:1,chapel:true},null,null,null,{d:21772,side:-1,tower:true},null]
-const gateway=[null,null,8417,null,null,null,null,null,null,null]
-const marketPlots=[2245,3359,8127,8318,10796,21665]
+const gateway=ROUTE_ID==='neve'?[null,null,8300,null,null,null,null,null,null,null]:[null,null,8417,null,null,null,null,null,null,null]
+const marketPlots=ROUTE_ID==='neve'?[2245,3455,8000,8150,10790,21600]:[2245,3359,8127,8318,10796,21665]
 const density=[.43,.58,.72,.44,.53,.27,.25,.19,.52,.33]
 const pavement=l=>.124+clamp((Math.abs(l)-4.616)*.037,0,.202)
 const tintOptions=[cm(1),cm(.923,.976,.998),cm(.998,.912,.832),cm(.846,.861,.875),cm(1.034,.976,.963),cm(.961,.914,.889)]

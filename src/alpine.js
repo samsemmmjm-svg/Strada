@@ -1,13 +1,15 @@
 import {signAt,signPocket} from './sign-sites.js'
-import {roadPoint,bridges,tunnels,towns,ranges,curve,random} from './route.js'
+import {roadPoint,bridges,tunnels,towns,ranges,curve,random,ROUTE_ID} from './route.js'
+const snowLatitude=ROUTE_ID==='neve'?'1.':'smoothstep(14460.,15740.,-p.z)*(1.-smoothstep(17450.,18890.,-p.z))'
+const snowAltLine=ROUTE_ID==='neve'?'smoothstep(8.,58.,p.y)':'smoothstep(291.,362.,p.y)'
 
 // Late snow above the tree line. Compute the boundary in fixed world
 // coordinates so the coverage cannot slide as the eye moves. The same
 // field shades the hillside, exposed rocks and their lower-cost reflections.
 export const alpineSurface=/*glsl*/`
 float highPass(vec3 p){
-  float latitude=smoothstep(14460.,15740.,-p.z)*(1.-smoothstep(17450.,18890.,-p.z));
-  return latitude*smoothstep(291.,362.,p.y);
+  float latitude=${snowLatitude};
+  return latitude*${snowAltLine};
 }
 // Drift on the metre scale, then let granular melt expose the stone along
 // the snow line. The final noise channel comes from each host's existing

@@ -3,20 +3,76 @@ export const {clamp,lerp}=MathUtils
 export const mix=lerp
 export const TAU=Math.PI*2
 export const LENGTH=24000, STAGE=4000, CHUNK=80, PAVE=4.25, RAIL=4.68
-export const sections=[
+function pickRouteId(){
+  try{
+    const q=new URLSearchParams(location.search).get('route')
+    if(q==='neve'||q==='sera'){try{localStorage.setItem('strada-route',q)}catch(e){}return q}
+  }catch(e){}
+  try{const q=localStorage.getItem('strada-route');if(q==='neve'||q==='sera')return q}catch(e){}
+  return 'sera'
+}
+const DATASETS={
+ sera:{
+  no:'01',title:'Passo Sera',place:'ITALIA \u2014 LAGO DI SERA',vert:'LAGO \u2192 COSTA \u00b7 ALT. 456 M',
+  lead:'of mountain road above Lago di Sera',finishWord:'lighthouse',seed:0xd66e21,
+  twist:[.9,.93,.84,1.04,1.16,.90],span:[118,107,132,100,86,111],
+  sections:[
   {name:'Lago di Sera',label:'Lakeside',start:0},
   {name:'Bosco Verde',label:'Old forest',start:4000},
   {name:'San Luca',label:'The villages',start:8000},
   {name:'Val di Rocca',label:'Upper valley',start:12000},
   {name:'Passo delle Aquile',label:'Mountain pass',start:16000},
   {name:'Costa d’Oro',label:'Sunset coast',start:20000}
-]
-export const finishName='Punta Stella'
-export const tunnels=[[1472,1648],[5352,5512],[7112,7352],[10400,10560],[12912,13128],[14800,14944],[16312,16720],[19040,19144],[21136,21336],[22960,23152]]
-export const bridges=[[712,1032],[2896,3128],[5896,6080],[8936,9312],[11304,11576],[14104,14456],[17832,18144],[19712,19928],[20600,20976],[22520,22704],[23592,23792]]
-export const towns=[[2096,2392],[3248,3520],[7792,8544],[9632,9920],[10720,11112],[12128,12400],[15304,15648],[18640,18840],[21456,21920],[23232,23472]]
-export const creeks=[[3720,4676],[4968,5264]]
-export const forests=[[185,593],[1100,1440],[1730,1920],[2512,2776],[3696,5312],[5528,5856],[6224,7056],[7384,7624],[9440,9592],[11592,11960],[12600,12880],[13296,13904],[15016,15208],[15920,16200],[18360,18592],[19360,19648],[22064,22416]]
+ ],finishName:'Punta Stella',
+ tunnels:[[1472,1648],[5352,5512],[7112,7352],[10400,10560],[12912,13128],[14800,14944],[16312,16720],[19040,19144],[21136,21336],[22960,23152]],
+ bridges:[[712,1032],[2896,3128],[5896,6080],[8936,9312],[11304,11576],[14104,14456],[17832,18144],[19712,19928],[20600,20976],[22520,22704],[23592,23792]],
+ towns:[[2096,2392],[3248,3520],[7792,8544],[9632,9920],[10720,11112],[12128,12400],[15304,15648],[18640,18840],[21456,21920],[23232,23472]],
+ creeks:[[3720,4676],[4968,5264]],
+ forests:[[185,593],[1100,1440],[1730,1920],[2512,2776],[3696,5312],[5528,5856],[6224,7056],[7384,7624],[9440,9592],[11592,11960],[12600,12880],[13296,13904],[15016,15208],[15920,16200],[18360,18592],[19360,19648],[22064,22416]],
+ elevation:[
+  [-1700,48],[-200,68],[0,62],[181,55],[530,61],[1130,85],[1600,67],[2270,34],[2690,25],[2970,39],[3500,20],[4040,38],
+  [4700,71],[4960,68],[5540,95],[5910,121],[6400,99],[6760,103],[7350,57],[7800,26],[8400,11],[8750,24],[9170,29],[9610,18],[10106,36],[10740,62],[11060,65],[11450,88],[11720,79],[12410,117],
+  [13190,174],[13600,185],[14180,217],[14600,198],[15500,267],[15940,289],[16380,322],[16700,338],[17440,354],[18000,326],[18300,301],[18880,278],[19400,242],[19770,214],[20100,222],[20600,184],[21030,163],[21440,135],[22040,119],[22540,83],[23010,75],[23400,47],[23870,58],[24180,65],[25700,72]
+ ],
+ initHeading:[[-1700,0],[-440,-.16],[-189,.31],[-76,-.028],[-12,-.009],[5,.007],[73,.395],[105,.48],[190,-.281],[235,-.336],[317,.385],[376,.416],[468,-.174],[552,-.465],[661,.199],[721,.192],[851,-.354],[999,-.196]]
+ },
+ neve:{
+  no:'02',title:'Passo Cristallo',place:'ALPI \u2014 VALLE CRISTALLO',vert:'VALLE \u2192 CIMA \u00b7 ALT. 2 412 M',
+  lead:'of alpine road above Val Cristallo',finishWord:'summit beacon',seed:0x51de5,
+  twist:[.92,1.0,.88,1.06,1.24,.96],span:[112,104,126,98,82,108],
+  sections:[
+  {name:'Val Fonduta',label:'Valley floor',start:0},
+  {name:'Bosco Bianco',label:'Winter forest',start:4000},
+  {name:'Laghi Ghiacciati',label:'Frozen lakes',start:8000},
+  {name:'Borgo Alpino',label:'The village',start:12000},
+  {name:'Il Passo',label:'The high pass',start:16000},
+  {name:'Discesa Sud',label:'South descent',start:20000}
+ ],finishName:'Cima Cristallo',
+ tunnels:[[1480,1710],[5210,5570],[7060,7320],[10380,10620],[12910,13190],[14760,15020],[16390,16930],[18960,19240],[21100,21360],[22920,23140]],
+ bridges:[[640,920],[2860,3120],[5850,6120],[8920,9240],[11310,11590],[14080,14360],[17790,18070],[19690,19930],[20590,20870],[22490,22730],[23590,23790]],
+ towns:[[2050,2360],[3350,3590],[7750,8340],[9600,9900],[10680,11080],[12150,12460],[15320,15780],[18610,18910],[21420,21810],[23180,23440]],
+ creeks:[[3680,4620],[4960,5260]],
+ forests:[[180,620],[1080,1490],[1720,1990],[2480,2820],[3680,5320],[5540,5890],[6200,7080],[7360,7680],[9420,9640],[11540,12020],[12560,12920],[13240,13980],[14980,15320],[15980,16260],[18320,18680],[19320,19740],[22020,22510]],
+ elevation:[
+  [-1700,74],[-200,82],[0,76],[320,68],[900,92],[1600,124],[2400,106],[3200,130],[4100,154],[5000,140],[5900,170],[6800,198],[7600,174],[8400,190],
+  [9200,216],[10100,204],[11000,230],[11800,254],[12600,240],[13400,264],[14200,288],[15000,274],[15800,310],[16600,338],[17400,324],[18200,300],[19000,274],
+  [19800,240],[20600,216],[21400,190],[22200,164],[23000,140],[23800,120],[24180,110],[25700,98]
+ ],
+ initHeading:[[-1700,0],[-500,-.12],[-220,.22],[-90,-.02],[-14,.01],[40,.3],[110,.44],[210,-.26],[300,-.3],[390,.34],[470,.38],[560,-.16],[660,-.42],[760,.18],[880,.16],[999,-.2]]
+ }
+}
+export let ROUTE_ID=pickRouteId()
+export let sections,tunnels,bridges,towns,creeks,forests,finishName
+let elevation,initHeading,routeTwist,routeSpan,routeSeed
+export function buildRoute(id){
+  ROUTE_ID=id==='neve'?'neve':'sera'
+  const D=DATASETS[ROUTE_ID]
+  sections=D.sections;tunnels=D.tunnels;bridges=D.bridges;towns=D.towns;creeks=D.creeks;forests=D.forests;finishName=D.finishName
+  elevation=D.elevation;initHeading=D.initHeading;routeTwist=D.twist;routeSpan=D.span;routeSeed=D.seed
+  buildPath()
+}
+const routeInfo=DATASETS[ROUTE_ID]
+export const routeNo=routeInfo.no,routeTitle=routeInfo.title,routePlace=routeInfo.place,routeVert=routeInfo.vert,routeLead=routeInfo.lead,routeFinishWord=routeInfo.finishWord
 export const ranges=(d,arr,pad=0)=>{
   for(let i=0;i<arr.length;i++){
     const a=arr[i]
@@ -62,27 +118,21 @@ export function timeStr(t){
 const pad=1600, size=LENGTH+pad*2+10
 const X=new Float64Array(size), Z=new Float64Array(size), Y=new Float64Array(size),
       A=new Float64Array(size), K=new Float64Array(size), S=new Float64Array(size), B=new Float64Array(size)
-const elevation=[
-  [-1700,48],[-200,68],[0,62],[181,55],[530,61],[1130,85],[1600,67],[2270,34],[2690,25],[2970,39],[3500,20],[4040,38],
-  [4700,71],[4960,68],[5540,95],[5910,121],[6400,99],[6760,103],[7350,57],[7800,26],[8400,11],[8750,24],[9170,29],[9610,18],[10106,36],[10740,62],[11060,65],[11450,88],[11720,79],[12410,117],
-  [13190,174],[13600,185],[14180,217],[14600,198],[15500,267],[15940,289],[16380,322],[16700,338],[17440,354],[18000,326],[18300,301],[18880,278],[19400,242],[19770,214],[20100,222],[20600,184],[21030,163],[21440,135],[22040,119],[22540,83],[23010,75],[23400,47],[23870,58],[24180,65],[25700,72]
-]
 function sampleSpline(points,d,i){
   const [a,y]=points[i], [b,t]=points[i+1], [c,r]=points[Math.max(0,i-1)], [e,q]=points[Math.min(i+2,points.length-1)]
   const f=(d-a)/(b-a)
   const m0=(t-r)*(b-a)/(b-c),m1=(q-y)*(b-a)/(e-a)
   return mix(y,t,f*f*(3-2*f))+f*(1-f)*((1-f)*m0-f*m1)
 }
-const initHeading=[[-1700,0],[-440,-.16],[-189,.31],[-76,-.028],[-12,-.009],[5,.007],[73,.395],[105,.48],[190,-.281],[235,-.336],[317,.385],[376,.416],[468,-.174],[552,-.465],[661,.199],[721,.192],[851,-.354],[999,-.196]]
 function buildPath(){
   const nodes=initHeading.slice()
-  const rng=random(0xd66e21)
+  const rng=random(routeSeed)
   let d=999,a=-.196
   while(d<LENGTH+pad+20){
     const sec=stageAt(d)
-    const twist=[.9,.93,.84,1.04,1.16,.90][sec]
+    const twist=routeTwist[sec]
     const b=rng()>.73?a*.48+(rng()-.5)*.51:-Math.sign(a||1)*(.15+rng()*.57)*twist
-    const span=Math.max(Math.abs(a-b)*[118,107,132,100,86,111][sec],(74+rng()**2*125)/twist)
+    const span=Math.max(Math.abs(a-b)*routeSpan[sec],(74+rng()**2*125)/twist)
     d+=span
     nodes.push([d,b]);a=b
     if(rng()<.21){
@@ -111,7 +161,7 @@ function buildPath(){
   const ox=X[pad],oz=Z[pad]
   for(let i=0;i<size;i++){X[i]-=ox;Z[i]-=oz}
 }
-buildPath()
+buildRoute(ROUTE_ID)
 const get=(data,d)=>{const a=clamp(d+pad,1,size-3),i=Math.floor(a);return mix(data[i],data[i+1],a-i)}
 export const heading=d=>get(A,d), grade=d=>get(S,d), altitude=d=>get(Y,d), curve=d=>get(K,d), bank=d=>get(B,d)
 export function roadPoint(d,l=0,h=0,target=new Vector3()){
@@ -136,11 +186,12 @@ export const creekHead=d=>altitude(d+1.538*Math.sin(.45*d)+.171*Math.sin(1.34*d)
 // Uneven banks left by the plough. Their height also controls the snow
 // coverage in the ground material. Keep the kerbs and bridge joints clear.
 export function drift(d,l){
-  if(d<16732||d>18344)return 0
+  const neve=ROUTE_ID==='neve'
+  if(!neve&&(d<16732||d>18344))return 0
   const width=Math.abs(l)
   if(width<4.53||width>8.38)return 0
   const verge=smooth(4.53,5.25,width)*(1-smooth(5.41,8.38,width))
-  const line=smooth(16732,16926,d)*(1-smooth(17980,18344,d))*(1-blend(d,bridges,35))
+  const line=neve?smooth(120,420,d)*(1-smooth(23720,24060,d))*(1-blend(d,bridges,30))*(1-blend(d,tunnels,18)):smooth(16732,16926,d)*(1-smooth(17980,18344,d))*(1-blend(d,bridges,35))
   const pile=noise(d*.056,Math.sign(l)*8+.047*width)+.313*noise(d*.311,l*.651)
   return (.023+.287*smooth(-.223,.794,pile))*line*verge
 }

@@ -1,5 +1,7 @@
 import * as T from 'three'
-import {random,heading,grade} from './route.js'
+import {random,heading,grade,ROUTE_ID} from './route.js'
+const fallV=ROUTE_ID==='neve'?'vec3(.5+size*.9,-(1.15+seed.w*1.7)+sin(clock*(.9+size*1.3)+seed.x*43.7)*.4,.35+size*.55)':'vec3(1.48+size*.519,-8.5-seed.w*3.13,.77+size*.356)'
+const flakeW=ROUTE_ID==='neve'?'max(.0055*size+.004,pix*2.1)':'max(.0023*size+.002,pix*.867)'
 
 // Rain is integrated in world space. A periodic field around the eye keeps
 // the number of drops bounded regardless of road length. The near field is
@@ -13,7 +15,7 @@ const vertex=/*glsl*/`
   const vec3 dimensions=vec3(32.,16.,32.);
   void main(){
     float size=fract(seed.x*84.227);
-    vec3 dropV=vec3(1.48+size*.519,-8.5-seed.w*3.13,.77+size*.356);
+    vec3 dropV=${fallV};
     vec3 offset=fract((seed.xyz+dropV*clock-viewerCell)/dimensions+.5)-.5;
     vec3 local=offset*dimensions;
     float dist=length(local);
@@ -24,7 +26,7 @@ const vertex=/*glsl*/`
     vec3 axis=normalize(cross(viewVelocity,sight));
     vec3 trace=viewVelocity*(.0058+size*.0053);
     float pix=2.*max(.5,-center.z)/(projectionMatrix[1].y*resolutionY);
-    float width=max(.0023*size+.002,pix*.867);
+    float width=${flakeW};
     float fade=(1.-smoothstep(8.15,15.77,dist))*smoothstep(.97,2.38,dist);
     float strength=mix(.211,.468,size)*(.694+.306*rain);
     intensity=fade*strength*(1.-dusk*.234)*(1.-canopy*.162);

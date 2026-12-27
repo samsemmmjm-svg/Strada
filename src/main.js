@@ -15,7 +15,7 @@ import {Renderer} from './renderer.js'
 import {Drive,TICK} from './drive.js'
 import {lineup,colours,paint} from './motor.js'
 const {abs}=Math
-import {clamp,tunnelShade,sections} from './route.js'
+import {clamp,tunnelShade,sections,routeTitle} from './route.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
@@ -26,6 +26,7 @@ const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
 const canvas=document.getElementById('world')
 const loader=document.getElementById('load')
+document.querySelector('.routeName').textContent=routeTitle;document.title='STRADA \u2014 '+routeTitle
 const saveKey='strada-passo-sera-1'
 // The longest frame interval still treated as the device's own pace
 // rather than a pause. See the note in measure().

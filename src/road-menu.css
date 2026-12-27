@@ -481,3 +481,13 @@
  .garCellN{font-size:12px}
  .garSpin,.garKeys{display:none}
 }
+
+/* route switcher on the route page */
+.routeSwitch{display:flex;gap:10px;margin:16px 0 6px}
+.routeCard{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(12,16,20,.78);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 15px;color:#ece7db;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.routeCard .rcNo{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:21px;color:#e8b64c;line-height:1}
+.routeCard .rcBody{display:flex;flex-direction:column;gap:3px}
+.routeCard .rcBody b{font-size:16px;font-weight:600;letter-spacing:.02em}
+.routeCard .rcBody i{font-style:normal;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#9aa3ab}
+.routeCard.on{border-color:#e8b64c;box-shadow:inset 0 0 0 1px #e8b64c}
+.routeCard:active{transform:translateY(1px)}

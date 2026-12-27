@@ -1,6 +1,7 @@
 // Porto di San Luca. The island, bridge and fleet share one indexed draw.
 // See art/porto.py for the waterline survey and named, editable boats.
 import * as T from 'three'
+import {ROUTE_ID} from './route.js'
 import {binary} from './asset.js'
 import {common} from './light.js'
 
@@ -133,6 +134,7 @@ function readPort(data){
 }
 
 export async function loadPorto(u){
+  if(ROUTE_ID==='neve')return{root:new T.Group(),update(){}}
   const res=await binary('./models/porto.bin')
   if(!res.ok)throw Error('Could not read the San Luca boatyard')
   const {geometry,east,north,angle}=readPort(await res.arrayBuffer())

@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {binary} from './asset.js'
 import {materialImage} from './surface-images.js'
-import {bridges,roadPoint} from './route.js'
+import {bridges,roadPoint,heading,clamp,ROUTE_ID} from './route.js'
 import {common} from './light.js'
 
 const bridgeVertex=/*glsl*/`
@@ -250,6 +250,21 @@ function unpackIndices(deltas){
   for(let i=0,k=0;i<indices.length;i++)indices[i]=k=(k+deltas[i])&65535
   return indices
 }
+// Sera bridge anchors [a,b,z0,z1,x0,y0,x1,y1,heading0,heading1]: the
+// Cristallo re-drapes each survey block onto its own viaducts by order.
+const SERA_BRIDGES=[
+[712,1032,-679.43,-988.50,25.59,70.47,-35.76,84.72,0.2158,-0.1161],
+[2896,3128,-2775.82,-3000.80,54.59,34.87,87.85,35.49,0.5867,-0.0686],
+[5896,6080,-5621.44,-5799.19,22.61,119.12,-19.05,117.40,-0.1095,0.0585],
+[8936,9312,-8509.26,-8869.90,221.83,27.57,233.02,27.48,0.3997,0.4741],
+[11304,11576,-10795.58,-11059.73,169.66,82.31,157.18,84.57,0.4740,-0.0682],
+[14104,14456,-13480.02,-13805.86,213.05,212.96,148.49,200.49,-0.1853,-0.4144],
+[17832,18144,-16929.54,-17210.09,142.37,335.77,154.79,312.96,0.1010,-0.7415],
+[19712,19928,-18655.43,-18865.89,139.88,215.91,137.20,219.95,-0.4082,-0.1373],
+[20600,20976,-19490.76,-19843.18,110.58,186.24,70.18,165.53,0.0502,-0.1042],
+[22520,22704,-21332.32,-21509.89,163.78,84.39,151.75,78.01,-0.1839,0.4230],
+[23592,23792,-22356.77,-22545.13,209.82,50.58,154.01,55.37,0.1303,-0.1157]
+]
 export function readSurvey(buffer,material){
   const root=new T.Group()
   root.name='I ponti'
@@ -268,11 +283,25 @@ export function readSurvey(buffer,material){
     return {a,b,span,arcAt,blocks:[]}
   })
   let offset=8
+  const bridgeGroups=new Map(),up=new T.Vector3(0,1,0)
   for(let i=0;i<count;i++){
     const a=view.getFloat32(offset,true),b=view.getFloat32(offset+4,true)
-    const row=rows.find(item=>item.a===a&&item.b===b)
-    if(!row)throw Error('Bridge survey does not match route')
     const center=new T.Vector3().fromArray(new Float32Array(buffer,offset+8,3))
+    let row=rows.find(item=>item.a===a&&item.b===b),placed=null
+    if(ROUTE_ID==='neve'){
+      const key=a+','+b
+      if(!bridgeGroups.has(key))bridgeGroups.set(key,bridgeGroups.size)
+      const si=Math.min(bridgeGroups.get(key),SERA_BRIDGES.length-1)
+      row=rows[Math.min(si,rows.length-1)]
+      const [sa,sb,z0,z1,x0,y0,x1,y1,h0,h1]=SERA_BRIDGES[si]
+      const f=clamp((center.z-z0)/(z1-z0),0,1)
+      const newArc=row.a+f*(row.b-row.a)
+      const yaw=heading(newArc)-(h0+(h1-h0)*f)
+      const off=new T.Vector3(center.x-(x0+(x1-x0)*f),center.y-(y0+(y1-y0)*f),center.z-(z0+(z1-z0)*f))
+      off.applyAxisAngle(up,yaw)
+      placed={center:roadPoint(newArc).add(off),yaw,stretch:(row.b-row.a)/(sb-sa)}
+    }
+    if(!row)throw Error('Bridge survey does not match route')
     const geo=new T.BufferGeometry()
     const min=new T.Vector3().fromArray(new Float32Array(buffer,offset+20,3))
     const max=new T.Vector3().fromArray(new Float32Array(buffer,offset+32,3))
@@ -294,13 +323,15 @@ export function readSurvey(buffer,material){
     geo.setAttribute('packedNormal',new T.BufferAttribute(normal,4))
     geo.setAttribute('finish',new T.BufferAttribute(colour,4,true))
     const mesh=new T.Mesh(geo,material)
-    mesh.position.copy(center)
+    mesh.position.copy(placed?placed.center:center)
+    if(placed){mesh.rotation.y=placed.yaw;mesh.scale.set(1,1,placed.stretch)}
     mesh.updateMatrix()
     mesh.matrixAutoUpdate=false
     mesh.name='Bridge '+a+' / '+(row.span.children.length+1)
     mesh.renderOrder=1
     row.span.add(mesh)
-    const start=row.arcAt(max.z+center.z)-6,end=row.arcAt(min.z+center.z)+6
+    const cz=placed?placed.center.z:center.z
+    const start=row.arcAt(max.z+cz)-6,end=row.arcAt(min.z+cz)+6
     row.blocks.push({start,end,full,low,medium,mesh})
   }
   if(offset!==buffer.byteLength)throw Error('Invalid bridge data length')

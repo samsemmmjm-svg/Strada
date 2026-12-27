@@ -1,6 +1,7 @@
 // Passo delle Aquile, metre 18 234. A single batch with four articulated
 // parts. The same pivot hierarchy is keyed in art/Osservatorio.blend.
 import * as T from 'three'
+import {ROUTE_ID} from './route.js'
 import {binary} from './asset.js'
 import {common} from './light.js'
 
@@ -167,6 +168,7 @@ function readSite(data){
 }
 
 export async function loadObservatory(u){
+  if(ROUTE_ID==='neve')return{root:new T.Group(),update(){}}
   const res=await binary('./models/osservatorio.bin')
   if(!res.ok)throw Error('Could not read the astronomical station')
   const site=readSite(await res.arrayBuffer())
