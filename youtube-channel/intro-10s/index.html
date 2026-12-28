@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقدمة 10 ثواني — لو اختفى الإنترنت فجأة</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap');
+
+    :root {
+      --bg-paper: #fbfaf7;
+      --bg-dark: #111318;
+      --ink: #12141a;
+      --orange: #f47a20;
+      --red: #e63946;
+      --teal: #0ea5e9;
+      --yellow: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #0b0d12;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 14px;
+    }
+
+    .player-shell {
+      width: 100%;
+      max-width: 1040px;
+      background: #141821;
+      border: 1px solid #262c3a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-paper);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Subtle paper grid background for 2D explainer feel */
+    .paper-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(18, 20, 26, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 20, 26, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Character sprite cropped cleanly from character-sheet.jpg */
+    .char-box {
+      width: 240px;
+      height: 360px;
+      background-image: url('./character-sheet.jpg');
+      background-repeat: no-repeat;
+      background-size: 410% auto;
+      background-position-y: 52%;
+      mix-blend-mode: multiply;
+      filter: contrast(1.06) brightness(1.03);
+      transform-origin: bottom center;
+      will-change: transform, opacity;
+    }
+
+    /* 4 poses across the reference sheet */
+    .pose-pockets { background-position-x: 4%; }
+    .pose-point   { background-position-x: 34%; }
+    .pose-shock   { background-position-x: 65%; }
+    .pose-arms    { background-position-x: 96%; }
+
+    /* Dark scene sticker backing so the character pops cleanly */
+    .char-sticker {
+      background: #ffffff;
+      border: 5px solid #111318;
+      border-radius: 28px;
+      padding: 12px 10px 4px;
+      box-shadow: 0 18px 0 rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Scene 1: 0.0 - 2.5s (Hook: WiFi dies) */
+    #s1 {
+      background: var(--bg-paper);
+      color: var(--ink);
+    }
+
+    .s1-layout {
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      height: 85%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .s1-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .wifi-badge {
+      width: 170px;
+      height: 170px;
+      border-radius: 36px;
+      background: #ffffff;
+      border: 6px solid var(--ink);
+      box-shadow: 0 12px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .wifi-slash {
+      position: absolute;
+      width: 130px;
+      height: 14px;
+      background: var(--red);
+      border: 3px solid var(--ink);
+      border-radius: 99px;
+      transform: rotate(-42deg) scaleX(0);
+      transition: transform 0.18s cubic-bezier(.22,1.6,.36,1);
+    }
+
+    .wifi-slash.show {
+      transform: rotate(-42deg) scaleX(1);
+    }
+
+    .s1-headline {
+      font-size: clamp(26px, 3.6vw, 48px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      padding: 4px 18px;
+      border-radius: 999px;
+      border: 4px solid var(--ink);
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 800;
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    /* Scene 2: 2.5 - 5.5s (Dark impact title) */
+    #s2 {
+      background: radial-gradient(circle at 50% 45%, #1e222d 0%, #0d0f14 75%);
+      color: #ffffff;
+    }
+
+    .s2-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .s2-kicker {
+      font-size: clamp(18px, 2.2vw, 28px);
+      font-weight: 800;
+      color: var(--yellow);
+      letter-spacing: 0.5px;
+    }
+
+    .s2-title {
+      font-size: clamp(36px, 6vw, 76px);
+      font-weight: 900;
+      line-height: 1.12;
+      text-shadow: 0 8px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .s2-accent {
+      display: inline-block;
+      background: var(--orange);
+      color: #111318;
+      padding: 0 18px 6px;
+      border-radius: 16px;
+      border: 5px solid #ffffff;
+      transform: rotate(-2deg);
+    }
+
+    .s2-sub {
+      font-size: clamp(18px, 2.4vw, 30px);
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    /* Scene 3: 5.5 - 8.0s (4 cascading chaos cards + shocked character) */
+    #s3 {
+      background: #fff7ed;
+      color: var(--ink);
+    }
+
+    .s3-layout {
+      position: relative;
+      z-index: 2;
+      width: 92%;
+      height: 86%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .cards-grid {
+      flex: 1.3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chaos-card {
+      background: #ffffff;
+      border: 5px solid var(--ink);
+      border-radius: 20px;
+      padding: 18px 14px;
+      box-shadow: 0 10px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(-28px) scale(0.9);
+      transition: all 0.25s cubic-bezier(.22,1.6,.36,1);
+    }
+
+    .chaos-card.in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .chaos-icon {
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1;
+    }
+
+    .chaos-label {
+      font-size: clamp(16px, 1.9vw, 24px);
+      font-weight: 900;
+    }
+
+    .chaos-time {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--red);
+      background: #fee2e2;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--red);
+    }
+
+    /* Scene 4: 8.0 - 10.0s (Clean question hook) */
+    #s4 {
+      background: var(--bg-paper);
+      color: var(--ink);
+    }
+
+    .s4-layout {
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      height: 86%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .s4-question-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .timer-chip {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(18px, 2.2vw, 28px);
+      font-weight: 900;
+      background: var(--ink);
+      color: var(--yellow);
+      padding: 6px 16px;
+      border-radius: 12px;
+      direction: ltr;
+    }
+
+    .s4-title {
+      font-size: clamp(34px, 5vw, 66px);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .s4-title span {
+      color: var(--orange);
+      text-decoration: underline;
+      text-decoration-thickness: 7px;
+      text-underline-offset: 8px;
+    }
+
+    /* Top-right chapter indicator inside stage */
+    .hud-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 10;
+      background: rgba(17, 19, 24, 0.85);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #141821;
+      border-top: 1px solid #262c3a;
+    }
+
+    button.ctrl {
+      background: var(--orange);
+      color: #111318;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.ctrl.secondary {
+      background: #252b3b;
+      color: #f3f4f6;
+    }
+
+    .scrubber {
+      flex: 1;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 78px;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .note {
+      max-width: 1040px;
+      width: 100%;
+      color: #9ca3af;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 680px) {
+      .char-box { width: 135px; height: 210px; }
+      .wifi-badge { width: 105px; height: 105px; }
+      .wifi-slash { width: 82px; }
+      .cards-grid { gap: 8px; }
+      .chaos-card { padding: 10px 8px; border-width: 3px; }
+      .controls { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="player-shell">
+    <div class="stage" id="stage">
+      <div class="hud-badge" id="hudTime">00.0s / 10.0s</div>
+
+      <!-- SCENE 1: 0.0 - 2.5s -->
+      <section class="scene active" id="s1">
+        <div class="paper-grid"></div>
+        <div class="s1-layout">
+          <div class="s1-left">
+            <div class="wifi-badge" id="wifiBadge">
+              <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#12141a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="wifiSvg">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                <circle cx="12" cy="20" r="1.2" fill="#12141a" />
+              </svg>
+              <div class="wifi-slash" id="wifiSlash"></div>
+            </div>
+            <div class="pill-tag" id="noSignalTag" style="opacity:0; transform:scale(0.7);">لا يوجد اتصال!</div>
+            <div class="s1-headline" id="s1Text">تخيّل في ثانية واحدة…</div>
+          </div>
+          <div class="char-box pose-pockets" id="char1"></div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: 2.5 - 5.5s -->
+      <section class="scene" id="s2">
+        <div class="s2-wrap">
+          <div class="s2-kicker" id="s2Kicker">تجربة خيالية · مبنية على أرقام حقيقية</div>
+          <div class="s2-title" id="s2Title">
+            لو اختفى <span class="s2-accent">الإنترنت</span><br />من العالم الحين!
+          </div>
+          <div class="s2-sub" id="s2Sub">وش راح يصير… ثانية بثانية؟</div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: 5.5 - 8.0s -->
+      <section class="scene" id="s3">
+        <div class="paper-grid"></div>
+        <div class="s3-layout">
+          <div class="cards-grid">
+            <div class="chaos-card" id="c1">
+              <div class="chaos-icon">📱</div>
+              <div class="chaos-label">الشاشات تتوقف</div>
+              <div class="chaos-time">ثانية 1</div>
+            </div>
+            <div class="chaos-card" id="c2">
+              <div class="chaos-icon">🏦</div>
+              <div class="chaos-label">البنوك والدفع</div>
+              <div class="chaos-time">10 دقائق</div>
+            </div>
+            <div class="chaos-card" id="c3">
+              <div class="chaos-icon">✈️</div>
+              <div class="chaos-label">الطيران و GPS</div>
+              <div class="chaos-time">ساعة واحدة</div>
+            </div>
+            <div class="chaos-card" id="c4">
+              <div class="chaos-icon">💵</div>
+              <div class="chaos-label">الكاش يصير ملك</div>
+              <div class="chaos-time">يوم كامل</div>
+            </div>
+          </div>
+          <div class="char-box pose-shock" id="char3"></div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: 8.0 - 10.0s -->
+      <section class="scene" id="s4">
+        <div class="paper-grid"></div>
+        <div class="s4-layout">
+          <div class="s4-question-box">
+            <div class="timer-chip" id="timerChip">00:00:01</div>
+            <div class="s4-title">كم يوم <span>بتصمد</span><br />بدون إنترنت؟</div>
+          </div>
+          <div class="char-box pose-point" id="char4"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl" id="playBtn">⏸ إيقاف</button>
+      <button class="ctrl secondary" id="replayBtn">↺ إعادة</button>
+      <button class="ctrl secondary" id="soundBtn">🔇 الصوت: مغلق</button>
+      <input type="range" class="scrubber" id="scrubber" min="0" max="10" step="0.05" value="0" />
+      <div class="time-readout" id="timeReadout">0.0s / 10s</div>
+    </div>
+  </div>
+
+  <p class="note">
+    معاينة تفاعلية لأول 10 ثواني من فيديو <strong>«لو اختفى الإنترنت من العالم فجأة…»</strong> باستخدام شخصيتك الأصلية بالوشاح البرتقالي.
+    يمكنك سحب الشريط الزمني لمراجعة أي لقطة أو تفعيل الصوت للمؤثرات.
+  </p>
+
+  <script>
+    const DURATION = 10.0;
+    let currentTime = 0;
+    let playing = true;
+    let lastTs = null;
+    let soundOn = false;
+    let audioCtx = null;
+    let fired = {};
+
+    const s1 = document.getElementById('s1');
+    const s2 = document.getElementById('s2');
+    const s3 = document.getElementById('s3');
+    const s4 = document.getElementById('s4');
+
+    const wifiSlash = document.getElementById('wifiSlash');
+    const wifiBadge = document.getElementById('wifiBadge');
+    const noSignalTag = document.getElementById('noSignalTag');
+    const char1 = document.getElementById('char1');
+    const s1Text = document.getElementById('s1Text');
+
+    const s2Title = document.getElementById('s2Title');
+    const s2Sub = document.getElementById('s2Sub');
+
+    const cards = [
+      document.getElementById('c1'),
+      document.getElementById('c2'),
+      document.getElementById('c3'),
+      document.getElementById('c4'),
+    ];
+    const char3 = document.getElementById('char3');
+    const char4 = document.getElementById('char4');
+    const timerChip = document.getElementById('timerChip');
+
+    const hudTime = document.getElementById('hudTime');
+    const timeReadout = document.getElementById('timeReadout');
+    const scrubber = document.getElementById('scrubber');
+    const playBtn = document.getElementById('playBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const soundBtn = document.getElementById('soundBtn');
+
+    function beep(freq, dur, type = 'sine', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function triggerOnce(key, fn) {
+      if (!fired[key]) {
+        fired[key] = true;
+        fn();
+      }
+    }
+
+    function easeOutBack(x) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function renderAt(t) {
+      hudTime.textContent = `${t.toFixed(1).padStart(4, '0')}s / 10.0s`;
+      timeReadout.textContent = `${t.toFixed(1)}s / 10s`;
+      scrubber.value = t.toFixed(2);
+
+      // Active scene switch
+      s1.classList.toggle('active', t < 2.5);
+      s2.classList.toggle('active', t >= 2.5 && t < 5.5);
+      s3.classList.toggle('active', t >= 5.5 && t < 8.0);
+      s4.classList.toggle('active', t >= 8.0);
+
+      // Scene 1 choreography (0.0 - 2.5)
+      if (t < 2.5) {
+        const enter = easeOutBack(clamp01(t / 0.55));
+        const shake = (t >= 1.1 && t < 1.45) ? Math.sin(t * 90) * 8 : 0;
+        char1.style.transform = `translateY(${(1 - enter) * 40}px) scale(${0.9 + enter * 0.1})`;
+        wifiBadge.style.transform = `translateX(${shake}px) scale(${0.85 + enter * 0.15})`;
+        s1Text.textContent = t < 1.1 ? 'تخيّل في ثانية واحدة…' : 'كل الشبكات انقطعت!';
+
+        const killed = t >= 1.1;
+        wifiSlash.classList.toggle('show', killed);
+        noSignalTag.style.opacity = killed ? '1' : '0';
+        noSignalTag.style.transform = killed ? 'scale(1)' : 'scale(0.7)';
+
+        if (killed) triggerOnce('s1_kill', () => beep(190, 0.28, 'sawtooth', 0.06));
+      }
+
+      // Scene 2 choreography (2.5 - 5.5)
+      if (t >= 2.5 && t < 5.5) {
+        const lt = t - 2.5;
+        const p = easeOutBack(clamp01(lt / 0.5));
+        s2Title.style.transform = `scale(${0.72 + p * 0.28})`;
+        s2Title.style.opacity = String(clamp01(lt / 0.2));
+        s2Sub.style.opacity = String(clamp01((lt - 0.65) / 0.35));
+        s2Sub.style.transform = `translateY(${(1 - clamp01((lt - 0.65) / 0.35)) * 18}px)`;
+        triggerOnce('s2_boom', () => beep(120, 0.4, 'triangle', 0.1));
+      }
+
+      // Scene 3 choreography (5.5 - 8.0)
+      if (t >= 5.5 && t < 8.0) {
+        const lt = t - 5.5;
+        const chEnter = easeOutBack(clamp01(lt / 0.4));
+        char3.style.transform = `scale(${0.85 + chEnter * 0.15}) rotate(${Math.sin(lt * 7) * 2}deg)`;
+        cards.forEach((card, i) => {
+          const show = lt >= i * 0.38;
+          card.classList.toggle('in', show);
+          if (show) triggerOnce(`c_${i}`, () => beep(360 + i * 95, 0.09, 'square', 0.04));
+        });
+      }
+
+      // Scene 4 choreography (8.0 - 10.0)
+      if (t >= 8.0) {
+        const lt = t - 8.0;
+        const enter = easeOutBack(clamp01(lt / 0.45));
+        char4.style.transform = `translateX(${(1 - enter) * -35}px) scale(${0.92 + enter * 0.08})`;
+        const secs = Math.floor(1 + lt * 12);
+        timerChip.textContent = `00:00:${String(secs).padStart(2, '0')}`;
+        triggerOnce('s4_end', () => beep(520, 0.22, 'sine', 0.07));
+      }
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      if (playing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          currentTime = DURATION;
+          playing = false;
+          playBtn.textContent = '▶ تشغيل';
+        }
+        renderAt(currentTime);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (currentTime >= DURATION) {
+        currentTime = 0;
+        fired = {};
+      }
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸ إيقاف' : '▶ تشغيل';
+    });
+
+    replayBtn.addEventListener('click', () => {
+      currentTime = 0;
+      fired = {};
+      playing = true;
+      playBtn.textContent = '⏸ إيقاف';
+      renderAt(0);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مغلق';
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      currentTime = parseFloat(e.target.value);
+      fired = {};
+      renderAt(currentTime);
+    });
+
+    renderAt(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
