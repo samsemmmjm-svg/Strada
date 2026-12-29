@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مقدمة 20 ثانية — لو اختفى الإنترنت</title>
+  <style>
+    @font-face {
+      font-family: 'NotoArabic';
+      src: url('./remotion/public/fonts/NotoSansArabic-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      background: #111827;
+      color: #f8fafc;
+      font-family: 'NotoArabic', Tahoma, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    main { width: min(1100px, 100%); }
+    .shell {
+      overflow: hidden;
+      border: 1px solid #334155;
+      border-radius: 22px;
+      background: #172033;
+      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    }
+    .stage { position: relative; aspect-ratio: 16/9; background: #fbfaf7; }
+    video, .gif-fallback { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .gif-fallback[hidden] { display: none; }
+    .controls { padding: 16px 20px 20px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    button, a.button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 15px;
+      background: #f47a20;
+      color: #12141a;
+      font: 800 14px 'NotoArabic', Tahoma, sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button.secondary, a.secondary { background: #29364d; color: #f8fafc; }
+    button:hover, a.button:hover { filter: brightness(1.08); }
+    .scenes { margin-top: 14px; }
+    .scenes button { background: #29364d; color: #f8fafc; font-size: 13px; }
+    .note { color: #cbd5e1; font-size: 14px; line-height: 1.8; margin: 16px 4px 0; }
+    .links { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 600px) { body { padding: 10px; } .controls { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="shell">
+      <div class="stage">
+        <video id="player" controls playsinline preload="metadata" poster="./poster-20s.png">
+          <source src="./preview-20s.mp4" type="video/mp4" />
+          متصفحك لا يدعم الفيديو؛ افتح نسخة GIF من الروابط أدناه.
+        </video>
+        <img id="gif" class="gif-fallback" src="./preview-20s.gif" alt="مقدمة متحركة 20 ثانية" hidden />
+      </div>
+      <div class="controls">
+        <div class="row">
+          <button id="replay" type="button">↺ إعادة من البداية</button>
+          <button id="mute" class="secondary" type="button">🔇 كتم الصوت</button>
+          <span id="status" style="font-size:13px;color:#cbd5e1">20 ثانية · 5 مشاهد · مؤثرات خفيفة</span>
+        </div>
+        <div class="row scenes" aria-label="الانتقال إلى مشهد">
+          <button data-time="0" type="button">01 · الانقطاع</button>
+          <button data-time="3" type="button">02 · الفكرة</button>
+          <button data-time="7" type="button">03 · التأثيرات</button>
+          <button data-time="12" type="button">04 · العدّاد</button>
+          <button data-time="16" type="button">05 · السؤال</button>
+        </div>
+        <div class="links">
+          <a class="button" href="./preview-20s.mp4" target="_blank" rel="noopener">فتح MP4</a>
+          <a class="button secondary" href="./preview-20s.gif" target="_blank" rel="noopener">فتح GIF</a>
+        </div>
+      </div>
+    </div>
+    <p class="note">هذه معاينة تجريبية لأول 20 ثانية من «لو اختفى الإنترنت من العالم الحين… كم يوم بتصمد؟». استخدم أزرار المشاهد للانتقال السريع.</p>
+  </main>
+  <script>
+    const player = document.getElementById('player');
+    const gif = document.getElementById('gif');
+    const mute = document.getElementById('mute');
+    const status = document.getElementById('status');
+    player.addEventListener('error', () => {
+      player.hidden = true;
+      gif.hidden = false;
+      status.textContent = 'تم فتح نسخة GIF كبديل للمعاينة';
+    });
+    document.getElementById('replay').addEventListener('click', () => {
+      player.currentTime = 0;
+      player.play().catch(() => {});
+    });
+    mute.addEventListener('click', () => {
+      player.muted = !player.muted;
+      mute.textContent = player.muted ? '🔊 تفعيل الصوت' : '🔇 كتم الصوت';
+    });
+    document.querySelectorAll('[data-time]').forEach((button) => {
+      button.addEventListener('click', () => {
+        player.currentTime = Number(button.dataset.time);
+        player.play().catch(() => {});
+      });
+    });
+    player.addEventListener('timeupdate', () => {
+      status.textContent = `${player.currentTime.toFixed(1)} / 20.0 ثانية`;
+    });
+  </script>
+</body>
+</html>

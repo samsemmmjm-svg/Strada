@@ -1,0 +1,21 @@
+{
+  "name": "strada-internet-blackout-intro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --host 0.0.0.0",
+    "render": "remotion render src/index.ts InternetBlackout20s out/intro-20s.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.552",
+    "@remotion/fonts": "^4.0.552",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.552"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.9.3"
+  }
+}
