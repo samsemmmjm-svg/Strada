@@ -1,0 +1,5 @@
+name: "video_frame_qa"
+title: "Video Frame QA"
+description: "Extract timestamped frames and a contact sheet from generated or edited video, then inspect identity continuity, anatomy, text, composition, temporal defects, narrative, and audio-visual fit before adoption or publication."
+category: "Media and creativity"
+include_in_prompt: true

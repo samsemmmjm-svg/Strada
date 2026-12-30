@@ -303,8 +303,8 @@ const shardsP = (add, cx, cz) => { for (let i = 0; i < 16; i++) { const a = i * 
   const neck = add(K.mesh(new THREE.CylinderGeometry(.03, .045, .12, 12), K.M('#7fd4d8', {roughness: .15}), cx + .22, .035, cz + .1)); neck.rotation.set(0, .4, PI / 2 - .12); };
 const dustP = (add, T, T0, x, z, r = .55) => { const u = (T - T0) / .8; if (u < 0 || u > 1) return;
   for (let i = 0; i < 14; i++) { const a = i * 2.4, w = .5 + .5 * abs(sin(i * 37));
-    const b = add(K.mesh(K.S0(), K.M('#e6d0ba', {transparent: true, opacity: (1 - u) * .38, roughness: 1}), x + sin(a) * (r * u + .05), .06 + u * .35 * w, z + cos(a) * (r * u + .05)));
-    b.scale.setScalar((.06 + .15 * u) * (0.6 + w * .7)); b.castShadow = false; } };
+    const b = add(K.mesh(K.S0(), K.M('#e6d0ba', {transparent: true, opacity: (1 - u) * .24, roughness: 1}), x + sin(a) * (r * u + .05), .06 + u * .35 * w, z + cos(a) * (r * u + .05)));
+    b.scale.setScalar((.045 + .10 * u) * (0.6 + w * .7)); b.castShadow = false; } };
 const sandwichP = (add, x, y, z, ry = 0) => { const g = add(K.group(
   K.rbox(.16, .045, .13, .02, K.M('#f0d9a8', {roughness: .8})),
   K.box(.165, .018, .135, K.M('#7fae4c', {roughness: .8}), 0, -.032, 0),
@@ -319,7 +319,7 @@ S(147.39, 'دخلت حصة العلوم بعد الحساب.', {set: 'classroom'
   U: ({add}, T) => { bagChair(add, 10); expBoxP(add, -2.1, .92, -2.15, .2); },
   C: (t, T) => [walk('teacher', T, [[147.39, [3.4, 0, -0.6]], [149.71, [1.5, 0, -1.15]]], {end: -2.6}, fc(F.deadpan, t, 1.1)),
     hSit(fc(F.deadpan, t, .6), {h: OUT}), kSit(fc(F.deadpan, t, 1.4), {h: OUT})]});
-S(149.71, 'المعلمة حطت زجاجة التجارب قدامكم.', {set: 'classroom', cam: cam([3.6, 1.7, 2.9], [1.15, .95, 1.0], 36),
+S(149.71, 'المعلمة حطت زجاجة التجارب قدامكم.', {set: 'classroom', cam: cam([3.6, 1.9, 2.9], [1.15, 1.05, 1.0], 36),
   U: ({add}, T) => { bagChair(add, 10); bottleP(add, BD[0], BD[1], BD[2], {}); },
   C: (t, T) => [who('teacher', [1.35, 0, 0.3], 0.15, fc(F.deadpan, t, .7, say(T, [150.1, 151.6])), {hands: [open(-120, -430, {rot: 2.9}), open(120, -430, {rot: .3})], lean: .18, headPitch: .2}),
     hSit(fc(F.deadpan, t, .6), {h: OUT}), kSit(fc(F.deadpan, t, 1.4), {h: OUT})]});
@@ -355,11 +355,11 @@ S(164.72, 'المعلمة شرحت التجربة على السبورة.', {set:
 S(167.19, 'كتبت خطوات السلامة كلها بحذر.', {set: 'classroom', cam: cam([0.6, 2.0, -0.4], [-0.6, 1.8, -3.0], 38),
   U: ({add}, T) => { bagChair(add, 10); },
   C: (t, T) => [who('teacher', [-1.0, 0, -2.35], PI, fc(F.deadpan, t, .8), {hands: [{}, fist(90 + 18 * sin(T * 5.2), -1160 + 12 * sin(T * 6.7), null, {rot: -.6})], headPitch: .15})]});
-S(169.67, 'وقالت: الزجاجة تنمسك بيدين اثنتين.', {set: 'classroom', cam: cam([-1.1, 1.55, 2.5], [1.0, 1.3, -1.1], 38),
+S(169.67, 'وقالت: الزجاجة تنمسك بيدين اثنتين.', {set: 'classroom', cam: cam([-1.35, 1.75, 2.6], [1.05, 1.32, -1.1], 38),
   U: ({add}, T) => { bagChair(add, 10); bottleP(add, BD[0], BD[1], BD[2], {}); },
   C: (t, T) => [who('teacher', [1.0, 0, -1.0], .35, fc(F.deadpan, t, 1.1, say(T, [169.9, 171.4])), {hands: [open(-150, -540, {rot: -.9}), open(150, -540, {rot: 4.0})], headPitch: .1, lean: .06}),
     hSit(fc(F.deadpan, t, .6), {h: OUT}), kSit(fc(F.deadpan, t, 1.4), {h: OUT})]});
-S(172.15, 'وقالت: مين يمسكها الحين قدامنا؟', {set: 'classroom', cam: cam([2.4, 2.2, 3.4], [0.2, 1.2, -1.0], 42),
+S(172.15, 'وقالت: مين يمسكها الحين قدامنا؟', {set: 'classroom', cam: cam([2.5, 2.35, 3.5], [0.35, 1.25, -1.05], 42),
   U: ({add}, T) => { bagChair(add, 10); bottleP(add, BD[0], BD[1], BD[2], {}); },
   C: (t, T) => [who('teacher', [0.7, 0, -1.3], .2, fc(F.deadpan, t, 1.1, say(T, [172.3, 174.2])), {hands: [point(-80 + 45 * sin(T * 1.5), -560, {rot: 2.6}), {}], headRoll: .07 * sin(T * 1.5)}),
     hSit(fc(F.deadpan, t, .6), {h: OUT}), kSit(fc(F.deadpan, t, 1.4), {h: OUT})]});
@@ -418,7 +418,7 @@ S(202.22, 'الزجاجة فلتت من يدك فجأة.', {set: 'classroom', ca
   C: (t, T) => [hSit(fc(F.wide, t, .6), {hands: HD('kobi', T, [[0, [fist(-190, -540, null, {rot: -.5, over: true}), {}]], [202.3, [fist(-165, -470, null, {rot: -.3, over: true}), {}]]], .08), headYaw: -.3, headPitch: .28}),
     kSit(fc(F.wide, t, 1.9), {h: OUT, headYaw: .5, headPitch: .2})]});
 S(204.96, 'طاحت على الأرض وانكسرت بصوت.', {set: 'classroom', cam: cam([2.1, 1.35, 3.7], [1.15, 0.45, 1.75], 38),
-  U: ({add}, T) => { bagChair(add, 10); bottleP(add, SHARDX, .09, SHARDZ, {spin: .6, tilt: 1.5, pitch: .2}); dustP(add, T, 205.1, SHARDX, SHARDZ, .32); },
+  U: ({add}, T) => { bagChair(add, 10); bottleP(add, SHARDX, .09, SHARDZ, {spin: .6, tilt: 1.5, pitch: .2}); dustP(add, T, 205.25, SHARDX, SHARDZ, .3); },
   C: (t, T) => [hSit(fc(F.wide, t, .6), {headYaw: -.2, headPitch: .38, lean: .18}),
     kSit(fc(F.wide, t, 1.9), {h: OUT, headYaw: .45, headPitch: .3})]});
 S(207.26, 'قطع الزجاج تناثرت في كل مكان.', {set: 'classroom', cam: cam([1.9, 1.15, 3.3], [1.2, 0.45, 1.85], 42, [1.55, 0.8, 2.7], [1.25, 0.35, 1.9], 38),
@@ -431,7 +431,7 @@ S(209.76, 'صوتها سمعه الفصل كله بوضوح.', {set: 'classroom'
     hSit(fc(F.worried, t, .6), {h: OUT, headYaw: -.5, headPitch: .3}),
     kSit(fc(F.wide, t, 1.4), {h: OUT, headYaw: -.5, headPitch: .25}),
     aFar(fc(F.wide, t, 2.1), {h: OUT, headYaw: -.4}), kFar(fc(F.wide, t, 2.8), {h: OUT, headYaw: -.4})]});
-S(212.55, 'المعلمة سألت: من كسر الزجاجة؟ من؟', {set: 'classroom', cam: cam([-0.2, 1.75, 2.4], [1.1, 1.3, -1.2], 38),
+S(212.55, 'المعلمة سألت: من كسر الزجاجة؟ من؟', {set: 'classroom', cam: cam([-0.35, 2.0, 2.55], [1.1, 1.45, -1.2], 38),
   U: ({add}, T) => { bagChair(add, 10); shardsP(add, SHARDX, SHARDZ); },
   C: (t, T) => [who('teacher', [1.05, 0, -1.15], .3, fc(F.annoyed, t, 1.1, say(T, [212.7, 214.6])), {hands: [point(-90, -680, {rot: 2.4}), open(150, -460, {rot: 2.9})], headPitch: .12, lean: .1}),
     hSit(fc(F.worried, t, .6), {h: OUT, headYaw: -.3, headPitch: .25})]});
@@ -461,7 +461,7 @@ S(229.6, 'المعلمة نظرت إلى خالد طويلًا.', {set: 'classro
     kSit(fc(F.worried, t, 1.9), {h: OUT, headYaw: -.2})]});
 
 /* ============ PART 2 batch 4: interrogation, bag falls & becomes 20kg, the stare ============ */
-S(232.06, 'وسألته: أنت كنت واقف جنبها؟', {set: 'classroom', cam: cam([0.7, 1.6, 2.6], [1.75, 1.2, 0.15], 40),
+S(232.06, 'وسألته: أنت كنت واقف جنبها؟', {set: 'classroom', cam: cam([0.85, 1.75, 2.7], [1.8, 1.25, 0.1], 40),
   U: ({add}, T) => { bagChair(add, 10); shardsP(add, SHARDX, SHARDZ); },
   C: (t, T) => [who('teacher', [1.5, 0, -0.5], .29, fc(F.annoyed, t, 1.1, say(T, [232.3, 233.9])), {hands: [point(120, -560, {rot: 2.6}), open(140, -430, {rot: 2.9})], headPitch: .14}),
     kSit(fc(F.worried, t, 1.9), {headYaw: -.3, headPitch: .1}),
@@ -482,11 +482,11 @@ S(241.96, 'سقطت على الأرض بصوت ثقيل.', {set: 'classroom', ca
   U: ({add}, T) => { const s = wsc(10); BAG(add, .62, .24 * s, 1.52, {s, ry: .3, tilt: .34}); shardsP(add, SHARDX, SHARDZ); dustP(add, T, 242.1, .62, 1.55, .4); },
   C: (t, T) => [hSit(fc(F.wide, t, .6), {headYaw: -.25, headPitch: .36, lean: .16, squash: 1 + .04 * bang(T, 242.2)}),
     kSit(fc(F.wide, t, 1.9), {headYaw: -.3, headPitch: .2})]});
-S(244.93, 'صارت عشرين كيلو كاملة الآن.', {set: 'classroom', cam: cam([1.7, 1.1, 3.0], [0.7, 0.72, 1.6], 38, [1.45, 0.95, 2.6], [0.68, 0.78, 1.75], 35),
+S(244.93, 'صارت عشرين كيلو كاملة الآن.', {set: 'classroom', cam: cam([1.72, 1.3, 3.05], [0.62, 0.9, 1.6], 38, [1.45, 1.0, 2.65], [0.68, 0.85, 1.75], 35),
   U: ({add}, T) => { const s = lerp(wsc(10), wsc(20), ramp(T, 245.1, 246.2)); BAG(add, .62, .24 * s, 1.52, {s, ry: .3, tilt: .34}); shardsP(add, SHARDX, SHARDZ); },
   C: (t, T) => [hSit(fc(F.worried, t, .6), {headYaw: -.2, headPitch: .38, lean: .2}),
     kSit(fc(F.worried, t, 1.9), {headYaw: -.3, headPitch: .22})]});
-S(246.91, 'من كيلوين الصبح... لعشرين كيلو.', {set: 'classroom', tint: '#e6d9ee', cam: cam([1.8, 0.95, 3.2], [0.65, 0.58, 1.6], 38),
+S(246.91, 'من كيلوين الصبح... لعشرين كيلو.', {set: 'classroom', tint: '#e6d9ee', cam: cam([1.8, 1.02, 3.2], [0.65, 0.68, 1.6], 38),
   U: ({add}, T) => { const s = lerp(wsc(2), wsc(20), ramp(T, 247.3, 248.7)); BAG(add, .62, .24 * s, 1.52, {s, ry: .3, tilt: .34}); shardsP(add, SHARDX, SHARDZ); },
   C: (t, T) => [hSit(fc(F.worried, t, .6), {headPitch: .4, lean: .22})]});
 S(249.36, 'أنت جلست وما قدرت تقوم.', {set: 'classroom', cam: cam([1.55, 1.35, 2.7], [0.62, 1.0, 1.35], 34),
@@ -525,7 +525,7 @@ S(267.71, 'أنت أكلت سندويشك لوحدك بهدوء.', {set: 'classr
   U: ({add}, T) => { bagFloor20(add); sandwichP(add, .55, .7, .95, .3); },
   C: (t, T) => [hSit(fc(F.deadpan, t, .6), {hands: [fist(-125, -445 + 28 * sin(T * 2.2), null, {rot: -.4}), {}], headPitch: .2, headYaw: -.2}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .2})]});
-S(270.18, 'الشنطة جنبك على الأرض الثقيلة.', {set: 'classroom', cam: cam([1.45, 0.7, 2.8], [0.62, 0.5, 1.55], 36, [1.35, 0.85, 2.55], [0.62, 0.55, 1.55], 34),
+S(270.18, 'الشنطة جنبك على الأرض الثقيلة.', {set: 'classroom', cam: cam([1.45, 0.85, 2.85], [0.62, 0.68, 1.55], 37, [1.4, 0.9, 2.6], [0.62, 0.72, 1.55], 35),
   U: ({add}, T) => { bagFloor20(add); },
   C: (t, T) => [hSit(fc(F.worried, t, .6), {h: OUT, headPitch: .35, headYaw: -.25}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .2})]});
@@ -537,7 +537,7 @@ S(275.63, 'والسؤال صار يوجعك أكثر:', {set: 'classroom', cam: 
   U: ({add}, T) => { bagFloor20(add); },
   C: (t, T) => [hSit(fc(F.worried, t, .6), {hands: [fist(-105, -465, null, {rot: -.5, over: true}), {}], headPitch: .26, headYaw: -.3}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .22})]});
-S(277.61, 'لو كذبت كذبة ثانية... كم بتصير؟', {set: 'classroom', cam: cam([1.35, 1.3, 2.5], [0.62, 1.05, 1.35], 30, [1.3, 1.32, 2.35], [0.62, 1.08, 1.35], 27),
+S(277.61, 'لو كذبت كذبة ثانية... كم بتصير؟', {set: 'classroom', cam: cam([1.35, 1.3, 2.5], [0.62, 1.05, 1.35], 30, [1.28, 1.34, 2.4], [0.62, 1.12, 1.35], 29),
   U: ({add}, T) => { bagFloor20(add); },
   C: (t, T) => [hSit(fc({...F.worried, sweat: .5}, t, .6), {hands: [fist(-95, -480, null, {rot: -.4, over: true}), fist(95, -480, null, {rot: .4, over: true})], headPitch: .2, headYaw: -.25}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .25})]});
@@ -551,33 +551,33 @@ S(283.6, 'أخرجت سندويشك بهدوء شديد كبير.', {set: 'class
 S(285.53, 'قسمته نصفين مثل العادة دايمًا.', {set: 'classroom', cam: cam([0.45, 1.5, 1.2], [-0.9, 0.95, 1.15], 34),
   U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -0.88, .7, 1.02, .5); sandwichP(add, -0.62, .7, 1.1, -.2); },
   C: (t, T) => [aFar(fc(F.deadpan, t, .8), {hands: [fist(-105 + 14 * sin(T * 2.4), -445, null, {rot: -.4}), fist(105 - 14 * sin(T * 2.4), -445, null, {rot: .4})], headPitch: .26})]});
-S(288.01, 'ومشيت به لطاولة خالد القريبة.', {set: 'classroom', cam: cam([0.6, 1.9, 3.4], [-1.7, 0.95, 0.1], 44),
-  U: ({add}, T) => { bagFloor20F(add); sandwichAt(add, T, [[288.01, [-0.85, 0, 1.32]], [289.2, [-1.65, 0, 0.55]], [290.2, [-1.95, 0, -0.1]]]); },
-  C: (t, T) => [walk('kobi', T, [[288.01, [-0.85, 0, 1.32]], [289.2, [-1.65, 0, 0.55]], [290.2, [-1.95, 0, -0.1]]], {end: -2.2, carry: 1}, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .12}),
+S(288.01, 'ومشيت به لطاولة خالد القريبة.', {set: 'classroom', cam: cam([0.85, 1.9, 3.35], [-1.72, 0.95, 0.1], 44),
+  U: ({add}, T) => { bagFloor20F(add); sandwichAt(add, T, [[288.01, [-0.85, 0, 1.32]], [289.2, [-1.65, 0, 0.55]], [290.2, [-1.78, 0, 0.12]]]); },
+  C: (t, T) => [walk('kobi', T, [[288.01, [-0.85, 0, 1.32]], [289.2, [-1.65, 0, 0.55]], [290.2, [-1.78, 0, 0.12]]], {end: -2.2, carry: 1}, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .12}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headYaw: .35, headPitch: .15})]});
-S(290.48, 'قلت له: خذ نصي يا صاحبي.', {set: 'classroom', cam: cam([-0.85, 1.5, -1.55], [-2.12, 1.02, -0.28], 42),
-  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.2, .92, -0.29, -.5); },
-  C: (t, T) => [who('kobi', [-1.92, 0, -0.08], -2.2, fc(F.worried, t, .8, say(T, [290.7, 292.3])), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .1, lean: .1}),
+S(290.48, 'قلت له: خذ نصي يا صاحبي.', {set: 'classroom', cam: cam([-0.85, 1.5, -1.55], [-2.05, 1.02, -0.15], 42),
+  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.08, .92, -0.16, -.5); },
+  C: (t, T) => [who('kobi', [-1.78, 0, 0.12], -2.2, fc(F.worried, t, .8, say(T, [290.7, 292.3])), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .1, lean: .1}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headYaw: .5, headPitch: .22})]});
 
 /* ============ PART 2 batch 6: refusal, announcement, name on board ============ */
 const chalkTextP = (add, txt, x, y, z, w, h, fs = 84) => { const c = document.createElement('canvas'); c.width = 640; c.height = 180; const g = c.getContext('2d'); g.font = 'bold ' + fs + 'px sans-serif'; g.fillStyle = '#f2f5ea'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 320, 96); return add(K.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, opacity: 0}), x, y, z)); };
 const boardPatch = add => add(K.box(1.9, .62, .012, K.M('#3a7563', {roughness: .95}), -0.5, 1.8, -3.005));
 S(293.56, 'خالد نظر إلى السندويش بهدوء.', {set: 'classroom', cam: cam([-1.05, 1.45, -1.5], [-2.28, 1.08, -0.4], 36),
-  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.2, .92, -0.29, -.5); },
-  C: (t, T) => [who('kobi', [-1.92, 0, -0.08], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .12}),
+  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.08, .92, -0.16, -.5); },
+  C: (t, T) => [who('kobi', [-1.78, 0, 0.12], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .12}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headYaw: .4, headPitch: .3})]});
 S(295.72, 'ثم نظر إليك أنت طويلًا جدًا.', {set: 'classroom', cam: cam([-1.15, 1.42, -1.45], [-2.28, 1.12, -0.42], 33),
-  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.2, .92, -0.29, -.5); },
-  C: (t, T) => [who('kobi', [-1.92, 0, -0.08], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .14}),
+  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.08, .92, -0.16, -.5); },
+  C: (t, T) => [who('kobi', [-1.78, 0, 0.12], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .14}),
     kFar(fc({...F.deadpan, brow: [-.3, .35, .05, -.05], smile: -.1}, t, 2.8), {h: OUT, headYaw: .55, headPitch: .02})]});
 S(299.11, 'وقال: أنا مو جوعان اليوم أبدًا.', {set: 'classroom', cam: cam([-1.1, 1.48, -1.5], [-2.28, 1.1, -0.42], 35),
-  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.2, .92, -0.29, -.5); },
-  C: (t, T) => [who('kobi', [-1.92, 0, -0.08], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .16}),
+  U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -2.08, .92, -0.16, -.5); },
+  C: (t, T) => [who('kobi', [-1.78, 0, 0.12], -2.2, fc(F.worried, t, .8), {hands: [fist(-160, -510, null, {rot: -.5, over: true}), {}], headPitch: .16}),
     kFar(fc(F.deadpan, t, 2.8, say(T, [299.3, 300.9])), {h: OUT, headYaw: .45, headRoll: .06 * sin(T * 3), hands: [fist(-120, -380, null, {rot: .3}), fist(120, -380, null, {rot: -.3})]})]});
 S(301.87, 'رجعت السندويش لطاولتك وحيدًا.', {set: 'classroom', cam: cam([0.7, 1.8, 3.3], [-1.35, 0.95, 0.6], 43),
-  U: ({add}, T) => { bagFloor20F(add); sandwichAt(add, T, [[301.87, [-1.92, 0, -0.08]], [302.7, [-1.5, 0, 0.7]], [303.3, [-0.85, 0, 1.32]]], .68); },
-  C: (t, T) => [walk('kobi', T, [[301.87, [-1.92, 0, -0.08]], [302.7, [-1.5, 0, 0.7]], [303.3, [-0.85, 0, 1.32]]], {end: PI, carry: 1}, fc(F.worried, t, .8), {hands: [fist(-140, -430, null, {rot: -.3}), {}], headPitch: .2}),
+  U: ({add}, T) => { bagFloor20F(add); sandwichAt(add, T, [[301.87, [-1.78, 0, 0.12]], [302.7, [-1.45, 0, 0.75]], [303.3, [-0.85, 0, 1.32]]], .68); },
+  C: (t, T) => [walk('kobi', T, [[301.87, [-1.78, 0, 0.12]], [302.7, [-1.45, 0, 0.75]], [303.3, [-0.85, 0, 1.32]]], {end: PI, carry: 1}, fc(F.worried, t, .8), {hands: [fist(-140, -430, null, {rot: -.3}), {}], headPitch: .2}),
     kFar(fc(F.deadpan, t, 2.8), {h: OUT, headYaw: .3, headPitch: .18})]});
 S(303.4, 'أكلت وأنت تحس بطعم غريب.', {set: 'classroom', cam: cam([0.55, 1.45, 1.2], [-0.88, 1.02, 1.28], 35),
   U: ({add}, T) => { bagFloor20F(add); sandwichP(add, -0.95, .7, 1.0, .35); },
@@ -601,10 +601,10 @@ S(314.24, 'وخالد... بيتحمل التنظيف اليوم كله.', {set: 
 S(316.23, 'أنت بلعت ريقك بصعوبة كبيرة.', {set: 'classroom', cam: cam([0.55, 1.45, 1.2], [-0.88, 1.08, 1.3], 32),
   U: ({add}, T) => { bagFloor20F(add); },
   C: (t, T) => [aFar(fc({...F.worried, sweat: .6}, t, .8), {hands: [fist(-85, -460, null, {rot: -.4, over: true}), {}], headPitch: .16 + .13 * sin(T * 3.6), headRoll: .05 * sin(T * 3.6)})]});
-S(318.7, 'شنطتك كانت على الأرض جنبك.', {set: 'classroom', cam: cam([0.2, 0.8, 2.9], [-0.52, 0.5, 1.55], 37),
+S(318.7, 'شنطتك كانت على الأرض جنبك.', {set: 'classroom', cam: cam([0.2, 0.95, 2.9], [-0.52, 0.68, 1.55], 38),
   U: ({add}, T) => { bagFloor20F(add); },
   C: (t, T) => [aFar(fc(F.worried, t, .8), {h: OUT, headPitch: .35})]});
-S(321.18, 'كل ما تسمع اسم خالد... تثقل.', {set: 'classroom', cam: cam([0.25, 0.85, 2.9], [-0.55, 0.5, 1.55], 37, [0.05, 0.75, 2.5], [-0.55, 0.55, 1.55], 34),
+S(321.18, 'كل ما تسمع اسم خالد... تثقل.', {set: 'classroom', cam: cam([0.25, 1.05, 3.0], [-0.55, 1.0, 1.5], 40, [0.05, 1.05, 2.9], [-0.55, 1.05, 1.5], 40),
   U: ({add}, T) => { const s = wsc(20) * (1 + .035 * sin(T * 2.4)); BAG(add, -0.5, .24 * s, 1.55, {s, ry: .3, tilt: .34 + .02 * sin(T * 2.4)}); },
   C: (t, T) => [aFar(fc(F.worried, t, .8), {h: OUT, headPitch: .32})]});
 S(324.39, 'ليش السكوت صار أثقل من الكلام؟', {set: 'classroom', cam: cam([3.4, 2.5, 4.4], [-1.0, 0.95, -0.4], 46),
@@ -621,7 +621,7 @@ S(329.12, 'تحت كلمة: تنظيف المختبر اليوم.', {set: 'class
 S(331.88, 'والفسحة خلصت بسرعة غريبة.', {set: 'classroom', cam: cam([3.6, 2.6, 4.6], [-0.8, 0.9, -0.6], 46),
   U: ({add}, T) => { bagFloor20F(add); },
   C: (t, T) => [aFar(fc(F.deadpan, t, .8), {h: OUT, headPitch: .25})]});
-S(334.12, 'وجت الحصة اللي بتكشفك أكثر.', {set: 'classroom', open: (t, T) => ramp(T, 334.35, 334.95), cam: cam([-1.9, 1.6, 3.0], [1.1, 1.12, 1.3], 46),
+S(334.12, 'وجت الحصة اللي بتكشفك أكثر.', {set: 'classroom', open: (t, T) => ramp(T, 334.35, 334.95), cam: cam([-2.2, 1.65, 3.2], [1.0, 1.12, 1.3], 48),
   U: ({add}, T) => { bagFloor20F(add); },
   C: (t, T) => [aFar(fc(F.worried, t, .8), {h: OUT, headYaw: .45, headPitch: -.05}),
     who('teacher', [3.55, 0, 1.45], -1.57, fc(F.deadpan, t, 1.1), {})]});
