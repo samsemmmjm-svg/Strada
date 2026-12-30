@@ -626,5 +626,38 @@ S(334.12, 'وجت الحصة اللي بتكشفك أكثر.', {set: 'classroom'
   C: (t, T) => [aFar(fc(F.worried, t, .8), {h: OUT, headYaw: .45, headPitch: -.05}),
     who('teacher', [3.55, 0, 1.45], -1.57, fc(F.deadpan, t, 1.1), {})]});
 
-export const film = makeFilm(L, {format: '16:9', end: 336.68, fps: 24, audio: 'vo.wav', sfx: null, title: 'The Heavy Bag'});
+
+/* ================= PART 3 (Gate 2 test shots — look frames before full write) ================= */
+const bagDrag = (add, T, path, kg = 20) => { const p = go('kobi', T, path, {carry: 1}); const s = wsc(kg);
+  BAG(add, p.pos[0] - sin(p.yaw) * .42 - cos(p.yaw) * .16, .24 * s, p.pos[2] - cos(p.yaw) * .42 + sin(p.yaw) * .16, {s, ry: p.yaw - PI / 2, tilt: .16}); return p; };
+S(342.0, 'أنت جررت شنطتك وراءك ببطء.', {set: 'schoolyard', cam: cam([-1.9, 1.25, 3.3], [-2.3, .85, 1.15], 38),
+  U: ({add}, T) => { bagDrag(add, T, [[342, [-3.4, 0, 1.2]], [346.5, [0.4, 0, 1.2]]], 20); },
+  C: (t, T) => [walk('kobi', T, [[342, [-3.4, 0, 1.2]], [346.5, [0.4, 0, 1.2]]], {carry: 1, end: 1.35}, fc(F.effort, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .2, headPitch: .28}),
+    walk('sam', T, [[342, [-1.2, 0, -.7]], [345.5, [2.6, 0, -.9]]], {end: 1.5}, fc(F.happy, t, 2.2)),
+    who('layla', [2.3, 0, -1.6], .4, fc(F.happy, t, 3.1), {hands: [open(-140, -540, {rot: 2.9}), {}]}) ]});
+S(348.5, 'درج المدرسة صار جبلًا عاليًا.', {set: 'stairs', cam: cam([1.35, .85, 2.7], [0, 1.5, -.7], 42),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, .25, .57 + .24 * s, .49, {s, ry: PI - .4, tilt: .18}); },
+  C: (t, T) => [me([.25, 1.14, -.35], PI - .55, fc(F.effort, t, .6), {lean: .3, headPitch: .28, hands: [fist(-150, -430, null, {rot: -.3, over: true}), fist(50, -300, null, {rot: .3})]}) ]});
+S(376.99, 'الطلاب ضحكوا... وأنت ضحكت معهم.', {set: 'pitch', cam: cam([1.15, 1.52, 3.3], [0, 1.03, .1], 36),
+  C: (t, T) => [me([0, 0, .8], .35, fc(act(T, [[376.99, F.joy], [378.7, {...F.joy, smile: -.2}]]), t, .6), {squash: 1 + .04 * bang(T, 377.4), headRoll: .06 * sin(T * 9)}),
+    who('sam', [-1.5, 0, -.6], .3, fc(F.joy, t, 2.2), {squash: 1 + .035 * bang(T, 377.8)}),
+    who('layla', [1.45, 0, -.75], -.2, fc(F.joy, t, 3.0), {squash: 1 + .035 * bang(T, 378.1)}),
+    who('mina', [-.7, 0, -1.5], .15, fc(F.happy, t, 3.8), {}),
+    who('zuri', [.75, 0, -1.6], -.1, fc(F.happy, t, 4.4), {}) ]});
+S(383.86, 'همس لك: أنت قلت أنا كسرتها؟', {set: 'pitch', cam: cam([1.55, 1.55, 2.9], [.6, 1.15, .7], 34),
+  C: (t, T) => [me([.25, 0, .7], 1.25, fc(F.wide, t, .6), {headYaw: .25, headPitch: .05, hands: [fist(-110, -400, null, {rot: -.3}), {}]}),
+    who('khalid', [1.1, 0, .65], -1.85, fc(F.annoyed, t, 1.9, say(T, [384.1, 386.6])), {lean: .22, headYaw: -.15, hands: [fist(-60, -600, null, {rot: -.5, over: true}), {}]}) ]});
+S(392.72, 'شنطتك صارت أثقل من قبل بكثير.', {set: 'pitch', label: {text: '23 KG', at: 3.0, until: 4.9}, cam: cam([3.4, 1.1, 2.4], [2.15, .5, -.2], 38),
+  U: ({add}, T) => { const s = lerp(wsc(20), wsc(23), ramp(T, 395.3, 396.1)); BAG(add, 2.2, .24 * s, -.5, {s, ry: .4, tilt: .22}); dustP(add, T, 395.95, 2.2, -.5, .5); },
+  C: (t, T) => [me([2.15, 0, .5], -.35, fc({...F.worried, sweat: .5}, t, .6), {headPitch: .42, lean: .16}) ]});
+S(454.32, 'المعلمة نظرت حول الفصل كله.', {set: 'classroom', cam: cam([3.9, 2.75, 4.7], [-0.7, .75, -0.5], 48),
+  U: ({add}, T) => { const s = wsc(25); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3}); },
+  C: (t, T) => [who('teacher', [1.3, 0, -1.2], .3, fc(F.suspicious, t, 1.1), {headYaw: .55 * sin(T * .8)}),
+    hSit(fc(F.worried, t, .6), {h: OUT, headPitch: .3, headYaw: -.3}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .2}) ]});
+S(486.62, 'وأنت جلست على الدكة لوحدك.', {set: 'pitch', cam: cam([2.4, 1.5, -.8], [-.7, .8, 2.1], 38),
+  U: ({add}, T) => { const s = wsc(30); BAG(add, -.1, .24 * s, 1.8, {s, ry: PI, tilt: .12}); },
+  C: (t, T) => { const a = sits('kobi', [-1.0, 0, 2.1], PI, fc(F.worried, t, .6), {seat: .48}); return [{...a, hands: [fist(-110, -380, null, {rot: -.3}), fist(110, -380, null, {rot: .3})], headPitch: .34, headYaw: -.35, lean: .12}]; }});
+
+export const film = makeFilm(L, {format: '16:9', end: 494.0, fps: 24, audio: 'vo.wav', sfx: null, title: 'The Heavy Bag'});
 ;
