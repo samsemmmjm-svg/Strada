@@ -630,23 +630,23 @@ S(334.12, 'وجت الحصة اللي بتكشفك أكثر.', {set: 'classroom'
 /* ================= PART 3 (Gate 2 test shots — look frames before full write) ================= */
 const bagDrag = (add, T, path, kg = 20) => { const p = go('kobi', T, path, {carry: 1}); const s = wsc(kg);
   BAG(add, p.pos[0] - sin(p.yaw) * .42 - cos(p.yaw) * .16, .24 * s, p.pos[2] - cos(p.yaw) * .42 + sin(p.yaw) * .16, {s, ry: p.yaw - PI / 2, tilt: .16}); return p; };
-S(342.0, 'أنت جررت شنطتك وراءك ببطء.', {set: 'schoolyard', cam: cam([-1.9, 1.25, 3.3], [-2.3, .85, 1.15], 38),
+S(342.0, 'أنت جررت شنطتك وراءك ببطء.', {set: 'schoolyard', cam: cam([-1.9, 1.25, 3.3], [-2.3, .85, 1.15], 38, [-0.9, 1.2, 3.4], [-0.6, .8, 1.2], 38),
   U: ({add}, T) => { bagDrag(add, T, [[342, [-3.4, 0, 1.2]], [346.5, [0.4, 0, 1.2]]], 20); },
   C: (t, T) => [walk('kobi', T, [[342, [-3.4, 0, 1.2]], [346.5, [0.4, 0, 1.2]]], {carry: 1, end: 1.35}, fc(F.effort, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .2, headPitch: .28}),
     walk('sam', T, [[342, [-1.2, 0, -.7]], [345.5, [2.6, 0, -.9]]], {end: 1.5}, fc(F.happy, t, 2.2)),
     who('layla', [2.3, 0, -1.6], .4, fc(F.happy, t, 3.1), {hands: [open(-140, -540, {rot: 2.9}), {}]}) ]});
 S(348.5, 'درج المدرسة صار جبلًا عاليًا.', {set: 'stairs', cam: cam([1.35, .85, 2.7], [0, 1.5, -.7], 42),
   U: ({add}, T) => { const s = wsc(20); BAG(add, .25, .57 + .24 * s, .49, {s, ry: PI - .4, tilt: .18}); },
-  C: (t, T) => [me([.25, 1.14, -.35], PI - .55, fc(F.effort, t, .6), {lean: .3, headPitch: .28, hands: [fist(-150, -430, null, {rot: -.3, over: true}), fist(50, -300, null, {rot: .3})]}) ]});
+  C: (t, T) => [me([.25, 1.14, -.35], PI - .55, fc(F.effort, t, .6), {lean: .3, headPitch: .28, headYaw: -.5, hands: [fist(-150, -430, null, {rot: -.3, over: true}), fist(50, -300, null, {rot: .3})]}) ]});
 S(376.99, 'الطلاب ضحكوا... وأنت ضحكت معهم.', {set: 'pitch', cam: cam([1.15, 1.52, 3.3], [0, 1.03, .1], 36),
   C: (t, T) => [me([0, 0, .8], .35, fc(act(T, [[376.99, F.joy], [378.7, {...F.joy, smile: -.2}]]), t, .6), {squash: 1 + .04 * bang(T, 377.4), headRoll: .06 * sin(T * 9)}),
     who('sam', [-1.5, 0, -.6], .3, fc(F.joy, t, 2.2), {squash: 1 + .035 * bang(T, 377.8)}),
     who('layla', [1.45, 0, -.75], -.2, fc(F.joy, t, 3.0), {squash: 1 + .035 * bang(T, 378.1)}),
     who('mina', [-.7, 0, -1.5], .15, fc(F.happy, t, 3.8), {}),
     who('zuri', [.75, 0, -1.6], -.1, fc(F.happy, t, 4.4), {}) ]});
-S(383.86, 'همس لك: أنت قلت أنا كسرتها؟', {set: 'pitch', cam: cam([1.55, 1.55, 2.9], [.6, 1.15, .7], 34),
+S(382.28, 'خالد اقترب منك بسرعة كبيرة.', {set: 'pitch', cam: cam([1.55, 1.55, 2.9], [.6, 1.15, .7], 34),
   C: (t, T) => [me([.25, 0, .7], 1.25, fc(F.wide, t, .6), {headYaw: .25, headPitch: .05, hands: [fist(-110, -400, null, {rot: -.3}), {}]}),
-    who('khalid', [1.1, 0, .65], -1.85, fc(F.annoyed, t, 1.9, say(T, [384.1, 386.6])), {lean: .22, headYaw: -.15, hands: [fist(-60, -600, null, {rot: -.5, over: true}), {}]}) ]});
+    walk('khalid', T, [[382.28, [2.6, 0, .9]], [383.9, [1.1, 0, .65]]], {end: -1.85}, fc(F.annoyed, t, 1.9, say(T, [384.1, 386.6])), {lean: .22, headYaw: -.15, hands: [fist(-60, -600, null, {rot: -.5, over: true}), {}]}) ]});
 S(392.72, 'شنطتك صارت أثقل من قبل بكثير.', {set: 'pitch', label: {text: '23 KG', at: 3.0, until: 4.9}, cam: cam([3.4, 1.1, 2.4], [2.15, .5, -.2], 38),
   U: ({add}, T) => { const s = lerp(wsc(20), wsc(23), ramp(T, 395.3, 396.1)); BAG(add, 2.2, .24 * s, -.5, {s, ry: .4, tilt: .22}); dustP(add, T, 395.95, 2.2, -.5, .5); },
   C: (t, T) => [me([2.15, 0, .5], -.35, fc({...F.worried, sweat: .5}, t, .6), {headPitch: .42, lean: .16}) ]});
@@ -658,6 +658,158 @@ S(454.32, 'المعلمة نظرت حول الفصل كله.', {set: 'classroom'
 S(486.62, 'وأنت جلست على الدكة لوحدك.', {set: 'pitch', cam: cam([2.4, 1.5, -.8], [-.7, .8, 2.1], 38),
   U: ({add}, T) => { const s = wsc(30); BAG(add, -.1, .24 * s, 1.8, {s, ry: PI, tilt: .12}); },
   C: (t, T) => { const a = sits('kobi', [-1.0, 0, 2.1], PI, fc(F.worried, t, .6), {seat: .48}); return [{...a, hands: [fist(-110, -380, null, {rot: -.3}), fist(110, -380, null, {rot: .3})], headPitch: .34, headYaw: -.35, lean: .12}]; }});
+
+
+/* ================= PART 3 batch 1: break, drag, stairs foot, Khalid tries ================= */
+S(336.68, 'الفسحة بدأت في الساحة الكبيرة.', {set: 'schoolyard', cam: cam([-4.6, 2.6, 5.2], [0, 1.0, -1.5], 44),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, .85, .24 * s, -4.4, {s, ry: .2, tilt: .3}); },
+  C: (t, T) => [me([.4, 0, -4.6], .15, fc(F.deadpan, t, .6), {headPitch: .2}),
+    walk('sam', T, [[336.68, [-1.2, 0, -5]], [340, [-2.5, 0, 1.5]]], {end: .3}, fc(F.joy, t, 2.2)),
+    walk('layla', T, [[336.68, [.9, 0, -5.1]], [340, [1.6, 0, 1.2]]], {end: -.2}, fc(F.joy, t, 3.0)),
+    walk('zuri', T, [[336.68, [-2.4, 0, -4.9]], [340, [-3.4, 0, .8]]], {end: .5}, fc(F.happy, t, 3.8)) ]});
+S(338.91, 'الأولاد ركضوا ولعبوا بالكرة بسرعة.', {set: 'schoolyard', cam: cam([3.6, 1.5, 3.8], [-.5, .9, -.5], 40),
+  U: ({add}, T) => { bagDrag(add, T, [[338.91, [-3.8, 0, 1.6]], [341.9, [-2.2, 0, 1.5]]], 20);
+    const bx = lerp(-2, 2.5, ramp(T, 339.2, 341.6)); const ball = add(K.mesh(new THREE.SphereGeometry(.13, 16, 12), K.M('#f4f1e4', {roughness: .5}), bx, .13 + .3 * abs(sin(T * 3.2)), -.8 + .5 * sin(T * 1.7))); ball.castShadow = true; },
+  C: (t, T) => [walk('kobi', T, [[338.91, [-3.8, 0, 1.6]], [341.9, [-2.2, 0, 1.5]]], {carry: 1, end: 1.4}, fc(F.effort, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .2, headPitch: .26}),
+    walk('sam', T, [[338.91, [-3.5, 0, -1]], [341.9, [2.8, 0, -.6]]], {end: 1.5}, fc(F.joy, t, 2.2)),
+    walk('zuri', T, [[338.91, [3, 0, -2]], [341.9, [-2.6, 0, -1.6]]], {end: -1.5}, fc(F.happy, t, 3.8)),
+    walk('layla', T, [[338.91, [-2, 0, 1.8]], [341.9, [1.5, 0, 1.2]]], {end: 1.4}, fc(F.joy, t, 3.0)),
+    who('mina', [-3.4, 0, -3.0], 2.9, fc(F.happy, t, 4.4), {}) ]});
+S(346.51, 'تمشي خطوة وتتوقف خطوة.', {set: 'schoolyard', cam: cam([.6, 1.05, 3.4], [1.0, .75, 1.2], 37),
+  U: ({add}, T) => { bagDrag(add, T, [[346.51, [.4, 0, 1.2]], [347.2, [1.05, 0, 1.2]], [347.8, [1.12, 0, 1.2]], [348.5, [1.7, 0, 1.2]]], 20); },
+  C: (t, T) => [walk('kobi', T, [[346.51, [.4, 0, 1.2]], [347.2, [1.05, 0, 1.2]], [347.8, [1.12, 0, 1.2]], [348.5, [1.7, 0, 1.2]]], {carry: 1, end: 1.4}, fc(F.effort, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .22, headPitch: .3}) ]});
+S(352.90, 'خالد حاول يساعدك تشيلها فورًا.', {set: 'schoolyard', cam: cam([3.2, 1.5, 3.9], [1.9, .85, 1.25], 38),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, 2.25, .24 * s, 1.35, {s, ry: .5, tilt: .18}); },
+  C: (t, T) => [me([1.7, 0, 1.2], 1.1, fc(F.effort, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .2, headPitch: .24}),
+    walk('khalid', T, [[352.9, [3.4, 0, 1.9]], [353.8, [2.78, 0, 1.52]]], {end: -1.9}, fc(F.effort, t, 1.9), {hands: [fist(-140, -380, null, {rot: -.3, over: true}), fist(140, -380, null, {rot: .3, over: true})], lean: .3}) ]});
+S(355.36, 'لكنها ما تحركت من الأرض أبدًا.', {set: 'schoolyard', cam: cam([3.6, 1.5, 4.0], [2.0, .85, 1.3], 38),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, 2.25, .24 * s, 1.35, {s, ry: .5, tilt: .18}); },
+  C: (t, T) => [who('khalid', [2.78, 0, 1.52], -1.9, fc(act(T, [[355.36, F.effort], [357.6, F.wide]]), t, 1.9, say(T, [359.1, 360.6])), {hands: [fist(-140, -360, null, {rot: -.3, over: true}), fist(140, -360, null, {rot: .3, over: true})], lean: .38 * (1 - ramp(T, 357.8, 358.6)) + .08, squash: 1 + .02 * sin(T * 18) * (1 - ramp(T, 357.8, 358.6))}),
+    me([1.7, 0, 1.2], 1.1, fc({...F.worried, sweat: .4}, t, .6), {headYaw: .35, headPitch: .2}) ]});
+S(361.57, 'أنت ما جاوبت خالد شي أبدًا.', {set: 'schoolyard', cam: cam([3.3, 1.45, 3.3], [2.05, .95, 1.3], 37),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, 2.25, .24 * s, 1.35, {s, ry: .5, tilt: .18}); },
+  C: (t, T) => [me([1.7, 0, 1.2], 1.1, fc({...F.worried, sweat: .5}, t, .6), {headYaw: -.55, headPitch: .22, lean: .18}),
+    who('khalid', [2.78, 0, 1.52], -1.9, fc({...F.deadpan, brow: [-.3, .35, .05, -.05], smile: -.1}, t, 1.9), {headPitch: .15, lean: .08}) ]});
+
+
+/* ================= PART 3 batch 2: PE class, fall, denial, Khalid leaves ================= */
+S(364.06, 'حصة الرياضة جاءت بعدها مباشرة.', {set: 'pitch', cam: cam([3.4, 2.0, 3.0], [-.2, .9, -.5], 42),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, -1.55, .24 * s, .95, {s, ry: .5, tilt: .22}); },
+  C: (t, T) => [who('coach', [0, 0, -1.8], .2, fc(F.deadpan, t, 1.3, say(T, [366.8, 368.9])), {hands: [open(-160, -480, {rot: 2.8}), open(160, -480, {rot: .4})], headPitch: .08}),
+    who('sam', [-1.6, 0, .5], PI, fc(F.happy, t, 2.2), {}),
+    who('layla', [-.5, 0, .7], PI, fc(F.happy, t, 3.0), {}),
+    who('mina', [.6, 0, .6], PI, fc(F.happy, t, 3.8), {}),
+    who('zuri', [1.6, 0, .5], PI, fc(F.happy, t, 4.4), {}),
+    me([-2.15, 0, .65], PI - .3, fc(F.effort, t, .6), {headPitch: .3, lean: .12}) ]});
+S(369.31, 'أنت حاولت تركض خطوتين فقط.', {set: 'pitch', cam: cam([-1.5, 1.3, 1.7], [-2.25, .85, -1.0], 38),
+  U: ({add}, T) => { bagDrag(add, T, [[369.31, [-2.6, 0, -1.0]], [370.3, [-1.7, 0, -1.05]], [371.2, [-1.85, 0, -1.05]], [372.07, [-2.15, 0, -1.0]]], 20); },
+  C: (t, T) => [walk('kobi', T, [[369.31, [-2.6, 0, -1.0]], [370.3, [-1.7, 0, -1.05]], [371.2, [-1.85, 0, -1.05]], [372.07, [-2.15, 0, -1.0]]], {carry: 1, end: 1.5}, fc(F.effort, t, .6), {hands: [fist(-120 + 30 * sin(T * 9), -420, null, {rot: -.3}), fist(120 - 30 * sin(T * 9), -420, null, {rot: .3})], lean: act(T, [[369.31, .15], [370.8, .15], [371.9, -.18]], .25), headYaw: .45, headPitch: .15}) ]});
+S(374.53, 'وقعت على الأرض قدام الكل.', {set: 'pitch', cam: cam([-.2, 1.0, 1.4], [-1.9, .55, -1.1], 38),
+  U: ({add}, T) => { const s = wsc(20); BAG(add, -1.5, .24 * s, -1.55, {s, ry: .7, tilt: .3}); },
+  C: (t, T) => { const a = sits('kobi', [-2.0, 0, -1.2], .8, fc(F.wide, t, .6), {seat: .04}); return [{...a, hands: [fist(-130, -380, null, {rot: -.4}), fist(130, -380, null, {rot: .4})], headPitch: .32, lean: .3, headRoll: .12 * sin(T * 5)}]; }});
+S(387.59, 'قلبك دق بسرعة كبيرة جدًا.', {set: 'pitch', cam: cam([1.5, 1.5, 3.0], [.35, 1.15, .7], 34),
+  C: (t, T) => [me([.25, 0, .7], 1.0, fc(act(T, [[387.59, F.wide], [389.77, {...F.worried, sweat: .7}]]), t, .6, say(T, [389.9, 391.8])), {squash: 1 + .05 * abs(sin(T * 10)), headYaw: .2, headPitch: .12, hands: [fist(-100, -430, null, {rot: -.4, over: true}), {}]}),
+    who('khalid', [1.15, 0, .6], -1.85, fc(F.annoyed, t, 1.9), {lean: .18, headPitch: .1}) ]});
+S(398.13, 'خالد ابتعد عنك بهدوء تام.', {set: 'classroom', cam: cam([2.3, 1.7, 3.6], [.2, .9, .9], 40),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3}); },
+  C: (t, T) => [hSit(fc(F.worried, t, .6), {headYaw: -.5, headPitch: .25}),
+    walk('khalid', T, [[398.13, [2.05, 0, 1.32]], [399.4, [.2, 0, .3]], [400.59, [-2.3, 0, -.2]]], {end: -2.4}, fc(F.deadpan, t, 1.9), {headPitch: .22}) ]});
+S(400.59, 'وما عاد جلس جنبك أبدًا.', {set: 'classroom', cam: cam([3.3, 2.1, 3.9], [-.9, .85, .2], 44),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3}); },
+  C: (t, T) => [hSit(fc(F.worried, t, .6), {h: OUT, headYaw: -.55, headPitch: .28}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .2}) ]});
+S(403.05, 'رجعتم الفصل بعد الحصة الرياضية.', {set: 'classroom', cam: cam([1.2, 1.6, 2.9], [2.6, .95, 1.4], 40, [.3, 1.5, 2.9], [1.15, .95, 1.1]),
+  U: ({add}, T) => { bagDrag(add, T, [[403.05, [3.6, 0, 1.4]], [404.8, [.85, 0, 1.35]]], 23); },
+  C: (t, T) => [walk('kobi', T, [[403.05, [3.6, 0, 1.4]], [404.8, [.85, 0, 1.35]]], {carry: 1, end: -1.6}, fc({...F.effort, sweat: .6}, t, .6), {hands: [fist(-95, -335, null, {rot: .25}), {}], lean: .2, headPitch: .26}),
+    walk('khalid', T, [[403.05, [3.9, 0, 1.8]], [404.8, [2.1, 0, 1.55]]], {end: 1.8}, fc({...F.deadpan, sweat: .5}, t, 1.9), {headPitch: .18}) ]});
+S(408.40, 'الأولاد شربوا موية من البرادة.', {set: 'classroom', cam: cam([2.4, 1.8, 3.6], [-1.7, .9, -.8], 42),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3});
+    const cool = add(K.group(K.mesh(new THREE.CylinderGeometry(.27, .3, .9, 18), K.M('#3f7fd0', {roughness: .4}), 0, .45, 0), K.mesh(new THREE.CylinderGeometry(.15, .17, .5, 16), K.M('#bfe3f5', {roughness: .2, transparent: true, opacity: .85}), 0, 1.15, 0))); cool.position.set(-3.2, 0, .6); },
+  C: (t, T) => [who('sam', [-2.65, 0, .75], -2.4, fc(F.happy, t, 2.2), {hands: [fist(-70, -580, null, {rot: -.5, over: true}), {}], headPitch: -.12}),
+    who('layla', [-2.7, 0, 1.45], -2.2, fc(F.happy, t, 3.0), {hands: [fist(120, -430, null, {rot: .3})]}),
+    hSit(fc(F.worried, t, .6), {headYaw: -.4, headPitch: .3}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .22}) ]});
+
+
+/* ================= PART 3 batch 3: quiz trap — pen inside the heavy bag ================= */
+const sitKid = (name, pos, yaw, face, o = {}) => { const a = sits(name, pos, yaw, face, {seat: .37}); return {...a, ...(o.hands ? {hands: o.hands} : {}), headYaw: o.headYaw || 0, headPitch: o.headPitch || 0, lean: o.lean || 0}; };
+const bagFloorKg = kg => add => { const s = wsc(kg); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3}); };
+S(410.42, 'جلست على كرسيك منهكًا تمامًا.', {set: 'classroom', cam: cam([1.7, 1.4, 2.75], [0.6, .95, 1.3], 33),
+  U: ({add}, T) => bagFloorKg(23)(add),
+  C: (t, T) => [hSit(fc({...F.effort, sweat: .6}, t, .6), {hands: [fist(-145, -375, null, {rot: -.4, over: true}), {}], lean: .34, headPitch: .36}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .24}) ]});
+S(415.33, 'ما قدرت أصلًا ترفع غطاءها.', {set: 'classroom', cam: cam([1.7, 1.35, 3.15], [.62, .95, 1.35], 36),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s + .008 * abs(sin(T * 14)), 1.5, {s, ry: .3, tilt: .3 + .025 * sin(T * 14)}); },
+  C: (t, T) => [hSit(fc({...F.effort, eyes: .3, red: .3, sweat: .6}, t, .6), {hands: [fist(-155, -360, null, {rot: -.4, over: true}), fist(155, -360, null, {rot: .4, over: true})], lean: .38, headPitch: .34}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .26}) ]});
+S(417.79, 'خالد رجع يجلس بعيدًا عنك.', {set: 'classroom', cam: cam([2.9, 2.0, 3.9], [-.8, .85, .1], 44),
+  U: ({add}, T) => bagFloorKg(23)(add),
+  C: (t, T) => [hSit(fc(F.worried, t, .6), {h: OUT, headYaw: -.5, headPitch: .28}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headYaw: .45, headPitch: .3}) ]});
+S(422.22, 'المعلمة كتبت تاريخ اليوم الدراسي.', {set: 'classroom', cam: cam([0.6, 1.8, 0.2], [-0.7, 1.85, -2.9], 38),
+  U: ({add}, T) => { boardPatch(add); chalkTextP(add, 'اليوم: اختبار قصير', -0.5, 1.62, -2.99, 1.85, .3, 60).material.opacity = ramp(T, 423.4, 424.1); },
+  C: (t, T) => [who('teacher', [-1.35, 0, -2.35], PI, fc(F.deadpan, t, 1.1), {hands: [fist(80 + 14 * sin(T * 5), -1150 + 10 * sin(T * 6.3), null, {rot: -.6}), {}], headPitch: .18, headYaw: act(T, [[422.22, 0], [424.9, -.3]], .3)}) ]});
+S(426.57, 'قلبك دق دق بسرعة كبيرة.', {set: 'classroom', cam: cam([1.35, 1.4, 2.6], [.62, 1.05, 1.3], 31),
+  U: ({add}, T) => bagFloorKg(23)(add),
+  C: (t, T) => [hSit(fc(act(T, [[426.57, F.wide], [428.6, {...F.worried, sweat: .6}]]), t, .6), {squash: 1 + .045 * abs(sin(T * 9)), headPitch: .15, hands: [fist(-110, -400, null, {rot: -.4, over: true}), {}]}) ]});
+S(432.05, 'بس القلم داخل الشنطة الثقيلة.', {set: 'classroom', cam: cam([1.7, 1.3, 3.1], [.65, .92, 1.4], 36),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s + .006 * abs(sin(T * 11)), 1.5, {s, ry: .3, tilt: .3 + .02 * sin(T * 11)}); },
+  C: (t, T) => [hSit(fc({...F.effort, sweat: .5}, t, .6), {hands: [fist(-155, -365, null, {rot: -.4, over: true}), fist(155, -365, null, {rot: .4, over: true})], lean: .4, headPitch: .38}) ]});
+S(436.71, 'المعلمة قالت: طلّعوا أدواتكم الحين.', {set: 'classroom', cam: cam([2.7, 1.9, 3.8], [.2, .9, .9], 42),
+  U: ({add}, T) => bagFloorKg(23)(add),
+  C: (t, T) => [sitKid('sam', [-0.85, 0, -0.43], OUT, fc(F.happy, t, 2.2), {hands: [fist(-120, -430, null, {rot: -.3}), {}], headPitch: .2}),
+    sitKid('layla', [0.6, 0, -0.43], OUT, fc(F.happy, t, 3.0), {hands: [{}, fist(120, -430, null, {rot: .3})], headPitch: .2}),
+    sitKid('mina', [-2.3, 0, 1.32], OUT, fc(F.happy, t, 3.8), {hands: [fist(-120, -430, null, {rot: -.3}), fist(120, -430, null, {rot: .3})], headPitch: .2}),
+    sitKid('zuri', [2.05, 0, -0.43], OUT, fc(F.happy, t, 4.4), {hands: [fist(-120, -430, null, {rot: -.3}), {}], headPitch: .2}),
+    hSit(fc(F.wide, t, .6), {headPitch: .3, headYaw: -.2}),
+    kFar(fc(F.deadpan, t, 2.8), {h: OUT, headPitch: .24}) ]});
+S(442.41, 'حاولت تفتح الشنطة على الطاولة.', {set: 'classroom', cam: cam([1.7, 1.3, 2.8], [.62, .8, 1.35], 34),
+  U: ({add}, T) => { const s = wsc(23); BAG(add, .62, .24 * s + .012 * abs(sin(T * 16)), 1.5, {s, ry: .3, tilt: .3 + .035 * sin(T * 16)}); },
+  C: (t, T) => [hSit(fc({...F.effort, eyes: .3, red: .25, sweat: .6}, t, .6), {hands: [fist(-160, -355, null, {rot: -.4, over: true}), fist(160, -355, null, {rot: .4, over: true})], lean: .42, headPitch: .3}) ]});
+S(447.21, 'الشنطة سقطت على الأرض فجأة.', {set: 'classroom', cam: cam([1.8, 1.15, 3.15], [.7, .8, 1.48], 38),
+  U: ({add}, T) => { const s = wsc(23); const y = kf(T, [[447.21, .62], [447.55, .62], [447.8, .24 * s]]); BAG(add, lerp(.62, .62, 1), y, lerp(1.35, 1.48, ramp(T, 447.55, 447.8)), {s, ry: .3, tilt: lerp(.1, .3, ramp(T, 447.55, 447.8))}); dustP(add, T, 447.85, .62, 1.48, .32); },
+  C: (t, T) => [hSit(fc(F.wide, t, .6), {hands: HD('kobi', T, [[0, [fist(-160, -355, null, {rot: -.4, over: true}), fist(160, -355, null, {rot: .4, over: true})]], [447.6, [open(-180, -560, null, {rot: -.6, over: true}), open(180, -560, null, {rot: .6, over: true})]]], .1), headPitch: .2}),
+    sitKid('sam', [-0.85, 0, -0.43], OUT, fc(F.wide, t, 2.2), {headYaw: .5, headPitch: .1}) ]});
+
+
+/* ================= PART 3 batch 4: narrow lie, sick lie, match lost, guilt ================= */
+S(449.69, 'المعلمة سألت: ليش الشنطة تحت؟', {set: 'classroom', cam: cam([1.9, 1.45, 2.9], [1.05, 1.15, 1.4], 36),
+  U: ({add}, T) => bagFloorKg(23)(add),
+  C: (t, T) => [who('teacher', [1.44, 0, 1.02], -0.9, fc(F.annoyed, t, 1.1, say(T, [449.9, 451.6])), {hands: [point(-110, -560, {rot: 2.5}), {}], headPitch: .14, headYaw: .3 * sin(T * 1.8)}),
+    hSit(fc(F.worried, t, .6, say(T, [452.0, 453.6])), {hands: [open(-170, -470, {rot: 2.8}), open(170, -470, {rot: .4})], headPitch: .18, headYaw: -.25}) ]});
+S(459.31, 'أنت فهمت كذبتك... الجديدة فورًا.', {set: 'classroom', label: {text: '25 KG', at: 2.2, until: 4.2}, cam: cam([1.6, 1.35, 2.7], [.63, 1.0, 1.4], 32),
+  U: ({add}, T) => { const s = lerp(wsc(23), wsc(25), ramp(T, 461.3, 462.0)); BAG(add, .62, .24 * s, 1.5, {s, ry: .3, tilt: .3}); },
+  C: (t, T) => [hSit(fc(act(T, [[459.31, F.worried], [460.4, {...F.wide, sweat: .7}]]), t, .6), {hands: [fist(-150, -560, null, {rot: -.4, over: true}), fist(150, -560, null, {rot: .4, over: true})], headPitch: .22, lean: .14}) ]});
+S(463.92, 'بعد الحصص جاء تمرين الكرة عصرًا.', {set: 'pitch', tint: '#f7e3b0', cam: cam([3.1, 1.7, 3.5], [-.3, .95, -.6], 42),
+  U: ({add}, T) => { const s = wsc(25); BAG(add, -2.35, .24 * s, 1.55, {s, ry: .6, tilt: .3});
+    const ball = add(K.mesh(new THREE.SphereGeometry(.13, 16, 12), K.M('#f4f1e4', {roughness: .5}), lerp(-1, 1.6, ramp(T, 464.2, 467.4)), .13 + .35 * abs(sin(T * 3.4)), -.9)); },
+  C: (t, T) => [who('coach', [0.8, 0, -1.4], .5, fc(act(T, [[463.92, F.deadpan], [467.55, F.raise]]), t, 1.3, say(T, [467.7, 468.9])), {hands: [open(-170, -500, {rot: 2.8}), open(170, -500, {rot: .4})], headPitch: .08}),
+    walk('sam', T, [[463.92, [-1.6, 0, -.7]], [466, [.4, 0, -1.1]], [467.4, [-.6, 0, -.8]]], {end: 1.2}, fc(F.happy, t, 2.2)),
+    walk('layla', T, [[463.92, [1.8, 0, .4]], [466.5, [.6, 0, -.2]]], {end: -1.8}, fc(F.happy, t, 3.0)),
+    me([-1.3, 0, 1.3], .9, fc(F.worried, t, .6), {headYaw: .35, headPitch: .2}) ]});
+S(469.02, 'خالد كان ينظف المختبر منك.', {set: 'lab', cam: cam([1.6, 1.5, 2.2], [-.3, .8, -.8], 38),
+  U: ({add}, T) => { const mop = add(K.mesh(new THREE.CylinderGeometry(.02, .02, 1.25, 8), K.M('#a86f36'), -.78, .55, -.42)); mop.rotation.set(.55, 0, .18);
+    add(K.box(.3, .07, .12, K.M('#8a97a8'), -.95, .04, -.18)).rotation.y = .4;
+    add(K.mesh(new THREE.CylinderGeometry(.17, .13, .3, 16), K.M('#3f7fd0', {roughness: .5}), -1.15, .15, -.05)); },
+  C: (t, T) => [who('khalid', [-.4, 0, -.6], .5, fc(F.deadpan, t, 1.9), {hands: [fist(-120, -520 + 18 * sin(T * 2.2), null, {rot: -.4, over: true}), fist(-60, -430 + 18 * sin(T * 2.2), null, {rot: -.3, over: true})], lean: .28, headPitch: .32}) ]});
+S(471.82, 'أنت قلت للمدرب بسرعة كبيرة:', {set: 'pitch', tint: '#f7e3b0', cam: cam([.7, 1.45, 3.1], [-1.1, 1.05, 1.0], 36),
+  U: ({add}, T) => { const s = wsc(25); BAG(add, -2.8, .24 * s, .75, {s, ry: .6, tilt: .3}); },
+  C: (t, T) => [me([-2.2, 0, .45], 1.2, fc(act(T, [[471.82, F.worried], [472.6, {...F.worried, sweat: .8}]]), t, .6, say(T, [472.9, 475.6])), {hands: [fist(-140 + 18 * sin(T * 16), -460, null, {rot: -.4, over: true}), fist(140 - 18 * sin(T * 16), -460, null, {rot: .4, over: true})], headYaw: .4 * sin(T * 2.2), headPitch: .1}),
+    who('coach', [-1.25, 0, .6], 1.9, fc(F.deadpan, t, 1.3), {headPitch: .06}) ]});
+S(476.69, 'شنطتك صارت ثلاثين كيلو كاملة.', {set: 'pitch', tint: '#f7e3b0', label: {text: '30 KG', at: .2, until: 2.3}, cam: cam([.7, 1.45, 3.1], [-1.1, 1.05, 1.0], 36),
+  U: ({add}, T) => { const s = lerp(wsc(25), wsc(30), ramp(T, 476.9, 477.7)); BAG(add, -2.8, .24 * s, .75, {s, ry: .6, tilt: .34}); dustP(add, T, 477.7, -2.8, .75, .4); },
+  C: (t, T) => [who('coach', [-1.25, 0, .6], 1.9, fc(F.happy, t, 1.3, say(T, [479.9, 481.9])), {hands: [open(-150, -470, {rot: 2.9}), {}], headPitch: .05}),
+    me([-2.2, 0, .45], 1.2, fc({...F.worried, sweat: .6}, t, .6), {headPitch: .3, lean: .14}) ]});
+S(482.19, 'المباراة بدأت بدون خالد نهائيًا.', {set: 'pitch', tint: '#f7e3b0', cam: cam([4.2, 2.4, 4.6], [-.5, .8, -1.5], 46),
+  U: ({add}, T) => { const ball = add(K.mesh(new THREE.SphereGeometry(.13, 16, 12), K.M('#f4f1e4', {roughness: .5}), lerp(1.5, -1.8, ramp(T, 482.5, 484.4)), .13, -.6)); const s = wsc(30); BAG(add, -2.9, .24 * s, 2.3, {s, ry: .7, tilt: .3}); },
+  C: (t, T) => [walk('sam', T, [[482.19, [1.8, 0, -.4]], [484.4, [.2, 0, -.8]]], {end: -1.7}, fc(F.deadpan, t, 2.2)),
+    walk('layla', T, [[482.19, [-.6, 0, -2.2]], [484.4, [-1.6, 0, -2.6]]], {end: -2.6}, fc(F.deadpan, t, 3.0)),
+    who('mina', [2.6, 0, -2.4], 2.8, fc(F.deadpan, t, 3.8), {}),
+    who('zuri', [-2.8, 0, -3.2], 2.4, fc(F.deadpan, t, 4.4), {}),
+    me([-2.7, 0, 1.95], .7, fc(F.deadpan, t, .6), {headPitch: .16}) ]});
+S(491.39, 'وذنبك صار أثقل من شنطتك.', {set: 'pitch', tint: '#f7e3b0', cam: cam([2.2, 1.5, .6], [-1.4, .8, 2.0], 38, [1.55, 1.3, 1.5], [-1.5, .75, 2.0], 34),
+  U: ({add}, T) => { const s = wsc(30); BAG(add, -1.55, .24 * s, 1.55, {s, ry: PI - .3, tilt: .2}); },
+  C: (t, T) => { const a = sits('kobi', [-1.0, 0, 2.1], PI, fc({...F.worried, sweat: .5}, t, .6), {seat: .48}); return [{...a, hands: [fist(-110, -380, null, {rot: -.3}), fist(110, -380, null, {rot: .3})], headPitch: .38, headYaw: -.35, lean: .14}]; }});
 
 export const film = makeFilm(L, {format: '16:9', end: 494.0, fps: 24, audio: 'vo.wav', sfx: null, title: 'The Heavy Bag'});
 ;

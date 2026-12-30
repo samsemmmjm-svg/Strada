@@ -21,6 +21,8 @@ export const CAST = {
   // KHALID: the best-friend classmate
   khalid: {...kid, ...face, name: 'Khalid', hair: 'crop', hairCol: '#33200f',
     outfit: 'overall', top: '#2f7fd0', trim: '#ffd34d', sleeve: '#2f7fd0', cuff: '#9cc8f0', collar: '#9cc8f0', pants: '#2f7fd0', pantCuff: '#9cc8f0', shoe: '#e8e3da', sole: '#ffffff', shoeStripe: '#2f7fd0'},
+  coach: {...adult, ...face, name: 'Coach', height: 1.78, hair: 'crop', hairCol: '#4a2c14', hat: 'cap', hatCol: '#d8352a', build: 'strong', handS: 1.5,
+    outfit: 'stripes', top: '#f2f2ea', trim: '#d8352a', sleeve: '#f2f2ea', sleeveBand: '#d8352a', cuff: '#e8e3da', collar: '#f2f2ea', pants: '#26364f', pantCuff: '#3a4a68', shoe: '#ffffff', sole: '#26364f', shoeStripe: '#d8352a'},
   sam: {...kid, ...face, name: 'Sam', hair: 'crop', hairCol: '#3a2a20', hat: 'cap', hatCol: '#2f9a6a', skinShade: '#ffe9d9',
     outfit: 'stripes', top: '#e8e3da', trim: '#2f9a6a', sleeve: '#e8e3da', sleeveBand: '#2f9a6a', cuff: '#9cc8b0', collar: '#e8e3da', pants: '#37425e', pantCuff: '#5a6a8a', shoe: '#d8352a', sole: '#ffffff', shoeStripe: '#ffffff'},
   layla: {...kid, ...face, name: 'Layla', hair: 'bob', hairCol: '#191410', lash: true, skinShade: '#ffe3d3', blushA: .5,

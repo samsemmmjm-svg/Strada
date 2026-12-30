@@ -139,3 +139,16 @@ export function pitch() {
     g.add(mesh(new THREE.SphereGeometry(1.5, 14, 12), M('#5f9a4a', {roughness: .9}), tx, 3, tz)); }
   return {group: g, ...DAYOUT};
 }
+
+export function lab() {
+  const {g, leaf} = I.room2({w: 9.5, d: 6.2, beams: 5, door: {side: -1, z: 1.2, w: 1.05, col: '#3f7d8a', col2: '#2f6a75'},
+    wall: I.TX(I.paper('#dcefe8', '#b9d8cc', 'dash')), low: I.TX(I.bead(200, 16, 84)), lowH: .95,
+    floor: I.TX(I.tiles('#e8f0ec', '#c3d4c8', 4)), floorT: 2.2});
+  const benchM = M('#7fa8a0', {roughness: .4}), legM = M('#4a6a62');
+  const labBench = () => group(rbox(2.2, .07, .8, .02, benchM, 0, .88, 0), box(2.0, .7, .65, legM, 0, .44, 0),
+    C(.05, .05, .16, M('#3fb3b6'), -.7, .99, .15), C(.042, .042, .13, M('#e8a33d'), -.45, .98, -.1), C(.055, .055, .19, M('#7a4fd0'), .6, .995, .05), C(.04, .04, .12, M('#d8352a'), .85, .97, -.18));
+  g.add(at(labBench(), -2.2, 0, -1.2, .1), at(labBench(), .4, 0, -1.5, -.06), at(labBench(), 2.6, 0, .6, .2));
+  g.add(at(I.window2(1.25, 1.2, {col: '#9fd0ff'}), -1.5, 2.1, -3.04), at(I.window2(1.25, 1.2, {col: '#9fd0ff'}), 1.2, 2.1, -3.04));
+  I.lit(g, 0, 2.4, 0, '#ffffff', 4);
+  return {group: g, leaf, ...DAYIN, sky: ['#e9f2dc', '#e9f2dc', '#e9f2dc']};
+}
